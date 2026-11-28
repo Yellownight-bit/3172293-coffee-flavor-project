@@ -1,5 +1,4 @@
-
-import InventoryRowActions from "../components/InventoryRowActions";
+import { RowActions } from "@/shared";
 import { API_URL } from "@/features/config";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
@@ -96,7 +95,16 @@ export const inventoryColumns = [
     },
     {
         id: "actions",
-        cell: ({ row }) => <InventoryRowActions item={row.original} />,
+        cell: ({ row }) => (
+            <RowActions
+                viewTo={`/dashboard/inventoryRead/${row.original.id}`}
+                editTo={`/UpdateInventory/${row.original.id}`}
+                editPermission="update_inventory"
+                deletePermission="delete_inventory"
+                entity="registro de inventario"
+                itemName={row.original.product_name}
+            />
+        ),
     },
     
 ];

@@ -1,6 +1,4 @@
-
-import { StatusSwitch } from "@/shared";
-import UserRowActions from "../components/UserRowActions";
+import { StatusSwitch, RowActions } from "@/shared";
 
 export const UserColumns = (handleStatusChange, canDisableUser) => [
   {
@@ -48,6 +46,15 @@ export const UserColumns = (handleStatusChange, canDisableUser) => [
   },
   {
     id: "actions",
-    cell: ({ row }) => <UserRowActions user={row.original} />,
+    cell: ({ row }) => (
+      <RowActions
+        viewTo={`/dashboard/userRead/${row.original.id}`}
+        editTo={`/UpdateUser/${row.original.id}`}
+        editPermission="update_user"
+        deletePermission="delete_user"
+        entity="usuario"
+        itemName={row.original.user_name}
+      />
+    ),
   },
 ];

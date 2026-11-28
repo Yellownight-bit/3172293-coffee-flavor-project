@@ -1,6 +1,4 @@
-
-import { StatusSwitch } from "@/shared";
-import SupplierRowActions from "../components/SupplierRowActions";
+import { StatusSwitch, RowActions } from "@/shared";
 
 export const suppliersColumns = (
   handleStatusChange,
@@ -50,7 +48,14 @@ export const suppliersColumns = (
   {
     id: "actions",
     cell: ({ row }) => (
-      <SupplierRowActions supplier={row.original} />
+      <RowActions
+        viewTo={`/dashboard/supplierRead/${row.original.id}`}
+        editTo={`/UpdateSupplier/${row.original.id}`}
+        editPermission="update_supplier"
+        deletePermission="delete_supplier"
+        entity="proveedor"
+        itemName={row.original.supplier_name}
+      />
     ),
   },
 ];

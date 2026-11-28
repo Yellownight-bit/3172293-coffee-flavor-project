@@ -29,7 +29,7 @@ export {
 
 export {
   showSuccessAlert,
-  showCancelDeleteAlert,
+  showInfoAlert,
   showConfirmDeleteAlert,
   showConfirmDeactivateAlert,
 } from "./services/alertService";

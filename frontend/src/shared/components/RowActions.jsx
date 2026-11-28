@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import IconButton from "./IconButton";
 import {
   showConfirmDeleteAlert,
+  showInfoAlert,
   showOpsAlert,
   showSuccessAlert,
 } from "@/shared/services/alertService";
@@ -61,7 +62,7 @@ export default function RowActions({
     if (!result.isConfirmed) return;
 
     if (!onDelete) {
-      await showOpsAlert({
+        await showInfoAlert({
         title: "Función no disponible",
         text: "Los registros no se eliminan del sistema; se deshabilitan.",
       });

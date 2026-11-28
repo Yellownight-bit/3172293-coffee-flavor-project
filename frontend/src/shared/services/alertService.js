@@ -1,86 +1,83 @@
-
+// Servicio de alertas
+// Envuelve SweetAlert2 para que todas las alertas del sistema se vean y se comporten igual:
+// - Colores: solo tokens. El diálogo (fondo, forma y textos) está en styles/alerts.css.
+// - Botones con la misma forma que Button (M3): 40 px de alto, píldora y foco visible.
+// - Confirmaciones peligrosas: el foco inicia en "Cancelar" para evitar acciones por error.
+// - Los nombres exportados no cambian, así no hay que tocar las vistas que ya las usan.
 import Swal from "sweetalert2";
 import "@/styles/alerts.css";
 
-export function showSuccessAlert({
-  title = "Éxito",
+// ================== ESTILOS DE BOTONES ==================
+const BUTTON = `
+  inline-flex h-10 items-center justify-center rounded-full px-6
+  text-medium font-button transition-colors
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring
+  focus-visible:ring-offset-2 focus-visible:ring-offset-panel
+`;
+
+const BUTTONS = {
+  brand: `${BUTTON} bg-brand text-on-brand hover:bg-brand-hover`,
+  danger: `${BUTTON} bg-error text-on-brand hover:bg-error-hover`,
+  cancel: `${BUTTON} border border-border bg-transparent text-text-secondary hover:bg-panel-muted`,
+};
+
+// Color del ícono según el tipo de alerta (tokens semánticos)
+const ICON_COLORS = {
+  success: "var(--semantic-success)",
+  info: "var(--semantic-info)",
+  warning: "var(--semantic-warning)",
+  error: "var(--semantic-error)",
+};
+
+// ================== BASE ==================
+// Si recibe cancelButtonText, la alerta es de confirmación (dos botones).
+// danger: botón de confirmar en color de error y foco inicial en "Cancelar".
+function fireAlert({
+  icon,
+  title,
   text = "",
   confirmButtonText = "Aceptar",
-  timer = 2000,
-} = {}) {
+  cancelButtonText,
+  danger = false,
+  timer,
+}) {
   return Swal.fire({
-    icon: "success",
+    icon,
+    iconColor: ICON_COLORS[icon],
     title,
     text,
     confirmButtonText,
-    timer,
-    timerProgressBar: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "text-success",
-      confirmButton:
-        "bg-success hover:bg-success-hover px-4 py-2 rounded-lg text-on-brand",
-      timerProgressBar: "!bg-success",
-    },
-
-    buttonsStyling: false,
-  });
-}
-
-export function showCancelDeleteAlert({
-  title = "Eliminación cancelada",
-  text = "No se eliminó el registro.",
-  confirmButtonText = "Aceptar",
-  timer = 2000,
-} = {}) {
-  return Swal.fire({
-    icon: "info",
-    title,
-    text,
-    confirmButtonText,
-    timer,
-    timerProgressBar: true,
-    showConfirmButton: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-info",
-      confirmButton:
-        "bg-info text-on-brand hover:bg-info-hover px-4 py-2 rounded-lg",
-      timerProgressBar: "!bg-info",
-    },
-
-    buttonsStyling: false,
-  });
-}
-
-export function showConfirmDeleteAlert({
-  title = "¿Estás seguro?",
-  text = "¡No podrás revertir esta acción!",
-  confirmButtonText = "Sí, eliminar",
-  cancelButtonText = "No, cancelar",
-} = {}) {
-  return Swal.fire({
-    title,
-    text,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText,
+    showCancelButton: Boolean(cancelButtonText),
     cancelButtonText,
     reverseButtons: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-brand-strong font-bold",
-      confirmButton:
-        "!bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg ml-2 font-medium",
-      cancelButton:
-        "!bg-neutral text-on-brand hover:bg-neutral-hover px-4 py-2 rounded-lg font-medium",
-    },
-
+    focusCancel: danger,
+    timer,
+    timerProgressBar: Boolean(timer),
     buttonsStyling: false,
+    customClass: {
+      actions: "gap-2",
+      confirmButton: danger ? BUTTONS.danger : BUTTONS.brand,
+      cancelButton: BUTTONS.cancel,
+    },
   });
+}
+
+// ================== AVISOS (un botón) ==================
+export function showSuccessAlert({
+  title = "Operación exitosa",
+  text = "",
+  confirmButtonText = "Aceptar",
+  timer = 3000,
+} = {}) {
+  return fireAlert({ icon: "success", title, text, confirmButtonText, timer });
+}
+
+export function showInfoAlert({
+  title = "Información",
+  text = "",
+  confirmButtonText = "Entendido",
+} = {}) {
+  return fireAlert({ icon: "info", title, text, confirmButtonText });
 }
 
 export function showOpsAlert({
@@ -88,43 +85,34 @@ export function showOpsAlert({
   text = "¡Ocurrió un fallo inesperado en el sistema!",
   confirmButtonText = "Entendido",
 } = {}) {
-  return Swal.fire({
-    icon: "error",
-    title,
-    text,
-    confirmButtonText,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-error font-bold",
-      confirmButton:
-        "bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg font-medium",
-    },
-
-    buttonsStyling: false,
-  });
+  return fireAlert({ icon: "error", title, text, confirmButtonText });
 }
 
+// Error de validación o de guardado en cualquier formulario (no solo usuarios)
 export function showUserErrorAlert({
-  title = "Error al crear usuario",
-  text =
-    "No se pudo registrar el usuario. Por favor, verifica que los campos estén correctos.",
+  title = "No se pudo completar la acción",
+  text = "Verifica que los campos estén correctos e inténtalo de nuevo.",
+  confirmButtonText = "Intentar de nuevo",
 } = {}) {
-  return Swal.fire({
-    icon: "error",
-    title,
-    text,
-    confirmButtonText: "Intentar de nuevo",
+  return fireAlert({ icon: "error", title, text, confirmButtonText });
+}
 
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-error font-bold",
-      confirmButton:
-        "bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg font-medium transition",
-    },
+export function showSessionExpiredAlert({
+  title = "Sesión cerrada",
+  text = "Tu sesión se cerró automáticamente debido a un período de inactividad. Inicia sesión nuevamente para continuar.",
+  confirmButtonText = "Aceptar",
+} = {}) {
+  return fireAlert({ icon: "warning", title, text, confirmButtonText });
+}
 
-    buttonsStyling: false,
-  });
+// ================== CONFIRMACIONES (dos botones) ==================
+export function showConfirmDeleteAlert({
+  title = "¿Estás seguro?",
+  text = "Confirma que deseas eliminar este registro.",
+  confirmButtonText = "Sí, eliminar",
+  cancelButtonText = "No, cancelar",
+} = {}) {
+  return fireAlert({ icon: "warning", title, text, confirmButtonText, cancelButtonText, danger: true });
 }
 
 export function showConfirmDeactivateAlert({
@@ -133,51 +121,8 @@ export function showConfirmDeactivateAlert({
   confirmButtonText = "Sí, desactivar",
   cancelButtonText = "No, cancelar",
 } = {}) {
-  return Swal.fire({
-    title,
-    text,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText,
-    cancelButtonText,
-    reverseButtons: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-brand-strong font-bold",
-      confirmButton:
-        "!bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg ml-2 font-medium",
-      cancelButton:
-        "!bg-neutral text-on-brand hover:bg-neutral-hover px-4 py-2 rounded-lg font-medium",
-    },
-
-    buttonsStyling: false,
-  });
+  return fireAlert({ icon: "warning", title, text, confirmButtonText, cancelButtonText, danger: true });
 }
-
-
-export function showSessionExpiredAlert({
-  title = "Sesión cerrada",
-  text = "Tu sesión se cerró automáticamente debido a un período de inactividad. Inicia sesión nuevamente para continuar.",
-  confirmButtonText = "Aceptar",
-} = {}) {
-  return Swal.fire({
-    icon: "warning",
-    title,
-    text,
-    confirmButtonText,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-[var(--color-primary-800)] font-bold",
-      confirmButton:
-        "bg-[var(--color-primary-700)] text-white hover:bg-[var(--color-primary-800)] px-4 py-2 rounded-lg font-medium",
-    },
-
-    buttonsStyling: false,
-  });
-}
-
 
 export function showConfirmLogoutAlert({
   title = "¿Estás seguro de cerrar sesión?",
@@ -185,28 +130,8 @@ export function showConfirmLogoutAlert({
   confirmButtonText = "Sí, cerrar sesión",
   cancelButtonText = "No, permanecer aquí",
 } = {}) {
-  return Swal.fire({
-    title,
-    text,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText,
-    cancelButtonText,
-    reverseButtons: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-brand-strong font-bold",
-      confirmButton:
-        "!bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg ml-2 font-medium",
-      cancelButton:
-        "!bg-neutral text-on-brand hover:bg-neutral-hover px-4 py-2 rounded-lg font-medium",
-    },
-
-    buttonsStyling: false,
-  });
+  return fireAlert({ icon: "warning", title, text, confirmButtonText, cancelButtonText, danger: true });
 }
-
 
 export function showConfirmDiscardAlert({
   title = "¿Deseas cancelar?",
@@ -214,54 +139,14 @@ export function showConfirmDiscardAlert({
   confirmButtonText = "Sí, cancelar",
   cancelButtonText = "Continuar",
 } = {}) {
-  return Swal.fire({
-    title,
-    text,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText,
-    cancelButtonText,
-    reverseButtons: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-brand-strong font-bold",
-      confirmButton:
-        "!bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg ml-2 font-medium",
-      cancelButton:
-        "!bg-neutral text-on-brand hover:bg-neutral-hover px-4 py-2 rounded-lg font-medium",
-    },
-
-    buttonsStyling: false,
-  });
+  return fireAlert({ icon: "warning", title, text, confirmButtonText, cancelButtonText, danger: true });
 }
 
 export function showConfirmRemoveProductAlert({
   title = "¿Retirar este producto?",
-  text = "El producto se eliminará de la orden que estás creando.",
+  text = "El producto se quitará de la orden que estás creando.",
   confirmButtonText = "Sí, retirar",
   cancelButtonText = "No, mantener",
 } = {}) {
-  return Swal.fire({
-    title,
-    text,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText,
-    cancelButtonText,
-    reverseButtons: true,
-
-    customClass: {
-      popup: "rounded-2xl",
-      title: "!text-brand-strong font-bold",
-      confirmButton:
-        "!bg-error text-on-brand hover:bg-error-hover px-4 py-2 rounded-lg ml-2 font-medium",
-      cancelButton:
-        "!bg-neutral text-on-brand hover:bg-neutral-hover px-4 py-2 rounded-lg font-medium",
-    },
-
-    buttonsStyling: false,
-  });
+  return fireAlert({ icon: "warning", title, text, confirmButtonText, cancelButtonText, danger: true });
 }
-
-

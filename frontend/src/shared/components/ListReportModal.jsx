@@ -3,14 +3,17 @@
 // - Accesible: role="dialog", aria-modal, título ligado, foco al abrir y devuelto al cerrar.
 // - Se cierra con Escape, con clic en el fondo o con "Cancelar".
 // - Adaptable: margen en móvil y scroll interno si hay muchos campos.
+// - Filtro opcional (prop filter) para reportar un solo registro, ej. por número de documento.
+// - Errores dentro del diálogo, sin alert() del navegador.
 // - Colores, tamaños y radios solo con tokens.
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Button from "./Button";
 import Checkbox from "./Checkbox";
+import Input from "./Input";
 import Select from "./Select";
-import { generateExcelReport } from "../../features/users/reports/services/generateExcelReport";
-import { generatePdfReport } from "../../features/users/reports/services/generatePdfReport";
+import { generateExcelReport } from "../services/reports/generateExcelReport";
+import { generatePdfReport } from "../services/reports/generatePdfReport";
 
 // Convierte el valor de un campo en texto para el reporte
 const formatValue = (key, value) => {
@@ -30,18 +33,25 @@ const formatValue = (key, value) => {
   return value ?? "";
 };
 
+// "órdenes" -> "Órdenes" (nombre de la hoja de Excel)
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export default function ListReportModal({
   isOpen,
   onClose,
-  title,
+  title,              // Nombre del módulo en plural, ej. "productos"
   data = [],
-  fields = [],
+  fields = [],        // [{ key, label, default }]
   filePrefix = "reporte",
+  filter,             // Opcional: { key: "user_document_number", label: "Número de documento" }
 }) {
   const titleId = useId();
   const dialogRef = useRef(null);
 
   const [format, setFormat] = useState("pdf");
+  const [scope, setScope] = useState("all");
+  const [filterValue, setFilterValue] = useState("");
+  const [filterError, setFilterError] = useState("");
   const [error, setError] = useState("");
   const [selectedKeys, setSelectedKeys] = useState(() =>
     fields.filter((field) => field.default).map((field) => field.key)
@@ -49,6 +59,7 @@ export default function ListReportModal({
 
   const handleClose = () => {
     setError("");
+    setFilterError("");
     onClose();
   };
 
@@ -76,6 +87,8 @@ export default function ListReportModal({
 
   if (!isOpen) return null;
 
+  const isFiltered = Boolean(filter) && scope === "filter";
+
   const toggleField = (key) => {
     setSelectedKeys((current) =>
       current.includes(key) ? current.filter((item) => item !== key) : [...current, key]
@@ -83,9 +96,32 @@ export default function ListReportModal({
   };
 
   const handleGenerate = async () => {
+    setError("");
+    setFilterError("");
+
+    const value = filterValue.trim();
+
+    if (isFiltered && !value) {
+      setFilterError(`Ingresa el ${filter.label.toLowerCase()}.`);
+      return;
+    }
+
+    const records = isFiltered
+      ? data.filter((item) => String(item[filter.key] ?? "").trim() === value)
+      : data;
+
+    if (records.length === 0) {
+      setError(
+        isFiltered
+          ? `No se encontró ningún registro con ese ${filter.label.toLowerCase()}.`
+          : "No hay registros para generar el reporte."
+      );
+      return;
+    }
+
     const selectedFields = fields.filter((field) => selectedKeys.includes(field.key));
     const headers = selectedFields.map((field) => field.label);
-    const rows = data.map((item) =>
+    const rows = records.map((item) =>
       selectedFields.map((field) => formatValue(field.key, item[field.key]))
     );
 
@@ -94,9 +130,19 @@ export default function ListReportModal({
 
     try {
       if (format === "excel") {
-        await generateExcelReport({ headers, rows, fileName: `${fileName}.xlsx` });
+        await generateExcelReport({
+          sheetName: capitalize(title),
+          headers,
+          rows,
+          fileName: `${fileName}.xlsx`,
+        });
       } else {
-        await generatePdfReport({ headers, rows, fileName: `${fileName}.pdf` });
+        await generatePdfReport({
+          title: `Reporte de ${title}`,
+          headers,
+          rows,
+          fileName: `${fileName}.pdf`,
+        });
       }
       handleClose();
     } catch (err) {
@@ -153,6 +199,37 @@ export default function ListReportModal({
             ))}
           </div>
         </fieldset>
+
+        {/* Alcance: todos los registros o uno solo (solo si el módulo envía filter) */}
+        {filter && (
+          <div className="mt-6 flex flex-col gap-4">
+            <Select
+              label="Alcance del reporte"
+              htmlFor="report-scope"
+              value={scope}
+              onChange={(event) => {
+                setScope(event.target.value);
+                setFilterError("");
+                setError("");
+              }}
+              options={[
+                { label: `Todos los ${title}`, value: "all" },
+                { label: `Por ${filter.label.toLowerCase()}`, value: "filter" },
+              ]}
+            />
+
+            {isFiltered && (
+              <Input
+                label={filter.label}
+                htmlFor="report-filter"
+                value={filterValue}
+                onChange={(event) => setFilterValue(event.target.value)}
+                placeholder={`Ingresa el ${filter.label.toLowerCase()}`}
+                error={filterError}
+              />
+            )}
+          </div>
+        )}
 
         {error && (
           <p role="alert" className="mt-4 text-small text-error">

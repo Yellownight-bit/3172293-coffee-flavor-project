@@ -148,7 +148,6 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: "homePage", element: <HomePage /> },
       { path: "/dashboard/userRead/:id", element: <ReadUser /> },
       { path: "/dashboard/supplierRead/:id", element: <ReadSupplier /> },
       { path: "/dashboard/orderRead/:id", element: <ReadOrder /> },

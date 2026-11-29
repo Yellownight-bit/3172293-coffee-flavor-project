@@ -93,7 +93,7 @@ const STATE_STYLES = {
     },
     selected: {
         card: "border-brand-strong bg-brand-subtle ring-2 ring-brand-strong/20",
-        body: "border-brand-strong bg-brand-strong text-white",
+        body: "border-brand-strong bg-brand-strong text-on-brand",
         chair: "border-brand-strong bg-brand-strong",
         status: "text-brand-strong",
         detail: "text-brand-strong",
@@ -138,7 +138,7 @@ function TableGraphic({ variant, state, number }) {
             ))}
 
             <div
-                className={`absolute flex items-center justify-center border-2 text-sm font-bold ${bodyRadius} ${styles.body}`}
+                className={`absolute flex items-center justify-center border-2 text-medium font-heading ${bodyRadius} ${styles.body}`}
                 style={{
                     left: body.left,
                     top: body.top,
@@ -185,31 +185,31 @@ export default function TableSelector({
         <div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
-                    <h3 className="font-bold text-text-secondary uppercase text-sm">
+                    <h3 className="text-medium font-heading uppercase text-text-secondary">
                         Seleccionar mesa
                     </h3>
-                    <p className="text-sm text-text-secondary mt-1">
+                    <p className="mt-1 text-medium text-text-secondary">
                         Selecciona una mesa disponible para la orden.
                     </p>
                 </div>
 
-                <div className="flex flex-wrap gap-3 text-xs">
-                    <span className="flex items-center gap-1">
-                        <span className="w-3 h-3 rounded-full bg-success" />
+                <ul aria-label="Estados de las mesas" className="flex flex-wrap gap-3 text-small text-text-secondary">
+                    <li className="flex items-center gap-1">
+                        <span aria-hidden="true" className="size-3 rounded-full bg-success" />
                         Disponible
-                    </span>
+                    </li>
 
-                    <span className="flex items-center gap-1">
-                        <span className="w-3 h-3 rounded-full bg-error" />
+                    <li className="flex items-center gap-1">
+                        <span aria-hidden="true" className="size-3 rounded-full bg-error" />
                         Ocupada
-                    </span>
+                    </li>
 
-                    <span className="flex items-center gap-1">
-                        <span className="w-3 h-3 rounded-full bg-brand-strong" />
+                    <li className="flex items-center gap-1">
+                        <span aria-hidden="true" className="size-3 rounded-full bg-brand-strong" />
                         Seleccionada
-                    </span>
-                </div>
-            </div>
+                    </li>
+                </ul>
+        </div>
 
             {/* Salón */}
             <div className="rounded-2xl border border-dashed border-border-soft bg-surface/40 p-3 sm:p-4">
@@ -272,14 +272,14 @@ export default function TableSelector({
                                 />
 
                                 <span
-                                    className={`flex items-center justify-center gap-1 text-xs font-semibold ${styles.status}`}
+                                    className={`flex items-center justify-center gap-1 text-small font-semibold ${styles.status}`}
                                 >
                                     <StatusIcon size={12} aria-hidden="true" />
                                     {statusLabel}
                                 </span>
 
                                 <span
-                                    className={`block min-h-4 w-full truncate text-[11px] leading-4 ${styles.detail}`}
+                                    className={`block min-h-4 w-full truncate text-small leading-4 ${styles.detail}`}
                                 >
                                     {detail || "\u00A0"}
                                 </span>
@@ -289,14 +289,14 @@ export default function TableSelector({
                 </div>
 
                 <div className="mt-4 flex justify-center">
-                    <span className="rounded-full border border-border bg-surface px-4 py-1 text-xs text-text-secondary">
-                        Entrada
+                    <span aria-hidden="true" className="rounded-full border border-border bg-surface px-4 py-1 text-small text-text-secondary">
+                    Entrada
                     </span>
                 </div>
             </div>
 
             {error && (
-                <p className="text-error text-sm mt-3">
+                <p role="alert" className="mt-3 text-medium text-error">
                     {error}
                 </p>
             )}

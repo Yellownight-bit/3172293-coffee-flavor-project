@@ -1,5 +1,4 @@
-
-import OrderRowActions from "../components/OrderRowActions";
+import { RowActions } from "@/shared";
 
 export const orderColumns = [
   {
@@ -59,6 +58,15 @@ export const orderColumns = [
   {
     id: "actions",
     header: "Acciones",
-    cell: ({ row }) => <OrderRowActions order={row.original} />,
+    cell: ({ row }) => (
+      <RowActions
+        viewTo={`/dashboard/orderRead/${row.original.id}`}
+        editTo={`/UpdateOrder/${row.original.id}`}
+        editPermission="update_order"
+        deletePermission="delete_order"
+        entity="orden"
+        itemName={`#${row.original.id}`}
+      />
+    ),
   },
 ];

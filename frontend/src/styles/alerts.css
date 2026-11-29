@@ -1,14 +1,31 @@
-/* Alertas de SweetAlert2: toman el fondo y el texto de los tokens para seguir el tema claro u oscuro */
+/* Alertas de SweetAlert2 alineadas al diálogo de Material Design 3.
+   Este archivo va sin capas de Tailwind a propósito: SweetAlert2 trae su propio CSS sin capas
+   y es la única forma de sobrescribirlo. Todos los colores salen de los tokens semánticos. */
 
 .swal2-popup {
+    padding: 0 0 1.5rem;
+    overflow: hidden; /* recorta la barra del temporizador a la curva de las esquinas */
+    --swal2-border-radius: 1.75rem; /* 28 px: esquina extra grande de M3; la usan el diálogo y la barra del temporizador */
     background: var(--semantic-panel);
     color: var(--semantic-text-primary);
 }
 
+.swal2-title {
+    font-size: var(--semantic-font-size-h3);
+    font-weight: var(--semantic-font-weight-heading);
+    color: var(--semantic-text-primary);
+}
+
 .swal2-html-container {
+    font-size: var(--semantic-font-size-body);
+    line-height: 1.5;
     color: var(--semantic-text-secondary);
 }
 
 .swal2-timer-progress-bar-container {
     background: var(--semantic-panel-muted);
+}
+
+.swal2-timer-progress-bar {
+    background: var(--semantic-brand);
 }

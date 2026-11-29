@@ -1,5 +1,4 @@
-
-import ProductRowActions from "../components/ProductRowActions";
+import { RowActions } from "@/shared";
 import { API_URL } from "@/features/config";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
@@ -63,7 +62,14 @@ export const productColumns = [
     {
         id: "actions",
         cell: ({ row }) => (
-            <ProductRowActions product={row.original} />
+            <RowActions
+                viewTo={`/dashboard/productRead/${row.original.id}`}
+                editTo={`/UpdateProduct/${row.original.id}`}
+                editPermission="update_product"
+                deletePermission="delete_product"
+                entity="producto"
+                itemName={row.original.product_name}
+            />
         ),
     },
 ];

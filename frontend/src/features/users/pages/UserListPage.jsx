@@ -1,15 +1,26 @@
 
-import { DataTable } from "@/shared";
+import { DataTable, Button, ListReportModal } from "@/shared";
 import { UserColumns } from "../table/UserColumns";
-import { Button } from "../../../shared";
 import { useNavigate } from "react-router-dom";
-import ReportConfigModal from "../reports/components/ReportConfigModal";
 import { useState, useEffect } from "react";
 import {
   getAllUsers,
   updateStatusSwitch,
 } from "../services/userServices.js";
 import { checkUserPermission } from "@/features/access/services/permissionService";
+
+// Campos disponibles en el reporte de usuarios
+const userReportFields = [
+  { key: "id", label: "Id", default: true },
+  { key: "user_name", label: "Nombre", default: true },
+  { key: "rol", label: "Rol", default: true },
+  { key: "user_email", label: "Email", default: true },
+  { key: "user_phone", label: "Teléfono", default: true },
+  { key: "user_document_types", label: "Tipo de documento", default: true },
+  { key: "user_document_number", label: "Número de documento", default: true },
+  { key: "is_active", label: "Estado", default: true },
+];
+
 
 export default function UserListPage() {
   const navigate = useNavigate();
@@ -149,10 +160,14 @@ export default function UserListPage() {
         <DataTable data={users} columns={columns} />
       </div>
 
-      <ReportConfigModal
+      <ListReportModal
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
-        users={users}
+        title="usuarios"
+        data={users}
+        fields={userReportFields}
+        filePrefix="users"
+        filter={{ key: "user_document_number", label: "Número de documento" }}
       />
     </div>
   );

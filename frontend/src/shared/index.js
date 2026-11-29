@@ -29,7 +29,11 @@ export {
 
 export {
   showSuccessAlert,
-  showCancelDeleteAlert,
+  showInfoAlert,
   showConfirmDeleteAlert,
   showConfirmDeactivateAlert,
 } from "./services/alertService";
+
+export { 
+  default as RowActions 
+} from "./components/RowActions";

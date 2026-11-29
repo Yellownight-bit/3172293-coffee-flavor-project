@@ -81,14 +81,7 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-  {
-    path: "/dashboard/access",
-    element: (
-      <ProtectedRoute role="Administrador">
-        <AccessPage />
-      </ProtectedRoute>
-    ),
-  },
+
   {
     path: "/dashboard",
     element: (
@@ -98,6 +91,14 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true },
+      {
+        path: "access",
+        element: (
+          <ProtectedRoute role="Administrador">
+            <AccessPage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: "userList",
         element: (

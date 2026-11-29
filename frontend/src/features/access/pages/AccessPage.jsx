@@ -1,6 +1,6 @@
+// Página AccessPage (módulo Accesos)
 
 import { useEffect, useMemo, useState } from "react";
-import { Navbar } from "../../../shared";
 import AccessSidebar from "../components/AccessSidebar";
 import PermissionModule from "../components/PermissionModule";
 import {
@@ -8,9 +8,6 @@ import {
     updateUserPermissions,
 } from "../services/permissionService";
 import { updateGroupPermissions } from "../services/groupService";
-
-const fieldFix =
-    "[&_input]:max-w-full [&_input]:min-w-0 [&_select]:max-w-full [&_select]:min-w-0 [&_textarea]:max-w-full [&_textarea]:min-w-0";
 
 export default function AccessPage() {
     // Selección de grupo
@@ -33,9 +30,9 @@ export default function AccessPage() {
         inheritedPermissions: [],
     });
 
-    // Estado de edición
+    // Estado de edición (draft solo se usa mientras isEditing es true)
     const [isEditing, setIsEditing] = useState(false);
-    const [permissionsDraft, setPermissionsDraft] = useState([]);
+    const [draft, setDraft] = useState([]);
 
     // Estado de guardado
     const [isSaving, setIsSaving] = useState(false);
@@ -49,23 +46,6 @@ export default function AccessPage() {
             .catch(console.error);
     }, []);
 
-    // Determinar los permisos que se están mostrando
-    const currentPermissions = selectedUserId
-        ? userPermissionDetails.directPermissions
-        : groupPermissions;
-
-    // Restablecer borrador cuando cambian los permisos seleccionados
-    useEffect(() => {
-        setPermissionsDraft(currentPermissions);
-        setIsEditing(false);
-    }, [currentPermissions]);
-
-    // Limpiar mensajes al cambiar de selección
-    useEffect(() => {
-        setSaveError("");
-        setJustSaved(false);
-    }, [selectedGroup, selectedUserId]);
-
     // Ocultar mensaje de guardado después de tres segundos
     useEffect(() => {
         if (!justSaved) return;
@@ -75,27 +55,54 @@ export default function AccessPage() {
         return () => clearTimeout(timer);
     }, [justSaved]);
 
+    // Permisos guardados de la selección actual
+    const currentPermissions = selectedUserId
+        ? userPermissionDetails.directPermissions
+        : groupPermissions;
+
+    // Lo que se muestra: el borrador al editar, lo guardado en solo lectura
+    const permissionsDraft = isEditing ? draft : currentPermissions;
+
     // Detectar cambios en los permisos
     const hasChanges = useMemo(() => {
         const saved = new Set(
             currentPermissions.map((permission) => permission.permission_id)
         );
 
-        const draft = new Set(
+        const edited = new Set(
             permissionsDraft.map((permission) => permission.permission_id)
         );
 
-        if (saved.size !== draft.size) return true;
+        if (saved.size !== edited.size) return true;
 
-        for (const id of draft) {
+        for (const id of edited) {
             if (!saved.has(id)) return true;
         }
 
         return false;
     }, [currentPermissions, permissionsDraft]);
 
+    // Sale de edición y limpia mensajes
+    const resetEditing = () => {
+        setIsEditing(false);
+        setSaveError("");
+        setJustSaved(false);
+    };
+
+    // El sidebar usa estas funciones al cambiar de grupo o usuario
+    const handleSelectGroup = (groupId) => {
+        setSelectedGroup(groupId);
+        resetEditing();
+    };
+
+    const handleSelectUser = (userId) => {
+        setSelectedUserId(userId);
+        resetEditing();
+    };
+
     // Editar permisos
     const handleEdit = () => {
+        setDraft(currentPermissions);
         setSaveError("");
         setJustSaved(false);
         setIsEditing(true);
@@ -103,9 +110,8 @@ export default function AccessPage() {
 
     // Cancelar edición
     const handleCancel = () => {
-        setPermissionsDraft(currentPermissions);
-        setSaveError("");
         setIsEditing(false);
+        setSaveError("");
     };
 
     // Guardar permisos
@@ -114,7 +120,7 @@ export default function AccessPage() {
         setSaveError("");
 
         try {
-            const permissionIds = permissionsDraft.map(
+            const permissionIds = draft.map(
                 (permission) => permission.permission_id
             );
 
@@ -126,7 +132,7 @@ export default function AccessPage() {
 
                 setUserPermissionDetails((previous) => ({
                     ...previous,
-                    directPermissions: permissionsDraft,
+                    directPermissions: draft,
                 }));
             } else if (selectedGroup) {
                 await updateGroupPermissions(
@@ -134,7 +140,7 @@ export default function AccessPage() {
                     permissionIds
                 );
 
-                setGroupPermissions(permissionsDraft);
+                setGroupPermissions(draft);
             } else {
                 throw new Error(
                     "Debes seleccionar un grupo o un usuario."
@@ -156,31 +162,27 @@ export default function AccessPage() {
     };
 
     return (
-        <div className="min-h-screen bg-stone-50 text-stone-900">
-            <Navbar />
-
-            <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+        <div className="p-6">
+            <div className="mx-auto w-full max-w-7xl rounded-2xl border border-panel/40 bg-panel/80 p-6 shadow-lg backdrop-blur-md">
                 <header className="mb-8">
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                    <h1 className="text-title font-heading text-text-primary">
                         Gestión de permisos
                     </h1>
 
-                    <p className="mt-1 max-w-xl text-sm text-stone-600">
+                    <p className="mt-1 max-w-xl text-medium text-text-secondary">
                         Elige un grupo o un usuario para consultar y administrar
                         sus permisos en el sistema.
                     </p>
                 </header>
 
-                <div
-                    className={`grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] ${fieldFix}`}
-                >
+                <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
                     <div className="min-w-0 lg:sticky lg:top-6">
                         <AccessSidebar
                             selectedGroup={selectedGroup}
-                            setSelectedGroup={setSelectedGroup}
+                            setSelectedGroup={handleSelectGroup}
                             setGroupPermissions={setGroupPermissions}
                             setSelectedGroupName={setSelectedGroupName}
-                            setSelectedUserId={setSelectedUserId}
+                            setSelectedUserId={handleSelectUser}
                             setSelectedUserName={setSelectedUserName}
                             setUserPermissionDetails={setUserPermissionDetails}
                         />
@@ -189,9 +191,7 @@ export default function AccessPage() {
                     <div
                         aria-busy={isSaving}
                         className={`min-w-0 transition-opacity ${
-                            isSaving
-                                ? "pointer-events-none opacity-60"
-                                : ""
+                            isSaving ? "pointer-events-none opacity-60" : ""
                         }`}
                     >
                         <PermissionModule
@@ -204,7 +204,7 @@ export default function AccessPage() {
                             justSaved={justSaved}
                             allPermissions={allPermissions}
                             permissionsDraft={permissionsDraft}
-                            setPermissionsDraft={setPermissionsDraft}
+                            setPermissionsDraft={setDraft}
                             inheritedPermissions={
                                 userPermissionDetails.inheritedPermissions
                             }
@@ -214,7 +214,7 @@ export default function AccessPage() {
                         />
                     </div>
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

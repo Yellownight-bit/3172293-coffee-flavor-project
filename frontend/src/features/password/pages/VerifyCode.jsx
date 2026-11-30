@@ -1,15 +1,26 @@
-
+// Página VerifyCode (módulo Contraseña)
+// Paso 2 de 3: el usuario escribe el código de 6 dígitos que recibió.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/shared";
+import { ArrowRight, KeyRound } from "lucide-react";
+import { Input, Button } from "@/shared";
 import { verifyResetCode } from "@/features/auth/services/authService.js";
+import PasswordLayout from "../components/PasswordLayout";
 
 const VerifyCode = () => {
     const navigate = useNavigate();
 
+    // Correo guardado en el paso 1 (se lee una sola vez)
+    const [email] = useState(() => sessionStorage.getItem("recoveryEmail") || "");
+
     const [code, setCode] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+
+    const handleChange = (e) => {
+        setCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+        setError("");
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,8 +29,6 @@ const VerifyCode = () => {
             setError("Ingresa un código válido de seis dígitos");
             return;
         }
-
-        const email = sessionStorage.getItem("recoveryEmail");
 
         if (!email) {
             setError("No encontramos una solicitud de recuperación");
@@ -43,75 +52,37 @@ const VerifyCode = () => {
     };
 
     return (
-        <div
-            className="min-h-screen bg-cover bg-center bg-no-repeat flex items-center justify-center px-4"
-            style={{
-                backgroundImage: "url('/src/assets/images/restaurant.jpg')",
-            }}
+        <PasswordLayout
+            title="Verificar código"
+            description={
+                email
+                    ? `Ingresa el código de 6 dígitos que enviamos a ${email}.`
+                    : "Ingresa el código de 6 dígitos que enviamos a tu correo."
+            }
+            backLink={{ to: "/recover-password", label: "Solicitar otro código" }}
         >
-            <div className="absolute inset-0 bg-overlay/50"></div>
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <Input
+                    label="Código de verificación"
+                    name="code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={code}
+                    onChange={handleChange}
+                    placeholder="123456"
+                    maxLength={6}
+                    leadingIcon={KeyRound}
+                    disabled={loading}
+                    error={error}
+                />
 
-            <div className="relative w-full max-w-md rounded-2xl border border-brand bg-overlay/70 p-8 shadow-2xl">
-
-                <Button
-                    variant="back"
-                    size="back"
-                    type="button"
-                    onClick={() => navigate(-1)}
-                >
-                    <span>←</span> Atrás
+                <Button type="submit" size="lg" disabled={loading} className="w-full">
+                    {loading ? "Verificando..." : "Verificar"}
+                    <ArrowRight aria-hidden="true" className="size-5" />
                 </Button>
-
-                <div className="text-center mb-6">
-                    <h1 className="text-2xl font-bold text-on-brand">
-                        Verificar Código
-                    </h1>
-
-                    <p className="mt-2 text-sm text-on-brand/80">
-                        Ingresa el código que enviamos a tu correo
-                    </p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-5">
-                    <div>
-                        <label
-                            htmlFor="code"
-                            className="mb-2 block text-sm font-medium text-on-brand"
-                        >
-                            Código de verificación
-                        </label>
-
-                        <input
-                            id="code"
-                            type="text"
-                            inputMode="numeric"
-                            value={code}
-                            onChange={(e) =>
-                                setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                            }
-                            placeholder="123456"
-                            maxLength={6}
-                            disabled={loading}
-                            className="w-full rounded-md border border-border-soft bg-panel px-4 py-2.5 text-sm text-text-primary outline-none focus:border-focus-border focus:ring-2 focus:ring-focus-ring"
-                        />
-                    </div>
-
-                    {error && (
-                        <p className="text-sm text-red-500 text-center">
-                            {error}
-                        </p>
-                    )}
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full rounded-md bg-accent px-4 py-2.5 font-semibold text-on-accent transition hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {loading ? "Verificando..." : "Verificar"}
-                    </button>
-                </form>
-            </div>
-        </div>
+            </form>
+        </PasswordLayout>
     );
 };
 

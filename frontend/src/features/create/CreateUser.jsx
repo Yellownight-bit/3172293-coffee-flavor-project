@@ -359,18 +359,18 @@ export default function UserRegisterForm() {
                   }}
                 />
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.open(DATA_POLICY_URL, "_blank", "noopener,noreferrer")
-                  }
-                  className="text-sm text-[var(--color-primary-800)] underline text-left hover:opacity-80"
+                <a
+                  href={DATA_POLICY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center self-start rounded-sm text-medium font-medium text-brand underline underline-offset-2 transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   Consultar política de tratamiento de datos personales
-                </button>
+                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                </a>
 
                 {errors.acceptedDataPolicy && (
-                  <p className="text-sm text-red-600">
+                  <p role="alert" className="text-small text-error">
                     {errors.acceptedDataPolicy}
                   </p>
                 )}

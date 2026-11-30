@@ -106,7 +106,7 @@ export const authRepository = {
             WHERE id = $1;
         `;
 
-        await pool.query(query);
+        await pool.query(query, [tokenId]);
     },
 
     // Actualizar la contraseña del usuario

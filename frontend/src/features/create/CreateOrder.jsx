@@ -23,8 +23,39 @@ import {
 const isActiveProduct = (product) =>
   product.activo === true || product.activo === "true";
 
+const getAuthenticatedUser = () => {
+  try {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) return null;
+
+    const payload = token.split(".")[1];
+
+    const decoded = JSON.parse(
+      atob(
+        payload
+          .replace(/-/g, "+")
+          .replace(/_/g, "/")
+          .padEnd(Math.ceil(payload.length / 4) * 4, "=")
+      )
+    );
+
+    return {
+      id: decoded.id,
+      rol: decoded.rol?.toLowerCase().trim(),
+    };
+  } catch (error) {
+    console.error("Error obteniendo el usuario autenticado:", error);
+    return null;
+  }
+};
+
 export default function CreateOrder() {
   const navigate = useNavigate();
+
+  const [currentUser] = useState(getAuthenticatedUser);
+
+  const isWaiter = currentUser?.rol === "mesero";
 
   const [errors, setErrors] = useState({});
 
@@ -35,7 +66,7 @@ export default function CreateOrder() {
 
   const [formData, setFormData] = useState({
     tableNumber: "",
-    waiter: "",
+    waiter: isWaiter ? String(currentUser.id) : "",
     dishes: [],
     observations: "",
     status: "Abierta",
@@ -59,6 +90,13 @@ export default function CreateOrder() {
       try {
         const data = await getOrderUsers();
         setUsers(data);
+
+        if (isWaiter) {
+          setFormData((prev) => ({
+            ...prev,
+            waiter: String(currentUser.id),
+          }));
+        }
       } catch (error) {
         console.error("Error cargando meseros:", error);
       }
@@ -102,6 +140,11 @@ export default function CreateOrder() {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
     }));
   };
 
@@ -245,7 +288,9 @@ export default function CreateOrder() {
       const orderData = {
         ...formData,
         tableNumber: Number(formData.tableNumber),
-        waiter: Number(formData.waiter),
+        waiter: isWaiter
+          ? Number(currentUser.id)
+          : Number(formData.waiter),
         dishes: formData.dishes.map((dish) => ({
           productId: Number(dish.productId),
           quantity: Number(dish.quantity),
@@ -335,6 +380,7 @@ export default function CreateOrder() {
                 onChange={handleChange}
                 options={users}
                 error={errors.waiter}
+                disabled={isWaiter}
               />
             </div>
 

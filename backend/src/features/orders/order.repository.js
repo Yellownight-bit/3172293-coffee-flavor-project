@@ -2,6 +2,25 @@
 import { pool } from "../../config/db.js";
 
 export const orderRepository = {
+  async validateWaiter(waiterId, client) {
+    const query = `
+      SELECT id
+      FROM users
+      WHERE id = $1
+        AND LOWER(TRIM(rol)) = 'mesero'
+        AND is_active = TRUE
+      LIMIT 1;
+    `;
+
+    const result = await client.query(query, [Number(waiterId)]);
+
+    if (result.rows.length === 0) {
+      throw new Error("El mesero responsable no existe o está inactivo.");
+    }
+
+    return result.rows[0].id;
+  },
+
   async create(orderData) {
     const {
       tableNumber,
@@ -20,13 +39,13 @@ export const orderRepository = {
 
       await client.query("BEGIN");
 
+      const waiterId = await this.validateWaiter(waiter, client);
+
       const productIds = [
         ...new Set(dishes.map((dish) => Number(dish.productId))),
       ];
 
-      if (
-        productIds.some((id) => !Number.isInteger(id) || id <= 0)
-      ) {
+      if (productIds.some((id) => !Number.isInteger(id) || id <= 0)) {
         throw new Error("Uno o más productos tienen un ID inválido.");
       }
 
@@ -103,7 +122,7 @@ export const orderRepository = {
 
       const values = [
         Number(tableNumber),
-        Number(waiter),
+        waiterId,
         JSON.stringify(orderDishes),
         observations || null,
         status || "Abierta",
@@ -128,9 +147,13 @@ export const orderRepository = {
 
   async findAll() {
     const query = `
-      SELECT *
+      SELECT
+        orders.*,
+        users.user_name AS waiter_name
       FROM orders
-      ORDER BY id ASC;
+      INNER JOIN users
+        ON users.id = orders.waiter_id
+      ORDER BY orders.id ASC;
     `;
 
     const result = await pool.query(query);
@@ -156,13 +179,13 @@ export const orderRepository = {
 
       await client.query("BEGIN");
 
+      const waiterId = await this.validateWaiter(waiter, client);
+
       const productIds = [
         ...new Set(dishes.map((dish) => Number(dish.productId))),
       ];
 
-      if (
-        productIds.some((id) => !Number.isInteger(id) || id <= 0)
-      ) {
+      if (productIds.some((id) => !Number.isInteger(id) || id <= 0)) {
         throw new Error("Uno o más productos tienen un ID inválido.");
       }
 
@@ -239,7 +262,7 @@ export const orderRepository = {
 
       const values = [
         Number(tableNumber),
-        Number(waiter),
+        waiterId,
         JSON.stringify(orderDishes),
         observations || null,
         status || "Abierta",

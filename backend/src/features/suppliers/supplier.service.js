@@ -1,16 +1,9 @@
-import bcrypt from "bcrypt";
+
 import { supplierRepository } from "./supplier.repository.js";
 
 export const supplierService = {
   async createSupplier(data) {
-    const hashedPassword = await bcrypt.hash(data.supplierPassword, 10);
-
-    const supplierData = {
-      ...data,
-      supplierPassword: hashedPassword,
-    };
-
-    return await supplierRepository.create(supplierData);
+    return await supplierRepository.create(data);
   },
 
   async getAllSuppliers() {
@@ -19,18 +12,7 @@ export const supplierService = {
   },
 
   async updateSupplier(id, data) {
-    let hashedPassword = null;
-
-    if (data.supplierPassword && data.supplierPassword.trim() !== "") {
-      hashedPassword = await bcrypt.hash(data.supplierPassword, 10);
-    }
-
-    const supplierData = {
-      ...data,
-      supplierPassword: hashedPassword,
-    };
-
-    return await supplierRepository.update(id, supplierData);
+    return await supplierRepository.update(id, data);
   },
 
   async updateSupplierStatus(id, is_active) {

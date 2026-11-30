@@ -46,7 +46,6 @@ export default function UpdateSupplier() {
     supplierPhone: "",
     supplierDocumentType: "",
     supplierDocumentNumber: "",
-    supplierPassword: "",
     supplierAddress: "",
     suppliedProducts: [],
     observations: "",
@@ -126,7 +125,6 @@ export default function UpdateSupplier() {
           supplierDocumentType: supplier.supplier_document_type || "",
           supplierDocumentNumber:
             supplier.supplier_document_number || "",
-          supplierPassword: "",
           supplierAddress: supplier.supplier_address || "",
           suppliedProducts,
           observations: supplier.observations || "",
@@ -232,7 +230,6 @@ export default function UpdateSupplier() {
         supplierPhone: formData.supplierPhone,
         supplierDocumentType: formData.supplierDocumentType,
         supplierDocumentNumber: formData.supplierDocumentNumber,
-        supplierPassword: formData.supplierPassword.trim() || null,
         supplierAddress: formData.supplierAddress,
         suppliedProducts: formData.suppliedProducts,
         observations: formData.observations,
@@ -369,25 +366,16 @@ export default function UpdateSupplier() {
                   error={errors.supplierAddress}
                 />
 
-                <div className="relative">
-                  <Input
-                    label="Actualizar - Número de contacto"
-                    name="supplierPhone"
-                    type="tel"
-                    value={formData.supplierPhone}
-                    placeholder="Número de contacto"
-                    htmlFor="supplier-phone"
-                    onChange={handleChange}
-                    error={errors.supplierPhone}
-                  />
-
-                  <button
-                    type="button"
-                    className="absolute right-0 -bottom-6 text-xs text-text-secondary flex items-center gap-1 hover:underline"
-                  >
-                    <span>+</span> Agregar teléfono
-                  </button>
-                </div>
+                <Input
+                  label="Actualizar - Número de contacto"
+                  name="supplierPhone"
+                  type="tel"
+                  value={formData.supplierPhone}
+                  placeholder="Número de contacto"
+                  htmlFor="supplier-phone"
+                  onChange={handleChange}
+                  error={errors.supplierPhone}
+                />
               </div>
 
               <div className="space-y-5">
@@ -422,17 +410,6 @@ export default function UpdateSupplier() {
                     Agregar correo
                   </button>
                 </div>
-
-                <Input
-                  label="Actualizar - Contraseña"
-                  name="supplierPassword"
-                  type="password"
-                  value={formData.supplierPassword}
-                  placeholder="Deja vacío para conservar la contraseña actual"
-                  htmlFor="supplier-password"
-                  onChange={handleChange}
-                  error={errors.supplierPassword}
-                />
               </div>
 
               <div>

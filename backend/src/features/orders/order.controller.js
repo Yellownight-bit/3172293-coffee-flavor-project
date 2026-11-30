@@ -4,7 +4,10 @@ import { orderService } from "./order.service.js";
 export const orderController = {
   async create(req, res) {
     try {
-      const order = await orderService.createOrder(req.body);
+      const order = await orderService.createOrder(
+        req.body,
+        req.user
+      );
 
       return res.status(201).json({
         message: "Orden creada correctamente",
@@ -39,7 +42,11 @@ export const orderController = {
     try {
       const { id } = req.params;
 
-      const order = await orderService.updateOrder(id, req.body);
+      const order = await orderService.updateOrder(
+        id,
+        req.body,
+        req.user
+      );
 
       if (!order) {
         return res.status(404).json({

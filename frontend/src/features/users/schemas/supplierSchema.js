@@ -2,14 +2,6 @@
 import { z } from "zod";
 import { fileSchema } from "@/shared/schemas/fileSchema";
 
-const supplierPasswordSchema = z
-  .string()
-  .min(8, "La contraseña debe tener mínimo 8 caracteres")
-  .regex(/[A-Z]/, "Debe contener al menos una mayúscula")
-  .regex(/[a-z]/, "Debe contener al menos una minúscula")
-  .regex(/[0-9]/, "Debe contener al menos un número")
-  .regex(/[^A-Za-z0-9]/, "Debe contener al menos un carácter especial");
-
 const supplierFields = {
   supplierName: z
     .string()
@@ -44,8 +36,6 @@ const supplierFields = {
     .min(5, "Número de documento inválido")
     .max(20, "Número de documento demasiado largo"),
 
-  supplierPassword: supplierPasswordSchema,
-
   suppliedProducts: z
     .array(z.string())
     .min(1, "Debe seleccionar al menos un producto"),
@@ -71,10 +61,7 @@ export const supplierSchema = z
   );
 
 export const supplierUpdateSchema = z
-  .object({
-    ...supplierFields,
-    supplierPassword: z.string(),
-  })
+  .object(supplierFields)
   .superRefine((data, ctx) => {
     if (data.supplierEmail !== data.confirmSupplierEmail) {
       ctx.addIssue({
@@ -82,21 +69,5 @@ export const supplierUpdateSchema = z
         message: "Los correos electrónicos no coinciden",
         path: ["confirmSupplierEmail"],
       });
-    }
-
-    if (data.supplierPassword !== "") {
-      const passwordResult = supplierPasswordSchema.safeParse(
-        data.supplierPassword
-      );
-
-      if (!passwordResult.success) {
-        passwordResult.error.issues.forEach((issue) => {
-          ctx.addIssue({
-            code: "custom",
-            message: issue.message,
-            path: ["supplierPassword"],
-          });
-        });
-      }
     }
   });

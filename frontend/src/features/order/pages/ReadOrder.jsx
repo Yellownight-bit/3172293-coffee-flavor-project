@@ -58,7 +58,7 @@ export default function ReadOrder() {
                     setOrder({
                         id: orderData.id,
                         tableNumber: orderData.table_number,
-                        waiter: orderData.waiter_id,
+                        waiter: orderData.waiter_name || "Sin asignar",
                         dishes,
                         total: Number(orderData.total || 0),
                         hasPrices,
@@ -189,7 +189,7 @@ export default function ReadOrder() {
                                 <span>{order.tableNumber}</span>
 
                                 <span className="font-semibold">
-                                    Mesero (ID):
+                                    Mesero responsable:
                                 </span>
                                 <span>{order.waiter}</span>
 

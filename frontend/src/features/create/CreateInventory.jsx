@@ -232,24 +232,16 @@ export default function CreateProductInventory() {
                   error={errors.productPrice}
                 />
 
-                <div className="relative">
-                  <Input
-                    label="Cantidad del producto"
-                    name="productQuantity"
-                    type="text"
-                    value={formData.productQuantity}
-                    placeholder="Cantidad del producto"
-                    htmlFor="user-phone"
-                    onChange={handleChange}
-                    error={errors.productQuantity}
-                  />
-
-                  <button
-                    type="button"
-                    className="absolute right-0 -bottom-6 text-xs text-text-secondary flex items-center gap-1 hover:underline"
-                  >
-                  </button>
-                </div>
+                <Input
+                  label="Cantidad del producto"
+                  name="productQuantity"
+                  type="number"
+                  value={formData.productQuantity}
+                  placeholder="Cantidad del producto"
+                  htmlFor="product-quantity"
+                  onChange={handleChange}
+                  error={errors.productQuantity}
+                />
               </div>
 
               <div className="space-y-5">

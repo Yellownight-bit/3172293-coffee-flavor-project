@@ -20,9 +20,40 @@ import {
   showConfirmRemoveProductAlert,
 } from "@/shared/services/alertService";
 
+const getAuthenticatedUser = () => {
+  try {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) return null;
+
+    const payload = token.split(".")[1];
+
+    const decoded = JSON.parse(
+      atob(
+        payload
+          .replace(/-/g, "+")
+          .replace(/_/g, "/")
+          .padEnd(Math.ceil(payload.length / 4) * 4, "=")
+      )
+    );
+
+    return {
+      id: decoded.id,
+      rol: decoded.rol?.toLowerCase().trim(),
+    };
+  } catch (error) {
+    console.error("Error obteniendo el usuario autenticado:", error);
+    return null;
+  }
+};
+
 export default function UpdateOrder() {
   const navigate = useNavigate();
   const { id } = useParams();
+
+  const [currentUser] = useState(getAuthenticatedUser);
+
+  const isWaiter = currentUser?.rol === "mesero";
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -34,7 +65,7 @@ export default function UpdateOrder() {
 
   const [formData, setFormData] = useState({
     tableNumber: "",
-    waiter: "",
+    waiter: isWaiter ? String(currentUser.id) : "",
     dishes: [],
     observations: "",
     status: "Abierta",
@@ -98,7 +129,9 @@ export default function UpdateOrder() {
 
         setFormData({
           tableNumber: String(order.table_number ?? ""),
-          waiter: String(order.waiter_id ?? ""),
+          waiter: isWaiter
+            ? String(currentUser.id)
+            : String(order.waiter_id ?? ""),
           dishes: dishes.map((dish) => ({
             productId: String(dish.productId ?? ""),
             quantity: Number(dish.quantity ?? 1),
@@ -129,6 +162,11 @@ export default function UpdateOrder() {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
     }));
   };
 
@@ -197,8 +235,8 @@ export default function UpdateOrder() {
 
   const removeProduct = async (productId) => {
     const result = await showConfirmRemoveProductAlert({
-    text: "El producto se eliminará de la orden que estás actualizando.",
-  });
+      text: "El producto se eliminará de la orden que estás actualizando.",
+    });
 
     if (!result.isConfirmed) return;
 
@@ -255,7 +293,9 @@ export default function UpdateOrder() {
     try {
       const orderData = {
         tableNumber: Number(formData.tableNumber),
-        waiter: Number(formData.waiter),
+        waiter: isWaiter
+          ? Number(currentUser.id)
+          : Number(formData.waiter),
         dishes: formData.dishes.map((dish) => ({
           productId: Number(dish.productId),
           quantity: Number(dish.quantity),
@@ -354,6 +394,7 @@ export default function UpdateOrder() {
                 onChange={handleChange}
                 options={users}
                 error={errors.waiter}
+                disabled={isWaiter}
               />
             </div>
 

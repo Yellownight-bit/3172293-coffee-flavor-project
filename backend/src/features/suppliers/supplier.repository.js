@@ -9,7 +9,6 @@ export const supplierRepository = {
       supplierPhone,
       supplierDocumentType,
       supplierDocumentNumber,
-      supplierPassword,
       supplierAddress,
       observations,
       supplierImage,
@@ -24,14 +23,13 @@ export const supplierRepository = {
         supplier_phone,
         supplier_document_type,
         supplier_document_number,
-        supplier_password,
         supplier_address,
         observations,
         supplier_image,
         is_active,
         supplied_products
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
       RETURNING id;
     `;
 
@@ -41,7 +39,6 @@ export const supplierRepository = {
       supplierPhone,
       supplierDocumentType,
       supplierDocumentNumber,
-      supplierPassword,
       supplierAddress,
       observations || null,
       supplierImage || null,
@@ -84,7 +81,6 @@ export const supplierRepository = {
       supplierPhone,
       supplierDocumentType,
       supplierDocumentNumber,
-      supplierPassword,
       supplierAddress,
       observations,
       supplierImage,
@@ -100,13 +96,12 @@ export const supplierRepository = {
         supplier_phone = $3,
         supplier_document_type = $4,
         supplier_document_number = $5,
-        supplier_password = COALESCE($6, supplier_password),
-        supplier_address = $7,
-        observations = $8,
-        supplier_image = COALESCE($9, supplier_image),
-        is_active = $10,
-        supplied_products = $11
-      WHERE id = $12
+        supplier_address = $6,
+        observations = $7,
+        supplier_image = COALESCE($8, supplier_image),
+        is_active = $9,
+        supplied_products = $10
+      WHERE id = $11
       RETURNING
         id,
         supplier_name,
@@ -127,7 +122,6 @@ export const supplierRepository = {
       supplierPhone,
       supplierDocumentType,
       supplierDocumentNumber,
-      supplierPassword,
       supplierAddress,
       observations || null,
       supplierImage,

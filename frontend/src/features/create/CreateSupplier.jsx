@@ -31,7 +31,6 @@ export default function SupplierRegisterForm() {
     supplierPhone: "",
     supplierDocumentType: "",
     supplierDocumentNumber: "",
-    supplierPassword: "",
     supplierAddress: "",
     suppliedProducts: [],
     observations: "",
@@ -290,17 +289,6 @@ export default function SupplierRegisterForm() {
                     Agregar correo
                   </button>
                 </div>
-
-                <Input
-                  label="Contraseña"
-                  name="supplierPassword"
-                  type="password"
-                  value={formData.supplierPassword}
-                  placeholder="Escribe tu contraseña"
-                  htmlFor="supplier-password"
-                  onChange={handleChange}
-                  error={errors.supplierPassword}
-                />
 
               </div>
 

@@ -10,8 +10,9 @@ export const orderColumns = [
     header: "Mesa",
   },
   {
-    accessorKey: "waiter_id",
+    accessorKey: "waiter_name",
     header: "Mesero",
+    cell: ({ getValue }) => getValue() || "Sin asignar",
   },
   {
     accessorKey: "dishes",

@@ -15,7 +15,7 @@ import { checkUserPermission } from "@/features/access/services/permissionServic
 const orderReportFields = [
     { key: "id", label: "ID", default: true },
     { key: "table_number", label: "Mesa", default: true },
-    { key: "waiter_id", label: "Mesero", default: true },
+    { key: "waiter_name", label: "Mesero", default: true },
     { key: "dishes", label: "Productos", default: true },
     { key: "total", label: "Valor total", default: true },
     { key: "status", label: "Estado", default: true },

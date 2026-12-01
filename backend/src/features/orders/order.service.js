@@ -18,14 +18,9 @@ export const orderService = {
     return orders;
   },
 
-  async updateOrder(id, data, user) {
-    const orderData = { ...data };
-
-    if (user.rol?.toLowerCase().trim() === "mesero") {
-      orderData.waiter = user.id;
-    }
-
-    return await orderRepository.update(id, orderData);
+  // El mesero responsable se asigna al crear y no cambia al editar
+  async updateOrder(id, data) {
+    return await orderRepository.update(id, data);
   },
 
   async updateOrderStatus(id, status) {

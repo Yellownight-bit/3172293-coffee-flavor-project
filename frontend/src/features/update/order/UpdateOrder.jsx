@@ -20,40 +20,9 @@ import {
   showConfirmRemoveProductAlert,
 } from "@/shared/services/alertService";
 
-const getAuthenticatedUser = () => {
-  try {
-    const token = sessionStorage.getItem("token");
-
-    if (!token) return null;
-
-    const payload = token.split(".")[1];
-
-    const decoded = JSON.parse(
-      atob(
-        payload
-          .replace(/-/g, "+")
-          .replace(/_/g, "/")
-          .padEnd(Math.ceil(payload.length / 4) * 4, "=")
-      )
-    );
-
-    return {
-      id: decoded.id,
-      rol: decoded.rol?.toLowerCase().trim(),
-    };
-  } catch (error) {
-    console.error("Error obteniendo el usuario autenticado:", error);
-    return null;
-  }
-};
-
 export default function UpdateOrder() {
   const navigate = useNavigate();
   const { id } = useParams();
-
-  const [currentUser] = useState(getAuthenticatedUser);
-
-  const isWaiter = currentUser?.rol === "mesero";
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
@@ -63,9 +32,10 @@ export default function UpdateOrder() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
 
+  // waiter solo se muestra: el responsable se asigna al crear y no cambia al editar
   const [formData, setFormData] = useState({
     tableNumber: "",
-    waiter: isWaiter ? String(currentUser.id) : "",
+    waiter: "",
     dishes: [],
     observations: "",
     status: "Abierta",
@@ -129,9 +99,7 @@ export default function UpdateOrder() {
 
         setFormData({
           tableNumber: String(order.table_number ?? ""),
-          waiter: isWaiter
-            ? String(currentUser.id)
-            : String(order.waiter_id ?? ""),
+          waiter: String(order.waiter_id ?? ""),
           dishes: dishes.map((dish) => ({
             productId: String(dish.productId ?? ""),
             quantity: Number(dish.quantity ?? 1),
@@ -257,10 +225,6 @@ export default function UpdateOrder() {
       newErrors.tableNumber = "Seleccione una mesa";
     }
 
-    if (!formData.waiter) {
-      newErrors.waiter = "Seleccione un mesero";
-    }
-
     if (formData.dishes.length === 0) {
       newErrors.dishes = "Debe agregar al menos un platillo";
     }
@@ -291,11 +255,9 @@ export default function UpdateOrder() {
     setErrors({});
 
     try {
+      // No se envía waiter: el backend mantiene el responsable original
       const orderData = {
         tableNumber: Number(formData.tableNumber),
-        waiter: isWaiter
-          ? Number(currentUser.id)
-          : Number(formData.waiter),
         dishes: formData.dishes.map((dish) => ({
           productId: Number(dish.productId),
           quantity: Number(dish.quantity),
@@ -386,16 +348,21 @@ export default function UpdateOrder() {
                 currentOrderId={id}
               />
 
-              <Select
-                label="Mesero responsable"
-                name="waiter"
-                value={formData.waiter}
-                htmlFor="waiter"
-                onChange={handleChange}
-                options={users}
-                error={errors.waiter}
-                disabled={isWaiter}
-              />
+              <div>
+                <Select
+                  label="Mesero responsable"
+                  name="waiter"
+                  value={formData.waiter}
+                  htmlFor="waiter"
+                  options={users}
+                  disabled
+                  aria-describedby="waiter-help"
+                />
+
+                <p id="waiter-help" className="mt-1 text-small text-text-muted">
+                  El mesero responsable se asigna al crear la orden y no se puede cambiar.
+                </p>
+              </div>
             </div>
 
             <div className="bg-brand-subtle p-5 rounded-2xl border border-brand-soft">

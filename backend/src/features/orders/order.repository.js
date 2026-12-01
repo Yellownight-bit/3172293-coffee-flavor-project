@@ -164,7 +164,6 @@ export const orderRepository = {
   async update(id, orderData) {
     const {
       tableNumber,
-      waiter,
       dishes,
       observations,
       status,
@@ -178,8 +177,6 @@ export const orderRepository = {
       }
 
       await client.query("BEGIN");
-
-      const waiterId = await this.validateWaiter(waiter, client);
 
       const productIds = [
         ...new Set(dishes.map((dish) => Number(dish.productId))),
@@ -247,22 +244,21 @@ export const orderRepository = {
 
       const total = totalInCents / 100;
 
+      // waiter_id no se actualiza: el responsable queda fijo desde que se crea la orden
       const query = `
         UPDATE orders
         SET
           table_number = $1,
-          waiter_id = $2,
-          dishes = $3,
-          observations = $4,
-          status = $5,
-          total = $6
-        WHERE id = $7
+          dishes = $2,
+          observations = $3,
+          status = $4,
+          total = $5
+        WHERE id = $6
         RETURNING *;
       `;
 
       const values = [
         Number(tableNumber),
-        waiterId,
         JSON.stringify(orderDishes),
         observations || null,
         status || "Abierta",

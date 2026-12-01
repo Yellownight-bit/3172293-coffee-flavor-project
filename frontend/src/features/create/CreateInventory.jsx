@@ -227,6 +227,7 @@ export default function CreateInventory() {
               label="Código del producto"
               name="productId"
               type="text"
+              inputMode="numeric"
               autoComplete="off"
               value={formData.productId}
               placeholder="Código del producto"

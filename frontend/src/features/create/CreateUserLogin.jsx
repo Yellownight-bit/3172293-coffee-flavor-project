@@ -1,10 +1,5 @@
 // Página CreateUserLogin (registro público)
-// Formulario de registro desde el login, sin iniciar sesión.
-// - Mismo marco que los formularios del panel (FormPage + plantilla B), sin Navbar.
-// - Sin Rol ni Estado en pantalla: todo registro nuevo queda como "invitado" y activo.
-//   Un administrador le asigna el rol después desde el panel.
-//   (El backend también debe forzarlo en /register: pendiente en task/72.)
-// - autoComplete para que el navegador llene cada campo con el dato correcto.
+
 import { useState, useEffect } from "react";
 import { UserPlus } from "lucide-react";
 import {
@@ -12,11 +7,10 @@ import {
   Select,
   Checkbox,
   Button,
-  FileInput,
+  ImageDropzone,
   FormPage,
   FormLayout,
   FormSection,
-  FormActions,
 } from "@/shared";
 import { getDocumentTypes } from "@/services/selectService";
 import { userSchema } from "../users/schemas/userSchema";
@@ -28,6 +22,8 @@ import {
   showUserErrorAlert,
   showConfirmDiscardAlert,
 } from "@/shared/services/alertService";
+
+const FORM_ID = "register-form";
 
 const DATA_POLICY_URL =
   "https://normograma.sena.edu.co/compilacion/docs/acuerdo_sena_0013_2019.htm";
@@ -189,17 +185,26 @@ export default function CreateUserLogin() {
     }
   };
 
-  // Columna lateral: solo la foto (rol y estado los asigna un administrador)
-  const aside = (
-    <div className="flex flex-col items-center gap-2">
-      <p className="text-small text-text-secondary">Foto de perfil (opcional)</p>
-      <FileInput
-        value={files}
-        onChange={handleFileChange}
-        multiple={false}
-        accept="image/*"
-      />
-    </div>
+  // Panel izquierdo: solo la foto (rol y estado los asigna un administrador)
+  const media = (
+    <ImageDropzone
+      label="Foto de perfil (opcional)"
+      value={files}
+      onChange={handleFileChange}
+      error={errors.userImage}
+    />
+  );
+
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Registrando..." : "Crear cuenta"}
+      </Button>
+    </>
   );
 
   return (
@@ -209,9 +214,10 @@ export default function CreateUserLogin() {
         description="Completa tus datos para registrarte en Coffee Flavor."
         icon={UserPlus}
         onBack={handleCancel}
+        actions={actions}
       >
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <FormLayout aside={aside}>
+        <form id={FORM_ID} onSubmit={handleSubmit}>
+          <FormLayout media={media}>
             <FormSection title="Datos personales">
               <Input
                 className="sm:col-span-2"
@@ -313,43 +319,33 @@ export default function CreateUserLogin() {
                 error={errors.userPassword}
               />
             </FormSection>
+
+            {/* Política de datos */}
+            <div className="flex flex-col gap-1 border-t border-border-soft pt-5">
+              <Checkbox
+                id="acceptedDataPolicy"
+                name="acceptedDataPolicy"
+                label="He leído y acepto la política de tratamiento de datos personales del SENA."
+                checked={formData.acceptedDataPolicy}
+                onChange={handleChange}
+              />
+
+              <a href={DATA_POLICY_URL} target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
+                Consultar política de tratamiento de datos personales
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
+
+              {errors.acceptedDataPolicy && (
+                <p role="alert" className="text-small text-error">
+                  {errors.acceptedDataPolicy}
+                </p>
+              )}
+            </div>
           </FormLayout>
-
-          {/* Política de datos */}
-          <div className="flex flex-col gap-2">
-            <Checkbox
-              id="acceptedDataPolicy"
-              name="acceptedDataPolicy"
-              label="He leído y acepto la política de tratamiento de datos personales del SENA."
-              checked={formData.acceptedDataPolicy}
-              onChange={handleChange}
-            />
-
-            <a href={DATA_POLICY_URL} target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
-              Consultar política de tratamiento de datos personales
-              <span className="sr-only"> (se abre en una pestaña nueva)</span>
-            </a>
-
-            {errors.acceptedDataPolicy && (
-              <p role="alert" className="text-small text-error">
-                {errors.acceptedDataPolicy}
-              </p>
-            )}
-          </div>
-
-          <FormActions>
-            <Button variant="cancel" type="button" onClick={handleCancel}>
-              Cancelar
-            </Button>
-
-            <Button variant="finish" type="submit" disabled={saving}>
-              {saving ? "Registrando..." : "Crear cuenta"}
-            </Button>
-          </FormActions>
         </form>
       </FormPage>
 
       <SupportContact />
     </main>
   );
-};
+}

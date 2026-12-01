@@ -7,12 +7,11 @@ import {
   Select,
   Checkbox,
   Button,
-  FileInput,
+  ImageDropzone,
   StatusSwitch,
   FormPage,
   FormLayout,
   FormSection,
-  FormActions,
 } from "@/shared";
 import { getDocumentTypes } from "@/services/selectService";
 import { userUpdateSchema } from "../../users/schemas/userSchema";
@@ -26,6 +25,8 @@ import {
   showUserErrorAlert,
   showConfirmDiscardAlert,
 } from "@/shared/services/alertService";
+
+const FORM_ID = "update-user-form";
 
 const DATA_POLICY_URL =
   "https://normograma.sena.edu.co/compilacion/docs/acuerdo_sena_0013_2019.htm";
@@ -259,19 +260,19 @@ export default function UpdateUser() {
     );
   }
 
-  // Columna lateral: lo que identifica y administra la cuenta
-  const aside = (
-    <>
-      <div className="flex flex-col items-center gap-2">
-        <p className="text-small text-text-secondary">Foto de perfil</p>
-        <FileInput
-          value={files}
-          onChange={handleFileChange}
-          multiple={false}
-          accept="image/*"
-        />
-      </div>
+  // Panel izquierdo: foto
+  const media = (
+    <ImageDropzone
+      label="Foto de perfil"
+      value={files}
+      onChange={handleFileChange}
+      error={errors.userImage}
+    />
+  );
 
+  // Debajo de la foto: lo que administra la cuenta
+  const side = (
+    <>
       <Select
         label="Rol del usuario"
         name="rol"
@@ -300,10 +301,27 @@ export default function UpdateUser() {
     </>
   );
 
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Guardando..." : "Finalizar"}
+      </Button>
+    </>
+  );
+
   return (
-    <FormPage title="Actualizar usuario" icon={UserPen} onBack={handleCancel}>
-      <form onSubmit={handleSubmit} className="space-y-8">
-        <FormLayout aside={aside}>
+    <FormPage
+      title="Actualizar usuario"
+      icon={UserPen}
+      onBack={handleCancel}
+      actions={actions}
+    >
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <FormLayout media={media} side={side}>
           <FormSection title="Datos personales">
             <Input
               className="sm:col-span-2"
@@ -408,33 +426,23 @@ export default function UpdateUser() {
               error={errors.userPassword}
             />
           </FormSection>
+
+          {/* Política de datos */}
+          <div className="flex flex-col gap-1 border-t border-border-soft pt-5">
+            <Checkbox
+              id="acceptedDataPolicy"
+              name="acceptedDataPolicy"
+              label="Acepto la política de tratamiento de datos personales del SENA."
+              checked={formData.acceptedDataPolicy}
+              onChange={handleChange}
+            />
+
+            <a href={DATA_POLICY_URL} target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
+              Consultar política de tratamiento de datos personales
+              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+          </div>
         </FormLayout>
-
-        {/* Política de datos */}
-        <div className="flex flex-col gap-2">
-          <Checkbox
-            id="acceptedDataPolicy"
-            name="acceptedDataPolicy"
-            label="Acepto la política de tratamiento de datos personales del SENA."
-            checked={formData.acceptedDataPolicy}
-            onChange={handleChange}
-          />
-
-          <a href={DATA_POLICY_URL} target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
-            Consultar política de tratamiento de datos personales
-            <span className="sr-only"> (se abre en una pestaña nueva)</span>
-          </a>
-        </div>
-
-        <FormActions>
-          <Button variant="cancel" type="button" onClick={handleCancel}>
-            Cancelar
-          </Button>
-
-          <Button variant="finish" type="submit" disabled={saving}>
-            {saving ? "Guardando..." : "Finalizar"}
-          </Button>
-        </FormActions>
       </form>
     </FormPage>
   );

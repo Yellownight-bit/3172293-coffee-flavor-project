@@ -4,13 +4,14 @@ import { DataTable, Button, ListReportModal } from "@/shared";
 import { inventoryColumns } from "../table/InventoryColumns";
 import { getAllInventory } from "../services/inventoryServices";
 import { Link } from "react-router-dom";
+import { PackagePlus } from "lucide-react";
 import { checkUserPermission } from "@/features/access/services/permissionService";
 
 const inventoryReportFields = [
     { key: "product_name", label: "Producto", default: true },
-    { key: "product_id", label: "ID del producto", default: true },
+    { key: "product_id", label: "Código del producto", default: true },
     { key: "product_quantity", label: "Stock actual", default: true },
-    { key: "product_price", label: "Precio", default: true },
+    { key: "product_price", label: "Costo total", default: true },
     { key: "product_supplier_names", label: "Proveedor", default: true },
     { key: "product_entry_date", label: "Fecha de ingreso", default: true },
 ];
@@ -127,17 +128,20 @@ export default function InventoryListPage() {
                             }`}
                         >
                             {permissions.create ? (
-                                <Link to="/Createinventory">
+                                <Link to="/CreateInventory">
                                     <Button
                                         variant="primary"
                                         disabled={!permissionsLoaded}
+                                        className="gap-2"
                                     >
-                                        Agregar producto
+                                        <PackagePlus aria-hidden="true" className="size-5" />
+                                        Registrar entrada
                                     </Button>
                                 </Link>
                             ) : (
-                                <Button variant="primary" disabled>
-                                    Agregar producto
+                                 <Button variant="primary" disabled className="gap-2">
+                                    <PackagePlus aria-hidden="true" className="size-5" />
+                                    Registrar entrada
                                 </Button>
                             )}
 

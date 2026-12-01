@@ -1,7 +1,16 @@
+// Columnas de la tabla de inventario
+
 import { RowActions } from "@/shared";
 import { API_URL } from "@/features/config";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
+
+// Estado de la entrada: agotado tiene prioridad sobre disponible
+const getStatus = (item) => {
+    if (item.is_staff) return { label: "Agotado", dot: "bg-error" };
+    if (item.is_active) return { label: "Disponible", dot: "bg-success" };
+    return { label: "No disponible", dot: "bg-border-strong" };
+};
 
 export const inventoryColumns = [
     {
@@ -12,10 +21,9 @@ export const inventoryColumns = [
         accessorKey: "product_name",
         header: "Producto",
     },
-    
     {
         accessorKey: "product_id",
-        header: "ID del producto",
+        header: "Código del producto",
     },
     {
         accessorKey: "product_quantity",
@@ -33,7 +41,7 @@ export const inventoryColumns = [
     },
     {
         accessorKey: "product_price",
-        header: "Precio",
+        header: "Costo total",
         cell: ({ row }) => {
             return new Intl.NumberFormat("es-CO", {
                 style: "currency",
@@ -49,7 +57,7 @@ export const inventoryColumns = [
     },
     {
         accessorKey: "product_entry_date",
-        header: "Fecha de entrada",
+        header: "Fecha de ingreso",
         cell: ({ row }) => {
             const date = row.original.product_entry_date;
 
@@ -65,6 +73,20 @@ export const inventoryColumns = [
                 year: "numeric",
                 timeZone: "UTC",
             });
+        },
+    },
+    {
+        id: "status",
+        header: "Estado",
+        cell: ({ row }) => {
+            const status = getStatus(row.original);
+
+            return (
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <span aria-hidden="true" className={`size-2.5 rounded-full ${status.dot}`} />
+                    {status.label}
+                </span>
+            );
         },
     },
     {
@@ -95,6 +117,7 @@ export const inventoryColumns = [
     },
     {
         id: "actions",
+        header: "Acciones",
         cell: ({ row }) => (
             <RowActions
                 viewTo={`/dashboard/inventoryRead/${row.original.id}`}
@@ -106,5 +129,4 @@ export const inventoryColumns = [
             />
         ),
     },
-    
 ];

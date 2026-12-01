@@ -215,11 +215,11 @@ export default function ReadInventory() {
                                 </h3>
 
                                 <DetailItem label="ID del registro" value={inventory.id} />
-                                <DetailItem label="ID del producto asociado" value={inventory.productId} />
+                                <DetailItem label="Código del producto" value={inventory.productId} />
                                 <DetailItem label="Nombre del producto" value={inventory.productName} />
                                 <DetailItem label="Cantidad en inventario" value={inventory.productQuantity} />
-                                <DetailItem label="Precio" value={formatPrice(inventory.productPrice)} />
-                                <DetailItem label="Fecha de entrada" value={formatDate(inventory.entryDate)} />
+                                <DetailItem label="Costo total" value={formatPrice(inventory.productPrice)} />
+                                <DetailItem label="Fecha de ingreso" value={formatDate(inventory.entryDate)} />
                                 <DetailItem
                                     label="Descripción"
                                     value={inventory.productDescription || "Sin descripción"}
@@ -234,7 +234,7 @@ export default function ReadInventory() {
                                 </h3>
 
                                 <DetailItem
-                                    label="Id proveedor"
+                                    label="Proveedor"
                                     value={inventory.supplierName || "No registrado"}
                                 />
 

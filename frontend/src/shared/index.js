@@ -1,6 +1,6 @@
 export { default as AuthLayout } from "./layouts/AuthLayout";
 export { default as DashboardLayout } from "./layouts/DashboardLayout";
-export { default as FormPage, FormActions } from "./layouts/FormPage";
+export { default as FormPage, FormActions, FormLayout, FormSection } from "./layouts/FormPage";
 
 // Componenetes
 export {default as Input} from "./components/Input";

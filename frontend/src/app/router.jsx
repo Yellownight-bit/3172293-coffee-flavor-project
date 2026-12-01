@@ -154,17 +154,37 @@ const router = createBrowserRouter([
       { path: "/dashboard/productRead/:id", element: <ReadProduct /> },
       { path: "/dashboard/inventoryRead/:id", element: <ReadInventory /> },
       { path: "/dashboard/readMenu", element: <ReadMenu /> },
-      { path: "UpdateUser", element: <UpdateUser /> },
     ],
   },
+
+  // Formularios de crear y editar: dentro del panel (Navbar y fondo del layout),
+  // con la misma URL de antes y con su permiso.
   {
-    path: "/CreateUser",
     element: (
       <ProtectedRoute>
-        <CreateUser />
+        <DashboardLayout />
       </ProtectedRoute>
     ),
+    children: [
+      {
+        path: "/CreateUser",
+        element: (
+          <ProtectedRoute permission="create_user">
+            <CreateUser />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateUser/:id",
+        element: (
+          <ProtectedRoute permission="update_user">
+            <UpdateUser />
+          </ProtectedRoute>
+        ),
+      },
+    ],
   },
+
   {
     path: "/CreateSupplier",
     element: (
@@ -197,14 +217,7 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
-  {
-    path: "/UpdateUser/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateUser />
-      </ProtectedRoute>
-    ),
-  },
+
   {
     path: "/Permissions",
     element: (

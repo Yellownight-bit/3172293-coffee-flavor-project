@@ -9,7 +9,7 @@ const inventoryFields = {
 
   productId: z
     .string()
-    .min(1, "Debe seleccionar un producto"),
+    .min(1, "Debe ingresar el código del producto"),
 
   productQuantity: z
     .string()
@@ -34,9 +34,9 @@ const inventoryFields = {
 
   productPrice: z
     .string()
-    .min(1, "Debe ingresar un precio")
+    .min(1, "Debe ingresar el costo total")
     .refine((value) => Number(value) > 0, {
-      message: "El precio debe ser mayor a 0",
+      message: "El costo total debe ser mayor a 0",
     }),
 
   productEntryDate: z

@@ -1,6 +1,14 @@
+// Página CreateOrder (módulo Órdenes)
 
 import { useState, useEffect } from "react";
-import { Select, Button } from "@/shared";
+import { ClipboardPlus } from "lucide-react";
+import {
+  Select,
+  Textarea,
+  Button,
+  FormPage,
+  FormLayout,
+} from "@/shared";
 import { getOrderTables } from "@/services/selectOrderService";
 import { getOrderUsers } from "@/services/selectUserService";
 import { getOrderProducts } from "@/services/selectOrderProductService";
@@ -10,15 +18,15 @@ import {
 } from "@/features/order/services/orderServices";
 import OrderProductSelector from "@/features/order/components/OrderProductSelector";
 import TableSelector from "@/features/order/components/TableSelector";
-import Navbar from "@/shared/layouts/Navbar";
 import { useNavigate } from "react-router-dom";
-import backgroundImage from "@/assets/images/restaurant.jpg";
 import {
   showSuccessAlert,
   showUserErrorAlert,
   showConfirmDiscardAlert,
   showConfirmRemoveProductAlert,
 } from "@/shared/services/alertService";
+
+const FORM_ID = "create-order-form";
 
 const isActiveProduct = (product) =>
   product.activo === true || product.activo === "true";
@@ -58,6 +66,7 @@ export default function CreateOrder() {
   const isWaiter = currentUser?.rol === "mesero";
 
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
   const [tables, setTables] = useState([]);
   const [users, setUsers] = useState([]);
@@ -73,59 +82,26 @@ export default function CreateOrder() {
   });
 
   useEffect(() => {
-    const loadTables = async () => {
+    const loadOptions = async () => {
       try {
-        const data = await getOrderTables();
-        setTables(data);
+        const [tableOptions, userOptions, productOptions, orderOptions] =
+          await Promise.all([
+            getOrderTables(),
+            getOrderUsers(),
+            getOrderProducts(),
+            getAllOrders(),
+          ]);
+
+        setTables(tableOptions);
+        setUsers(userOptions);
+        setProducts(productOptions.filter(isActiveProduct));
+        setOrders(orderOptions);
       } catch (error) {
-        console.error("Error cargando mesas:", error);
+        console.error("Error al cargar opciones:", error);
       }
     };
 
-    loadTables();
-  }, []);
-
-  useEffect(() => {
-    const loadUsers = async () => {
-      try {
-        const data = await getOrderUsers();
-        setUsers(data);
-
-      } catch (error) {
-        console.error("Error cargando meseros:", error);
-      }
-    };
-
-    loadUsers();
-  }, []);
-
-  useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        const data = await getOrderProducts();
-
-        const availableProducts = data.filter(isActiveProduct);
-
-        setProducts(availableProducts);
-      } catch (error) {
-        console.error("Error cargando productos:", error);
-      }
-    };
-
-    loadProducts();
-  }, []);
-
-  useEffect(() => {
-    const loadOrders = async () => {
-      try {
-        const data = await getAllOrders();
-        setOrders(data);
-      } catch (error) {
-        console.error("Error cargando órdenes:", error);
-      }
-    };
-
-    loadOrders();
+    loadOptions();
   }, []);
 
   const handleChange = (e) => {
@@ -223,8 +199,22 @@ export default function CreateOrder() {
     }));
   };
 
+  // Una sola confirmación para "Atrás" y "Cancelar"
+  const handleCancel = async () => {
+    const result = await showConfirmDiscardAlert({
+      title: "¿Deseas cancelar la creación de la orden?",
+      text: "Si realizas esta acción, no se guardarán los datos ingresados.",
+    });
+
+    if (result.isConfirmed) {
+      navigate("/dashboard/orderList");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (saving) return;
 
     const newErrors = {};
 
@@ -248,8 +238,7 @@ export default function CreateOrder() {
     );
 
     if (hasEmptyDish) {
-      newErrors.dishes =
-        "Seleccione un platillo y una cantidad válida";
+      newErrors.dishes = "Seleccione un platillo y una cantidad válida";
     }
 
     const hasUnavailableProduct = formData.dishes.some((dish) => {
@@ -277,21 +266,18 @@ export default function CreateOrder() {
     }
 
     setErrors({});
+    setSaving(true);
 
     try {
-      const orderData = {
+      await createOrder({
         ...formData,
         tableNumber: Number(formData.tableNumber),
-        waiter: isWaiter
-          ? Number(currentUser.id)
-          : Number(formData.waiter),
+        waiter: isWaiter ? Number(currentUser.id) : Number(formData.waiter),
         dishes: formData.dishes.map((dish) => ({
           productId: Number(dish.productId),
           quantity: Number(dish.quantity),
         })),
-      };
-
-      await createOrder(orderData);
+      });
 
       await showSuccessAlert({
         title: "Orden creada correctamente",
@@ -308,137 +294,85 @@ export default function CreateOrder() {
         title: "Error al crear orden",
         text: error.message || "No fue posible registrar la orden.",
       });
+    } finally {
+      setSaving(false);
     }
   };
 
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Creando..." : "Crear orden"}
+      </Button>
+    </>
+  );
+
   return (
-    <div
-      className="min-h-screen flex flex-col font-sans bg-center bg-cover bg-no-repeat bg-image-themed"
-      style={{
-        backgroundImage: `url(${backgroundImage})`,
-      }}
+    <FormPage
+      title="Crear orden"
+      icon={ClipboardPlus}
+      onBack={handleCancel}
+      actions={actions}
     >
-      <Navbar />
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <FormLayout>
+          {/* Mesa */}
+          <TableSelector
+            tables={tables}
+            orders={orders}
+            users={users}
+            value={formData.tableNumber}
+            onChange={handleTableChange}
+            error={errors.tableNumber}
+          />
 
-      <div className="flex-1 p-4 flex items-center justify-center">
-        <div className="w-full max-w-6xl bg-gradient-to-b from-gradient-start to-gradient-end rounded-3xl p-8 shadow-md relative">
-          <Button
-            variant="back"
-            size="back"
-            type="button"
-            onClick={async () => {
-              const result = await showConfirmDiscardAlert({
-                title: "¿Deseas salir de la creación de la orden?",
-                text: "Si realizas esta acción, no se guardarán los datos ingresados.",
-              });
+          {/* Responsable y notas en una sola fila */}
+          <div className="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+            <Select
+              label="Mesero responsable"
+              name="waiter"
+              value={formData.waiter}
+              htmlFor="waiter"
+              onChange={handleChange}
+              options={users}
+              error={errors.waiter}
+              disabled={isWaiter}
+            />
 
-              if (result.isConfirmed) {
-                navigate("/dashboard/orderList");
-              }
-            }}
-          >
-            <span>←</span> Atrás
-          </Button>
-
-          <div className="flex items-center gap-2 mt-8 mb-6 border-b border-brand-strong/30 pb-3">
-            <div className="text-2xl text-brand-strong">
-              🧾
-              <span className="font-bold text-xl relative -top-2 -left-1">
-                +
-              </span>
-            </div>
-
-            <h2 className="text-brand-strong font-bold text-xl uppercase tracking-wider">
-              Crear Orden
-            </h2>
+            <Textarea
+              label="Observaciones especiales (opcional)"
+              name="observations"
+              rows={2}
+              maxLength={500}
+              value={formData.observations}
+              placeholder="Ej. sin cebolla, término medio..."
+              htmlFor="observations"
+              onChange={handleChange}
+            />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <TableSelector
-                tables={tables}
-                orders={orders}
-                users={users}
-                value={formData.tableNumber}
-                onChange={handleTableChange}
-                error={errors.tableNumber}
-              />
-            </div>
+          {/* Platillos */}
+          <div className="space-y-3 border-t border-border-soft pt-6">
+            <OrderProductSelector
+              products={products}
+              dishes={formData.dishes}
+              onAddProduct={addProduct}
+              onQuantityChange={changeProductQuantity}
+              onRemoveProduct={removeProduct}
+            />
 
-            <div>
-              <Select
-                label="Mesero responsable"
-                name="waiter"
-                value={formData.waiter}
-                htmlFor="waiter"
-                onChange={handleChange}
-                options={users}
-                error={errors.waiter}
-                disabled={isWaiter}
-              />
-            </div>
-
-            <div className="bg-brand-subtle p-5 rounded-2xl border border-brand-soft">
-              <OrderProductSelector
-                products={products}
-                dishes={formData.dishes}
-                onAddProduct={addProduct}
-                onQuantityChange={changeProductQuantity}
-                onRemoveProduct={removeProduct}
-              />
-
-              {errors.dishes && (
-                <p className="text-error text-sm mt-3">
-                  {errors.dishes}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-text-secondary mb-2">
-                Observaciones especiales
-              </label>
-
-              <textarea
-                name="observations"
-                rows={4}
-                value={formData.observations}
-                onChange={handleChange}
-                placeholder="Escriba observaciones especiales de la orden..."
-                className="w-full rounded-xl border border-border-soft p-3 resize-none focus:outline-none focus:ring-2 focus:ring-focus-ring"
-              />
-            </div>
-
-            <div className="pt-6 border-brand-strong/20 flex flex-col sm:flex-row justify-end items-center gap-4">
-              <Button
-                variant="cancel"
-                size="cancel"
-                type="button"
-                onClick={async () => {
-                  const result = await showConfirmDiscardAlert({
-                    title: "¿Deseas cancelar la creación de la orden?",
-                    text: "Si realizas esta acción, no se guardarán los datos ingresados.",
-                  });
-
-                  if (result.isConfirmed) {
-                    navigate("/dashboard/orderList");
-                  }
-                }}
-              >
-                Cancelar
-              </Button>
-
-              <Button
-                variant="finish"
-                size="finish"
-                type="submit"
-              >
-                Crear orden
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+            {errors.dishes && (
+              <p role="alert" className="text-small text-error">
+                {errors.dishes}
+              </p>
+            )}
+          </div>
+        </FormLayout>
+      </form>
+    </FormPage>
   );
 }

@@ -1,11 +1,18 @@
+// Página CreateInventory (módulo Inventario)
 
 import { useState, useEffect } from "react";
+import { PackagePlus } from "lucide-react";
 import {
   Input,
-  SelectInventory,
+  Textarea,
+  Select,
   Checkbox,
   Button,
-  FileInput
+  ImageDropzone,
+  StatusSwitch,
+  FormPage,
+  FormLayout,
+  FormSection,
 } from "@/shared";
 import {
   showSuccessAlert,
@@ -15,11 +22,11 @@ import {
 import { getSupplierNames } from "@/services/selectService";
 import { inventorySchema } from "../users/schemas/inventorySchema";
 import { createInventory } from "@/features/inventory/services/inventoryServices";
-import Navbar from "@/shared/layouts/Navbar";
 import { useNavigate } from "react-router-dom";
-import backgroundImage from "@/assets/images/restaurant.jpg";
 
-export default function CreateProductInventory() {
+const FORM_ID = "create-inventory-form";
+
+export default function CreateInventory() {
   const [errors, setErrors] = useState({});
 
   const [formData, setFormData] = useState({
@@ -38,20 +45,16 @@ export default function CreateProductInventory() {
 
   const [files, setFiles] = useState([]);
   const [supplierNames, setSupplierNames] = useState([]);
+  const [saving, setSaving] = useState(false);
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    const loadSuppliers = async () => {
-      try {
-        const options = await getSupplierNames();
-        setSupplierNames(options);
-      } catch (error) {
+    getSupplierNames()
+      .then(setSupplierNames)
+      .catch((error) => {
         console.error("Error al cargar proveedores:", error);
-      }
-    };
-
-    loadSuppliers();
+      });
   }, []);
 
   const handleChange = (e) => {
@@ -63,9 +66,25 @@ export default function CreateProductInventory() {
     }));
   };
 
+  const handleStatusChange = (value) => {
+    setFormData((prev) => ({
+      ...prev,
+      isActive: value,
+    }));
+  };
+
+  const handleFileChange = (newFiles) => {
+    setFiles(newFiles);
+
+    setFormData((prev) => ({
+      ...prev,
+      productImage: newFiles,
+    }));
+  };
+
   const handleCancel = async () => {
     const result = await showConfirmDiscardAlert({
-      title: "¿Deseas cancelar el registro del producto?",
+      title: "¿Deseas cancelar el registro de la entrada?",
       text: "Si realizas esta acción, no se guardarán los datos ingresados.",
     });
 
@@ -76,6 +95,8 @@ export default function CreateProductInventory() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (saving) return;
 
     const result = inventorySchema.safeParse({
       ...formData,
@@ -92,7 +113,7 @@ export default function CreateProductInventory() {
       setErrors(fieldErrors);
 
       await showUserErrorAlert({
-        title: "Error al crear producto",
+        title: "Error al registrar la entrada",
         text: "Hay campos vacíos o datos incorrectos. Por favor, verifica la información ingresada.",
       });
 
@@ -100,235 +121,198 @@ export default function CreateProductInventory() {
     }
 
     setErrors({});
+    setSaving(true);
 
     try {
-      const inventoryData = {
+      await createInventory({
         ...result.data,
         productImage: files,
-      };
-
-      await createInventory(inventoryData);
+      });
 
       await showSuccessAlert({
-        title: "Producto creado correctamente",
-        text: "El producto se registró correctamente en el inventario.",
+        title: "Entrada registrada",
+        text: "La entrada se registró correctamente en el inventario.",
         confirmButtonText: "Aceptar",
         timer: 3000,
       });
 
       navigate("/dashboard/inventoryList");
     } catch (error) {
-      console.error("Error al registrar producto:", error);
+      console.error("Error al registrar la entrada:", error);
 
       await showUserErrorAlert({
-        title: "Error al crear producto",
-        text: error.message || "No fue posible registrar el producto en el inventario.",
+        title: "Error al registrar la entrada",
+        text: error.message || "No fue posible registrar la entrada en el inventario.",
       });
+    } finally {
+      setSaving(false);
     }
   };
 
-  return (
-    <div
-      className="min-h-screen flex flex-col font-sans bg-center bg-cover bg-no-repeat bg-image-themed"
-      style={{ backgroundImage: `url(${backgroundImage})` }}
-    >
-      <Navbar />
+  // Panel izquierdo: imagen
+  const media = (
+    <ImageDropzone
+      label="Imagen del producto"
+      value={files}
+      onChange={handleFileChange}
+      error={errors.productImage}
+    />
+  );
 
-      <div className="flex-1 p-4 flex items-center justify-center">
-        <div className="w-full max-w-6xl bg-gradient-to-b from-gradient-start to-gradient-end rounded-3xl p-8 shadow-md relative">
-
-          <Button
-            variant="back"
-            size="back"
-            type="button"
-            onClick={handleCancel}
-          >
-            <span>←</span> Atrás
-          </Button>
-
-          <button
-            type="button"
-            className="absolute top-6 left-240 bg-brand-strong text-on-brand px-4 py-2 rounded-lg text-md font-semibold flex items-center gap-1 hover:bg-brand transition"
-            onClick={handleCancel}
-          >
-            <span>👁️‍🗨️</span> Ver inventario
-          </button>
-
-          <div className="flex items-center gap-2 mt-8 mb-6 border-b border-brand-strong/30 pb-3">
-            <div className="text-2xl text-on-brand">
-              📋
-              <span className="font-bold text-xl relative -top-2 -left-1">
-                +
-              </span>
-            </div>
-
-            <h2 className="text-on-brand font-bold text-xl uppercase tracking-wider">
-              Registrar producto
-            </h2>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-
-              <div className="space-y-4">
-                <Input
-                  label="Nombre del producto"
-                  name="productName"
-                  type="text"
-                  value={formData.productName}
-                  placeholder="Nombre del producto"
-                  htmlFor="user-name"
-                  onChange={handleChange}
-                  error={errors.productName}
-                />
-
-                <Input
-                  label="ID del producto"
-                  name="productId"
-                  type="text"
-                  value={formData.productId}
-                  placeholder="ID del producto"
-                  htmlFor="product-name"
-                  onChange={handleChange}
-                  error={errors.productId}
-                />
-
-                <Input
-                  label="Nit del proveedor"
-                  name="productSupplierNit"
-                  type="text"
-                  value={formData.productSupplierNit}
-                  placeholder="Nit del proveedor"
-                  htmlFor="user-document-number"
-                  onChange={handleChange}
-                  error={errors.productSupplierNit}
-                />
-              </div>
-
-              <div className="space-y-5 flex flex-col items-center">
-                <div className="w-full flex justify-center">
-                  <FileInput
-                    value={files}
-                    onChange={(newFiles) => {
-                      setFiles(newFiles);
-
-                      setFormData((prev) => ({
-                        ...prev,
-                        productImage: newFiles,
-                      }));
-                    }}
-                    multiple={false}
-                    accept="image/*"
-                  />
-                </div>
-
-                <Input
-                  label="Precio total"
-                  name="productPrice"
-                  type="text"
-                  value={formData.productPrice}
-                  placeholder="Precio total"
-                  onChange={handleChange}
-                  error={errors.productPrice}
-                />
-
-                <Input
-                  label="Cantidad del producto"
-                  name="productQuantity"
-                  type="number"
-                  value={formData.productQuantity}
-                  placeholder="Cantidad del producto"
-                  htmlFor="product-quantity"
-                  onChange={handleChange}
-                  error={errors.productQuantity}
-                />
-              </div>
-
-              <div className="space-y-5">
-                <div className="w-full min-w-0">
-                  <SelectInventory
-                    label="Proveedor"
-                    name="productSupplierNames"
-                    value={formData.productSupplierNames}
-                    htmlFor="productSupplierNames"
-                    onChange={handleChange}
-                    options={supplierNames}
-                    error={errors.productSupplierNames}
-                  />
-                </div>
-
-                <div className="relative">
-                  <Input
-                    label="Descripcion del producto"
-                    name="productDescription"
-                    value={formData.productDescription}
-                    type="text"
-                    placeholder="Descripcion del producto"
-                    onChange={handleChange}
-                    error={errors.productDescription}
-                  />
-                </div>
-
-                <Input
-                  label="fecha ingreso"
-                  name="productEntryDate"
-                  type="date"
-                  value={formData.productEntryDate}
-                  placeholder="Fecha de ingreso"
-                  htmlFor="product-entry-date"
-                  onChange={handleChange}
-                  error={errors.productEntryDate}
-                />
-              </div>
-            </div>
-
-            <div className="pt-6 border-brand-strong/20 flex flex-col sm:flex-row justify-between items-center gap-6">
-              <div className="flex items-center gap-6 bg-brand-soft p-3 rounded-xl px-5 border-2 border-brand">
-                <span className="font-bold text-text-secondary text-sm uppercase">
-                  Estado en el inventario:
-                </span>
-
-                <div className="flex gap-4">
-                  <Checkbox
-                    id="isActive"
-                    name="isActive"
-                    label="Disponible"
-                    checked={formData.isActive}
-                    onChange={handleChange}
-                  />
-
-                  <Checkbox
-                    id="isStaff"
-                    name="isStaff"
-                    label="Agotado"
-                    checked={formData.isStaff}
-                    onChange={handleChange}
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-4 self-end">
-                <Button
-                  variant="cancel"
-                  size="cancel"
-                  type="button"
-                  onClick={handleCancel}
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  variant="finish"
-                  size="finish"
-                  type="submit"
-                >
-                  Registrar
-                </Button>
-              </div>
-            </div>
-          </form>
+  // Debajo de la imagen: estado en el inventario
+  const side = (
+    <>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-small text-text-secondary">Estado en el inventario</p>
+          <p className="text-medium font-medium text-text-primary">
+            {formData.isActive ? "Disponible" : "No disponible"}
+          </p>
         </div>
+
+        <StatusSwitch
+          checked={formData.isActive}
+          onChange={handleStatusChange}
+          label="Disponible en el inventario"
+          confirmOnDeactivate={false}
+        />
       </div>
-    </div>
+
+      <Checkbox
+        id="isStaff"
+        name="isStaff"
+        label="Producto agotado"
+        checked={formData.isStaff}
+        onChange={handleChange}
+      />
+    </>
+  );
+
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Registrando..." : "Registrar"}
+      </Button>
+    </>
+  );
+
+  return (
+    <FormPage
+      title="Registrar entrada"
+      description="Ingreso de productos al inventario."
+      icon={PackagePlus}
+      onBack={handleCancel}
+      actions={actions}
+    >
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <FormLayout media={media} side={side}>
+          <FormSection title="Producto">
+            <Input
+              label="Nombre del producto"
+              name="productName"
+              type="text"
+              autoComplete="off"
+              value={formData.productName}
+              placeholder="Nombre del producto"
+              htmlFor="productName"
+              onChange={handleChange}
+              error={errors.productName}
+            />
+
+            <Input
+              label="Código del producto"
+              name="productId"
+              type="text"
+              autoComplete="off"
+              value={formData.productId}
+              placeholder="Código del producto"
+              htmlFor="productId"
+              onChange={handleChange}
+              error={errors.productId}
+            />
+
+            <Textarea
+              className="sm:col-span-2"
+              label="Descripción del producto"
+              name="productDescription"
+              maxLength={200}
+              value={formData.productDescription}
+              placeholder="Descripción del producto"
+              htmlFor="productDescription"
+              onChange={handleChange}
+              error={errors.productDescription}
+            />
+          </FormSection>
+
+          <FormSection title="Proveedor">
+            <Select
+              label="Proveedor"
+              name="productSupplierNames"
+              value={formData.productSupplierNames}
+              htmlFor="productSupplierNames"
+              onChange={handleChange}
+              options={supplierNames}
+              error={errors.productSupplierNames}
+            />
+
+            <Input
+              label="NIT del proveedor"
+              name="productSupplierNit"
+              type="text"
+              autoComplete="off"
+              value={formData.productSupplierNit}
+              placeholder="NIT del proveedor"
+              htmlFor="productSupplierNit"
+              onChange={handleChange}
+              error={errors.productSupplierNit}
+            />
+          </FormSection>
+
+          <FormSection title="Entrada">
+            <Input
+              label="Cantidad"
+              name="productQuantity"
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              value={formData.productQuantity}
+              placeholder="0"
+              htmlFor="productQuantity"
+              onChange={handleChange}
+              error={errors.productQuantity}
+            />
+
+            <Input
+              label="Costo total"
+              name="productPrice"
+              type="number"
+              min="0"
+              step="any"
+              inputMode="decimal"
+              value={formData.productPrice}
+              placeholder="0"
+              htmlFor="productPrice"
+              onChange={handleChange}
+              error={errors.productPrice}
+            />
+
+            <Input
+              label="Fecha de ingreso"
+              name="productEntryDate"
+              type="date"
+              value={formData.productEntryDate}
+              htmlFor="productEntryDate"
+              onChange={handleChange}
+              error={errors.productEntryDate}
+            />
+          </FormSection>
+        </FormLayout>
+      </form>
+    </FormPage>
   );
 }

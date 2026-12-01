@@ -1,23 +1,40 @@
+// Página CreateUserLogin (registro público)
 
 import { useState, useEffect } from "react";
-import { Input, Select, Checkbox, Button, FileInput } from "@/shared";
+import { UserPlus } from "lucide-react";
+import {
+  Input,
+  Select,
+  Checkbox,
+  Button,
+  ImageDropzone,
+  FormPage,
+  FormLayout,
+  FormSection,
+} from "@/shared";
 import { getDocumentTypes } from "@/services/selectService";
 import { userSchema } from "../users/schemas/userSchema";
 import { registerUser } from "@/features/users/services/userServices";
 import { useNavigate } from "react-router-dom";
-import backgroundImage from "@/assets/images/restaurant.jpg";
+import SupportContact from "@/features/support/components/SupportContact";
 import {
   showSuccessAlert,
   showUserErrorAlert,
   showConfirmDiscardAlert,
 } from "@/shared/services/alertService";
 
+const FORM_ID = "register-form";
+
 const DATA_POLICY_URL =
   "https://normograma.sena.edu.co/compilacion/docs/acuerdo_sena_0013_2019.htm";
 
-export default function UserRegisterForm() {
+const POLICY_LINK =
+  "inline-flex min-h-12 items-center self-start rounded-sm text-medium font-medium text-brand underline underline-offset-2 transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
+
+export default function CreateUserLogin() {
   const [errors, setErrors] = useState({});
 
+  // rol, isActive, isStaff e isSuperUser no se muestran: van fijos
   const [formData, setFormData] = useState({
     userName: "",
     userEmail: "",
@@ -37,11 +54,16 @@ export default function UserRegisterForm() {
 
   const [files, setFiles] = useState([]);
   const [documentTypes, setDocumentTypes] = useState([]);
+  const [saving, setSaving] = useState(false);
 
   const navigate = useNavigate();
 
   useEffect(() => {
-    getDocumentTypes().then(setDocumentTypes);
+    getDocumentTypes()
+      .then(setDocumentTypes)
+      .catch((error) => {
+        console.error("Error al cargar tipos de documento:", error);
+      });
   }, []);
 
   const handleChange = (e) => {
@@ -74,7 +96,7 @@ export default function UserRegisterForm() {
 
   const handleCancel = async () => {
     const result = await showConfirmDiscardAlert({
-      title: "¿Deseas cancelar el registro del usuario?",
+      title: "¿Deseas cancelar el registro?",
       text: "Si realizas esta acción, no se guardarán los datos ingresados.",
     });
 
@@ -86,11 +108,20 @@ export default function UserRegisterForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (saving) return;
+
     if (!formData.acceptedDataPolicy) {
+      setErrors((prev) => ({
+        ...prev,
+        acceptedDataPolicy:
+          "Debes aceptar la política de tratamiento de datos personales.",
+      }));
+
       await showUserErrorAlert({
         title: "Aceptación requerida",
         text: "Debes aceptar la política de tratamiento de datos personales para registrarte.",
       });
+
       return;
     }
 
@@ -109,7 +140,7 @@ export default function UserRegisterForm() {
       setErrors(fieldErrors);
 
       await showUserErrorAlert({
-        title: "Error al crear usuario",
+        title: "Error al registrarte",
         text: "Hay campos vacíos o datos incorrectos. Por favor, verifica la información ingresada.",
       });
 
@@ -117,6 +148,7 @@ export default function UserRegisterForm() {
     }
 
     setErrors({});
+    setSaving(true);
 
     try {
       const userData = new FormData();
@@ -134,279 +166,186 @@ export default function UserRegisterForm() {
       await registerUser(userData);
 
       await showSuccessAlert({
-        title: "Usuario creado correctamente",
-        text: "El usuario se registró correctamente.",
+        title: "Registro exitoso",
+        text: "Tu cuenta se creó correctamente. Ya puedes iniciar sesión.",
         confirmButtonText: "Aceptar",
         timer: 3000,
       });
 
       navigate("/auth");
     } catch (error) {
-      console.error("Error al crear usuario:", error);
+      console.error("Error al registrar usuario:", error);
 
       await showUserErrorAlert({
-        title: "Error al crear usuario",
-        text: error.message || "No fue posible registrar el usuario.",
+        title: "Error al registrarte",
+        text: error.message || "No fue posible completar el registro.",
       });
+    } finally {
+      setSaving(false);
     }
   };
 
+  // Panel izquierdo: solo la foto (rol y estado los asigna un administrador)
+  const media = (
+    <ImageDropzone
+      label="Foto de perfil (opcional)"
+      value={files}
+      onChange={handleFileChange}
+      error={errors.userImage}
+    />
+  );
+
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Registrando..." : "Crear cuenta"}
+      </Button>
+    </>
+  );
+
   return (
-    <div
-      className="min-h-screen flex flex-col font-sans bg-center bg-cover bg-no-repeat bg-image-themed"
-      style={{ backgroundImage: `url(${backgroundImage})` }}
-    >
-      <div className="flex-1 w-full p-3 sm:p-4 lg:p-6 flex items-center justify-center">
-        <div className="w-full max-w-6xl min-w-0 bg-gradient-to-b from-gradient-start to-gradient-end rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 shadow-md relative">
+    <main className="min-h-dvh w-full bg-background">
+      <FormPage
+        title="Crear cuenta"
+        description="Completa tus datos para registrarte en Coffee Flavor."
+        icon={UserPlus}
+        onBack={handleCancel}
+        actions={actions}
+      >
+        <form id={FORM_ID} onSubmit={handleSubmit}>
+          <FormLayout media={media}>
+            <FormSection title="Datos personales">
+              <Input
+                className="sm:col-span-2"
+                label="Nombre completo"
+                name="userName"
+                type="text"
+                autoComplete="name"
+                value={formData.userName}
+                placeholder="Nombre completo"
+                htmlFor="user-name"
+                onChange={handleChange}
+                error={errors.userName}
+              />
 
-          <Button
-            variant="back"
-            size="back"
-            type="button"
-            onClick={handleCancel}
-          >
-            <span>←</span> Atrás
-          </Button>
+              <Select
+                label="Tipo de documento"
+                name="userDocumentTypes"
+                value={formData.userDocumentTypes}
+                htmlFor="userDocumentTypes"
+                onChange={handleChange}
+                options={documentTypes}
+                error={errors.userDocumentTypes}
+              />
 
-          <div className="flex items-center gap-2 mt-6 sm:mt-8 mb-6 border-b border-brand-strong/30 pb-3">
-            <div className="text-2xl text-brand-strong shrink-0">
-              👤
-              <span className="font-bold text-xl relative -top-2 -left-1">
-                +
-              </span>
+              <Input
+                label="Número de documento"
+                name="userDocumentNumber"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={formData.userDocumentNumber}
+                placeholder="Número de documento"
+                htmlFor="user-document-number"
+                onChange={handleChange}
+                error={errors.userDocumentNumber}
+              />
+            </FormSection>
+
+            <FormSection title="Contacto">
+              <Input
+                label="Correo electrónico"
+                name="userEmail"
+                type="email"
+                autoComplete="email"
+                value={formData.userEmail}
+                placeholder="Correo electrónico"
+                htmlFor="user-email"
+                onChange={handleChange}
+                error={errors.userEmail}
+              />
+
+              <Input
+                label="Confirmar correo electrónico"
+                name="confirmEmail"
+                type="email"
+                autoComplete="off"
+                value={formData.confirmEmail}
+                placeholder="Confirmar correo electrónico"
+                htmlFor="confirm-email"
+                onChange={handleChange}
+                error={errors.confirmEmail}
+              />
+
+              <Input
+                label="Número telefónico"
+                name="userPhone"
+                type="tel"
+                autoComplete="tel"
+                value={formData.userPhone}
+                placeholder="Número telefónico"
+                htmlFor="user-phone"
+                onChange={handleChange}
+                error={errors.userPhone}
+              />
+
+              <Input
+                label="Dirección"
+                name="userAddress"
+                type="text"
+                autoComplete="street-address"
+                value={formData.userAddress}
+                placeholder="Dirección"
+                htmlFor="user-address"
+                onChange={handleChange}
+                error={errors.userAddress}
+              />
+            </FormSection>
+
+            <FormSection title="Acceso">
+              <Input
+                label="Contraseña"
+                name="userPassword"
+                type="password"
+                autoComplete="new-password"
+                value={formData.userPassword}
+                placeholder="Escribe tu contraseña"
+                htmlFor="user-password"
+                onChange={handleChange}
+                error={errors.userPassword}
+              />
+            </FormSection>
+
+            {/* Política de datos */}
+            <div className="flex flex-col gap-1 border-t border-border-soft pt-5">
+              <Checkbox
+                id="acceptedDataPolicy"
+                name="acceptedDataPolicy"
+                label="He leído y acepto la política de tratamiento de datos personales del SENA."
+                checked={formData.acceptedDataPolicy}
+                onChange={handleChange}
+              />
+
+              <a href={DATA_POLICY_URL} target="_blank" rel="noopener noreferrer" className={POLICY_LINK}>
+                Consultar política de tratamiento de datos personales
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
+
+              {errors.acceptedDataPolicy && (
+                <p role="alert" className="text-small text-error">
+                  {errors.acceptedDataPolicy}
+                </p>
+              )}
             </div>
+          </FormLayout>
+        </form>
+      </FormPage>
 
-            <h2 className="text-brand-strong font-bold text-lg sm:text-xl uppercase tracking-wider">
-              Registrar usuario
-            </h2>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
-
-              <div className="space-y-4 min-w-0">
-                <Input
-                  label="Nombre completo"
-                  name="userName"
-                  type="text"
-                  value={formData.userName}
-                  placeholder="Nombre completo"
-                  htmlFor="user-name"
-                  onChange={handleChange}
-                  error={errors.userName}
-                />
-
-                <Select
-                  label="Rol"
-                  name="rol"
-                  value={formData.rol}
-                  htmlFor="rol"
-                  onChange={handleChange}
-                  options={[
-                    { value: "administrador", label: "Administrador" },
-                    { value: "cajero", label: "Cajero" },
-                    { value: "mesero", label: "Mesero" },
-                    { value: "cocinero", label: "Cocinero" },
-                    { value: "invitado", label: "Invitado" },
-                  ]}
-                  error={errors.rol}
-                />
-
-                <Select
-                  label="Tipo de documento"
-                  name="userDocumentTypes"
-                  value={formData.userDocumentTypes}
-                  htmlFor="userDocumentTypes"
-                  onChange={handleChange}
-                  options={documentTypes}
-                  error={errors.userDocumentTypes}
-                />
-
-                <Input
-                  label="Número de documento"
-                  name="userDocumentNumber"
-                  type="text"
-                  value={formData.userDocumentNumber}
-                  placeholder="Número de documento"
-                  htmlFor="user-document-number"
-                  onChange={handleChange}
-                  error={errors.userDocumentNumber}
-                />
-              </div>
-
-              <div className="space-y-5 flex flex-col items-center min-w-0">
-                <div className="w-full flex justify-center">
-                  <FileInput
-                    value={files}
-                    onChange={handleFileChange}
-                    multiple={false}
-                    accept="image/*"
-                  />
-                </div>
-
-                <div className="w-full">
-                  <Input
-                    label="Dirección"
-                    name="userAddress"
-                    type="text"
-                    value={formData.userAddress}
-                    placeholder="Dirección"
-                    htmlFor="user-address"
-                    onChange={handleChange}
-                    error={errors.userAddress}
-                  />
-                </div>
-
-                <div className="relative w-full">
-                  <Input
-                    label="Número telefónico"
-                    name="userPhone"
-                    type="tel"
-                    value={formData.userPhone}
-                    placeholder="Número telefónico"
-                    htmlFor="user-phone"
-                    onChange={handleChange}
-                    error={errors.userPhone}
-                  />
-
-                  <button
-                    type="button"
-                    className="absolute right-0 -bottom-6 text-xs text-text-secondary flex items-center gap-1 hover:underline"
-                  >
-                    <span>+</span>
-                    Agregar teléfono
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-5 min-w-0 sm:col-span-2 lg:col-span-1">
-                <Input
-                  label="Correo electrónico"
-                  name="userEmail"
-                  type="email"
-                  value={formData.userEmail}
-                  placeholder="Correo electrónico"
-                  htmlFor="user-email"
-                  onChange={handleChange}
-                  error={errors.userEmail}
-                />
-
-                <div className="relative">
-                  <Input
-                    label="Confirmar correo electrónico"
-                    name="confirmEmail"
-                    type="email"
-                    value={formData.confirmEmail}
-                    placeholder="Confirmar correo electrónico"
-                    htmlFor="confirm-email"
-                    onChange={handleChange}
-                    error={errors.confirmEmail}
-                  />
-
-                  <button
-                    type="button"
-                    className="absolute right-0 -bottom-6 text-xs text-text-secondary flex items-center gap-1 hover:underline"
-                  >
-                    <span>+</span>
-                    Agregar correo
-                  </button>
-                </div>
-
-                <Input
-                  label="Contraseña"
-                  name="userPassword"
-                  type="password"
-                  value={formData.userPassword}
-                  placeholder="Escribe tu contraseña"
-                  htmlFor="user-password"
-                  onChange={handleChange}
-                  error={errors.userPassword}
-                />
-              </div>
-
-            </div>
-
-            <div className="pt-4">
-              <div className="flex flex-col gap-2">
-                <Checkbox
-                  id="acceptedDataPolicy"
-                  name="acceptedDataPolicy"
-                  label="He leído y acepto la política de tratamiento de datos personales del SENA."
-                  checked={formData.acceptedDataPolicy}
-                  onChange={handleChange}
-                />
-
-                <a
-                  href={DATA_POLICY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center self-start rounded-sm text-medium font-medium text-brand underline underline-offset-2 transition-colors hover:text-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
-                  Consultar política de tratamiento de datos personales
-                  <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="pt-6 border-brand-strong/20 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-6">
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 bg-brand-subtle p-3 rounded-xl px-4 sm:px-5 border border-brand-soft w-full sm:w-fit">
-
-                <span className="font-bold text-text-secondary text-sm uppercase">
-                  Estado:
-                </span>
-
-                <div className="flex flex-wrap gap-4">
-                  <Checkbox
-                    id="isActive"
-                    name="isActive"
-                    label="Activo"
-                    checked={formData.isActive}
-                    onChange={handleChange}
-                  />
-
-                  <Checkbox
-                    id="isStaff"
-                    name="isStaff"
-                    label="Inactivo"
-                    checked={formData.isStaff}
-                    onChange={(e) => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        isStaff: e.target.checked,
-                      }));
-                    }}
-                  />
-                </div>
-
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto sm:self-end">
-
-                <Button
-                  variant="cancel"
-                  size="cancel"
-                  type="button"
-                  onClick={handleCancel}
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  variant="finish"
-                  size="finish"
-                  type="submit"
-                >
-                  Finalizar
-                </Button>
-
-              </div>
-
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+      <SupportContact />
+    </main>
   );
 }

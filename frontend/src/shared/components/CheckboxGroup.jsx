@@ -1,6 +1,5 @@
 // Componente CheckboxGroup
-// Grupo de casillas con fieldset + legend para que el lector de pantalla
-// anuncie el título del grupo. El error se muestra debajo y queda ligado al grupo.
+
 import { Checkbox } from "@/shared";
 
 export default function CheckboxGroup({
@@ -19,13 +18,13 @@ export default function CheckboxGroup({
       aria-describedby={error ? errorId : undefined}
       aria-invalid={error ? true : undefined}
     >
-      {/* Título del grupo */}
-      <legend className="mb-1 font-semibold text-text-secondary">
+      {/* Título del grupo: mismo estilo que el rótulo de FormSection */}
+      <legend className="mb-2 text-small font-semibold uppercase tracking-wide text-text-secondary">
         {label}
       </legend>
 
       {/* Casillas */}
-      <div className="grid grid-cols-2 gap-x-6">
+      <div className="grid grid-cols-2 gap-x-4">
         {options.map((option) => (
           <Checkbox
             key={option.value}

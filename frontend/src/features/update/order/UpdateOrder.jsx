@@ -1,6 +1,14 @@
+// Página UpdateOrder (módulo Órdenes)
 
 import { useState, useEffect } from "react";
-import { Select, Button } from "@/shared";
+import { ClipboardPen } from "lucide-react";
+import {
+  Select,
+  Textarea,
+  Button,
+  FormPage,
+  FormLayout,
+} from "@/shared";
 import { getOrderTables } from "@/services/selectOrderService";
 import { getOrderUsers } from "@/services/selectUserService";
 import { getOrderProducts } from "@/services/selectOrderProductService";
@@ -10,9 +18,7 @@ import {
 } from "@/features/order/services/orderServices.js";
 import OrderProductSelector from "@/features/order/components/OrderProductSelector";
 import TableSelector from "@/features/order/components/TableSelector";
-import Navbar from "@/shared/layouts/Navbar";
 import { useNavigate, useParams } from "react-router-dom";
-import backgroundImage from "@/assets/images/restaurant.jpg";
 import {
   showSuccessAlert,
   showUserErrorAlert,
@@ -20,12 +26,15 @@ import {
   showConfirmRemoveProductAlert,
 } from "@/shared/services/alertService";
 
+const FORM_ID = "update-order-form";
+
 export default function UpdateOrder() {
   const navigate = useNavigate();
   const { id } = useParams();
 
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   const [tables, setTables] = useState([]);
   const [users, setUsers] = useState([]);
@@ -44,17 +53,13 @@ export default function UpdateOrder() {
   useEffect(() => {
     const loadOptions = async () => {
       try {
-        const [
-          tableOptions,
-          userOptions,
-          productOptions,
-          orderOptions,
-        ] = await Promise.all([
-          getOrderTables(),
-          getOrderUsers(),
-          getOrderProducts(),
-          getAllOrders(),
-        ]);
+        const [tableOptions, userOptions, productOptions, orderOptions] =
+          await Promise.all([
+            getOrderTables(),
+            getOrderUsers(),
+            getOrderProducts(),
+            getAllOrders(),
+          ]);
 
         setTables(tableOptions);
         setUsers(userOptions);
@@ -73,9 +78,9 @@ export default function UpdateOrder() {
       try {
         setLoading(true);
 
-        const orders = await getAllOrders();
+        const orderList = await getAllOrders();
 
-        const order = orders.find(
+        const order = orderList.find(
           (item) => Number(item.id) === Number(id)
         );
 
@@ -89,6 +94,7 @@ export default function UpdateOrder() {
           return;
         }
 
+        // Los platillos llegan como arreglo o como texto JSON
         let dishes = order.dishes;
 
         if (typeof dishes === "string") {
@@ -112,7 +118,7 @@ export default function UpdateOrder() {
 
         await showUserErrorAlert({
           title: "Error al cargar la orden",
-          text: error.message || "No fue posible consultar la orden.",
+          text: "No fue posible obtener la información de la orden.",
         });
 
         navigate("/dashboard/orderList");
@@ -161,10 +167,7 @@ export default function UpdateOrder() {
           ...prev,
           dishes: prev.dishes.map((dish) =>
             String(dish.productId) === String(productId)
-              ? {
-                  ...dish,
-                  quantity: Number(dish.quantity) + 1,
-                }
+              ? { ...dish, quantity: Number(dish.quantity) + 1 }
               : dish
           ),
         };
@@ -216,8 +219,22 @@ export default function UpdateOrder() {
     }));
   };
 
+  // Una sola confirmación para "Atrás" y "Cancelar"
+  const handleCancel = async () => {
+    const result = await showConfirmDiscardAlert({
+      title: "¿Deseas cancelar la actualización de la orden?",
+      text: "Si realizas esta acción, se perderán los cambios que hayas realizado.",
+    });
+
+    if (result.isConfirmed) {
+      navigate("/dashboard/orderList");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (saving) return;
 
     const newErrors = {};
 
@@ -237,8 +254,7 @@ export default function UpdateOrder() {
     );
 
     if (hasEmptyDish) {
-      newErrors.dishes =
-        "Seleccione un platillo y una cantidad válida";
+      newErrors.dishes = "Seleccione un platillo y una cantidad válida";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -253,10 +269,11 @@ export default function UpdateOrder() {
     }
 
     setErrors({});
+    setSaving(true);
 
     try {
       // No se envía waiter: el backend mantiene el responsable original
-      const orderData = {
+      await updateOrder(id, {
         tableNumber: Number(formData.tableNumber),
         dishes: formData.dishes.map((dish) => ({
           productId: Number(dish.productId),
@@ -264,9 +281,7 @@ export default function UpdateOrder() {
         })),
         observations: formData.observations,
         status: formData.status,
-      };
-
-      await updateOrder(id, orderData);
+      });
 
       await showSuccessAlert({
         title: "Orden actualizada correctamente",
@@ -283,149 +298,101 @@ export default function UpdateOrder() {
         title: "Error al actualizar orden",
         text: error.message || "No fue posible actualizar la orden.",
       });
+    } finally {
+      setSaving(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex justify-center items-center text-text-primary">
-        Cargando información de la orden...
+      <div role="status" className="flex min-h-96 items-center justify-center p-6">
+        <p className="rounded-xl bg-panel px-6 py-4 text-medium font-semibold text-text-primary shadow-md">
+          Cargando información de la orden...
+        </p>
       </div>
     );
   }
 
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Actualizando..." : "Actualizar orden"}
+      </Button>
+    </>
+  );
+
   return (
-    <div
-      className="min-h-screen flex flex-col font-sans bg-center bg-cover bg-no-repeat bg-image-themed"
-      style={{
-        backgroundImage: `url(${backgroundImage})`,
-      }}
+    <FormPage
+      title={`Actualizar orden #${id}`}
+      icon={ClipboardPen}
+      onBack={handleCancel}
+      actions={actions}
     >
-      <Navbar />
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <FormLayout>
+          {/* Mesa */}
+          <TableSelector
+            tables={tables}
+            orders={orders}
+            users={users}
+            value={formData.tableNumber}
+            onChange={handleTableChange}
+            error={errors.tableNumber}
+            currentOrderId={id}
+          />
 
-      <div className="flex-1 p-4 flex items-center justify-center">
-        <div className="w-full max-w-6xl bg-gradient-to-b from-gradient-start to-gradient-end rounded-3xl p-8 shadow-md relative">
-          <Button
-            variant="back"
-            size="back"
-            type="button"
-            onClick={async () => {
-              const result = await showConfirmDiscardAlert({
-                title: "¿Deseas salir de la actualización de la orden?",
-                text: "Si realizas esta acción, no se guardarán los cambios realizados.",
-              });
+          {/* Responsable y notas en una sola fila */}
+          <div className="grid grid-cols-1 items-start gap-x-4 gap-y-5 sm:grid-cols-2">
+            <div>
+              <Select
+                label="Mesero responsable"
+                name="waiter"
+                value={formData.waiter}
+                htmlFor="waiter"
+                options={users}
+                disabled
+                aria-describedby="waiter-help"
+              />
 
-              if (result.isConfirmed) {
-                navigate("/dashboard/orderList");
-              }
-            }}
-          >
-            <span>←</span> Atrás
-          </Button>
-
-          <div className="flex items-center gap-2 mt-8 mb-6 border-b border-brand-strong/30 pb-3">
-            <div className="text-2xl text-brand-strong">
-              🧾
-              <span className="font-bold text-xl relative -top-2 -left-1">
-                ✎
-              </span>
+              <p id="waiter-help" className="mt-1 text-small text-text-muted">
+                El mesero responsable se asigna al crear la orden y no se puede cambiar.
+              </p>
             </div>
 
-            <h2 className="text-brand-strong font-bold text-xl uppercase tracking-wider">
-              Actualizar Orden #{id}
-            </h2>
+            <Textarea
+              label="Observaciones especiales (opcional)"
+              name="observations"
+              rows={2}
+              maxLength={500}
+              value={formData.observations}
+              placeholder="Ej. sin cebolla, término medio..."
+              htmlFor="observations"
+              onChange={handleChange}
+            />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-6">
-              <TableSelector
-                tables={tables}
-                orders={orders}
-                users={users}
-                value={formData.tableNumber}
-                onChange={handleTableChange}
-                error={errors.tableNumber}
-                currentOrderId={id}
-              />
+          {/* Platillos */}
+          <div className="space-y-3 border-t border-border-soft pt-6">
+            <OrderProductSelector
+              products={products}
+              dishes={formData.dishes}
+              onAddProduct={addProduct}
+              onQuantityChange={changeProductQuantity}
+              onRemoveProduct={removeProduct}
+            />
 
-              <div>
-                <Select
-                  label="Mesero responsable"
-                  name="waiter"
-                  value={formData.waiter}
-                  htmlFor="waiter"
-                  options={users}
-                  disabled
-                  aria-describedby="waiter-help"
-                />
-
-                <p id="waiter-help" className="mt-1 text-small text-text-muted">
-                  El mesero responsable se asigna al crear la orden y no se puede cambiar.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-brand-subtle p-5 rounded-2xl border border-brand-soft">
-              <OrderProductSelector
-                products={products}
-                dishes={formData.dishes}
-                onAddProduct={addProduct}
-                onQuantityChange={changeProductQuantity}
-                onRemoveProduct={removeProduct}
-              />
-
-              {errors.dishes && (
-                <p className="text-error text-sm mt-3">
-                  {errors.dishes}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-text-secondary mb-2">
-                Observaciones especiales
-              </label>
-
-              <textarea
-                name="observations"
-                rows={4}
-                value={formData.observations}
-                onChange={handleChange}
-                placeholder="Escriba observaciones especiales de la orden..."
-                className="w-full rounded-xl border border-border-soft p-3 resize-none focus:outline-none focus:ring-2 focus:ring-focus-ring"
-              />
-            </div>
-
-            <div className="pt-6 border-brand-strong/20 flex flex-col sm:flex-row justify-end items-center gap-4">
-              <Button
-                variant="cancel"
-                size="cancel"
-                type="button"
-                onClick={async () => {
-                  const result = await showConfirmDiscardAlert({
-                    title: "¿Deseas cancelar la actualización de la orden?",
-                    text: "Si realizas esta acción, no se guardarán los cambios realizados.",
-                  });
-
-                  if (result.isConfirmed) {
-                    navigate("/dashboard/orderList");
-                  }
-                }}
-              >
-                Cancelar
-              </Button>
-
-              <Button
-                variant="finish"
-                size="finish"
-                type="submit"
-              >
-                Actualizar orden
-              </Button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+            {errors.dishes && (
+              <p role="alert" className="text-small text-error">
+                {errors.dishes}
+              </p>
+            )}
+          </div>
+        </FormLayout>
+      </form>
+    </FormPage>
   );
 }

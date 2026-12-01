@@ -154,94 +154,105 @@ const router = createBrowserRouter([
       { path: "/dashboard/productRead/:id", element: <ReadProduct /> },
       { path: "/dashboard/inventoryRead/:id", element: <ReadInventory /> },
       { path: "/dashboard/readMenu", element: <ReadMenu /> },
-      { path: "UpdateUser", element: <UpdateUser /> },
     ],
   },
+
+  // Formularios de crear y editar: dentro del panel (Navbar y fondo del layout),
+  // con la misma URL de antes y con su permiso.
   {
-    path: "/CreateUser",
     element: (
       <ProtectedRoute>
-        <CreateUser />
+        <DashboardLayout />
       </ProtectedRoute>
     ),
-  },
-  {
-    path: "/CreateSupplier",
-    element: (
-      <ProtectedRoute>
-        <CreateSupplier />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/CreateInventory",
-    element: (
-      <ProtectedRoute>
-        <CreateInventory />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/CreateProduct",
-    element: (
-      <ProtectedRoute>
-        <CreateProduct />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/CreateOrder",
-    element: (
-      <ProtectedRoute>
-        <CreateOrder />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateUser/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateUser />
-      </ProtectedRoute>
-    ),
+    children: [
+      {
+        path: "/CreateUser",
+        element: (
+          <ProtectedRoute permission="create_user">
+            <CreateUser />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateUser/:id",
+        element: (
+          <ProtectedRoute permission="update_user">
+            <UpdateUser />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/CreateProduct",
+        element: (
+          <ProtectedRoute permission="create_product">
+            <CreateProduct />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateProduct/:id",
+        element: (
+          <ProtectedRoute permission="update_product">
+            <UpdateProduct />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/CreateInventory",
+        element: (
+          <ProtectedRoute permission="create_inventory">
+            <CreateInventory />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateInventory/:id",
+        element: (
+          <ProtectedRoute permission="update_inventory">
+            <UpdateInventory />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/CreateSupplier",
+        element: (
+          <ProtectedRoute permission="create_supplier">
+            <CreateSupplier />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateSupplier/:id",
+        element: (
+          <ProtectedRoute permission="update_supplier">
+            <UpdateSupplier />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/CreateOrder",
+        element: (
+          <ProtectedRoute permission="create_order">
+            <CreateOrder />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateOrder/:id",
+        element: (
+          <ProtectedRoute permission="update_order">
+            <UpdateOrder />
+          </ProtectedRoute>
+        ),
+      },                        
+    ],
   },
   {
     path: "/Permissions",
     element: (
       <ProtectedRoute role="Administrador">
         <PermissionManagement />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateSupplier/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateSupplier />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateInventory/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateInventory />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateProduct/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateProduct />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateOrder/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateOrder />
       </ProtectedRoute>
     ),
   },

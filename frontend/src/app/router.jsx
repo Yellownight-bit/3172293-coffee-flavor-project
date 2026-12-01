@@ -182,6 +182,22 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: "/CreateProduct",
+        element: (
+          <ProtectedRoute permission="create_product">
+            <CreateProduct />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateProduct/:id",
+        element: (
+          <ProtectedRoute permission="update_product">
+            <UpdateProduct />
+          </ProtectedRoute>
+        ),
+      },      
     ],
   },
 
@@ -198,14 +214,6 @@ const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <CreateInventory />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/CreateProduct",
-    element: (
-      <ProtectedRoute>
-        <CreateProduct />
       </ProtectedRoute>
     ),
   },
@@ -239,14 +247,6 @@ const router = createBrowserRouter([
     element: (
       <ProtectedRoute>
         <UpdateInventory />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateProduct/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateProduct />
       </ProtectedRoute>
     ),
   },

@@ -1,5 +1,8 @@
 // Página UpdateProduct (módulo Productos)
-
+// Formulario para editar un platillo (requiere permiso update_product).
+// - Dos paneles: imagen, disponibilidad y características a la izquierda; datos a la derecha.
+// - Acciones en la cabecera (form="update-product-form").
+// - Si no se puede cargar el producto, vuelve a la lista.
 import { useState, useEffect } from "react";
 import { UtensilsCrossed } from "lucide-react";
 import {
@@ -8,12 +11,11 @@ import {
   Select,
   Checkbox,
   Button,
-  FileInput,
+  ImageDropzone,
   StatusSwitch,
   FormPage,
   FormLayout,
   FormSection,
-  FormActions,
 } from "@/shared";
 import {
   showSuccessAlert,
@@ -28,6 +30,8 @@ import {
 } from "@/features/products/services/productServices";
 import { productUpdateSchema } from "../../users/schemas/productSchema";
 import { useNavigate, useParams } from "react-router-dom";
+
+const FORM_ID = "update-product-form";
 
 // Características opcionales del platillo (el campo "activo" va aparte, en el switch)
 const FEATURE_OPTIONS = [
@@ -264,31 +268,19 @@ export default function UpdateProduct() {
     );
   }
 
-  // Columna lateral: lo que identifica al platillo y su disponibilidad
-  const aside = (
+  // Panel izquierdo: imagen
+  const media = (
+    <ImageDropzone
+      label="Imagen del platillo"
+      value={files}
+      onChange={handleFileChange}
+      error={errors.productImage}
+    />
+  );
+
+  // Debajo de la imagen: disponibilidad y características
+  const side = (
     <>
-      <div className="flex flex-col items-center gap-2">
-        <p className="text-small text-text-secondary">Foto del platillo</p>
-        <FileInput
-          value={files}
-          onChange={handleFileChange}
-          multiple={false}
-          accept="image/*"
-        />
-      </div>
-
-      <Input
-        label="Código de la comida"
-        name="productId"
-        type="text"
-        autoComplete="off"
-        value={formData.productId}
-        placeholder="Ej. Comida-001"
-        htmlFor="productId"
-        onChange={handleChange}
-        error={errors.productId}
-      />
-
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-small text-text-secondary">Estado</p>
@@ -304,14 +296,46 @@ export default function UpdateProduct() {
           confirmOnDeactivate={false}
         />
       </div>
+
+      <FormSection title="Características" description="Opcional. Marca las que apliquen.">
+        <div className="grid grid-cols-1 gap-x-4 sm:col-span-2 sm:grid-cols-2">
+          {FEATURE_OPTIONS.map((feature) => (
+            <Checkbox
+              key={feature.name}
+              id={feature.name}
+              name={feature.name}
+              label={feature.label}
+              checked={formData[feature.name]}
+              onChange={handleChange}
+            />
+          ))}
+        </div>
+      </FormSection>
+    </>
+  );
+
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Actualizando..." : "Actualizar"}
+      </Button>
     </>
   );
 
   return (
-    <FormPage title="Actualizar platillo" icon={UtensilsCrossed} onBack={handleCancel}>
-      <form onSubmit={handleSubmit} className="space-y-8">
-        <FormLayout aside={aside}>
-          <FormSection title="Información del platillo">
+    <FormPage
+      title="Actualizar platillo"
+      icon={UtensilsCrossed}
+      onBack={handleCancel}
+      actions={actions}
+    >
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <FormLayout media={media} side={side}>
+          <FormSection title="Información">
             <Input
               className="sm:col-span-2"
               label="Nombre del platillo"
@@ -364,6 +388,18 @@ export default function UpdateProduct() {
 
           <FormSection title="Inventario">
             <Input
+              label="Código de la comida"
+              name="productId"
+              type="text"
+              autoComplete="off"
+              value={formData.productId}
+              placeholder="Ej. Comida-001"
+              htmlFor="productId"
+              onChange={handleChange}
+              error={errors.productId}
+            />
+
+            <Input
               label="Cantidad en stock"
               name="productQuantity"
               type="number"
@@ -397,32 +433,7 @@ export default function UpdateProduct() {
               error={errors.shippingDate}
             />
           </FormSection>
-
-          <FormSection title="Características" description="Opcional. Marca las que apliquen.">
-            <div className="grid grid-cols-1 gap-x-6 sm:col-span-2 sm:grid-cols-2">
-              {FEATURE_OPTIONS.map((feature) => (
-                <Checkbox
-                  key={feature.name}
-                  id={feature.name}
-                  name={feature.name}
-                  label={feature.label}
-                  checked={formData[feature.name]}
-                  onChange={handleChange}
-                />
-              ))}
-            </div>
-          </FormSection>
         </FormLayout>
-
-        <FormActions>
-          <Button variant="cancel" type="button" onClick={handleCancel}>
-            Cancelar
-          </Button>
-
-          <Button variant="finish" type="submit" disabled={saving}>
-            {saving ? "Actualizando..." : "Actualizar"}
-          </Button>
-        </FormActions>
       </form>
     </FormPage>
   );

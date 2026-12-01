@@ -229,31 +229,30 @@ const router = createBrowserRouter([
             <UpdateSupplier />
           </ProtectedRoute>
         ),
-      },                  
+      },
+      {
+        path: "/CreateOrder",
+        element: (
+          <ProtectedRoute permission="create_order">
+            <CreateOrder />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/UpdateOrder/:id",
+        element: (
+          <ProtectedRoute permission="update_order">
+            <UpdateOrder />
+          </ProtectedRoute>
+        ),
+      },                        
     ],
   },
-  {
-    path: "/CreateOrder",
-    element: (
-      <ProtectedRoute>
-        <CreateOrder />
-      </ProtectedRoute>
-    ),
-  },
-
   {
     path: "/Permissions",
     element: (
       <ProtectedRoute role="Administrador">
         <PermissionManagement />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/UpdateOrder/:id",
-    element: (
-      <ProtectedRoute>
-        <UpdateOrder />
       </ProtectedRoute>
     ),
   },

@@ -60,7 +60,7 @@ const VIEW_MODES = [
 
 const VIEW_STYLES = {
   list: {
-    grid: "grid grid-cols-1 gap-2",
+    grid: "grid grid-cols-2 gap-3 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-6",
     card: "flex flex-row items-center gap-3 p-2",
     image: "size-16 shrink-0 rounded-xl",
     content: "min-w-0 flex-1",
@@ -344,7 +344,7 @@ export default function OrderProductSelector({
     .filter((dish) => dish.product);
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       <section aria-labelledby="product-catalog-title">
         <h3
           id="product-catalog-title"
@@ -440,7 +440,7 @@ export default function OrderProductSelector({
             ))}
           </div>
         ) : (
-          <p role="status" className="py-8 text-center text-medium text-text-secondary">
+          <p role="status" className="py-4 text-center text-medium text-text-secondary">
             No se encontraron productos.
           </p>
         )}
@@ -508,7 +508,7 @@ export default function OrderProductSelector({
             })}
           </ul>
         ) : (
-          <p className="py-5 text-center text-medium text-text-secondary">
+          <p className="py-3 text-center text-medium text-text-secondary">
             Todavía no has agregado productos a la orden.
           </p>
         )}

@@ -71,7 +71,7 @@ export default function FormPage({
 // - Sin ellos: un solo panel con los campos (ej. órdenes).
 export function FormLayout({ media, side, children }) {
   if (!media && !side) {
-    return <div className={`${PANEL} space-y-8`}>{children}</div>;
+    return <div className={`${PANEL} space-y-6`}>{children}</div>;
   }
 
   return (

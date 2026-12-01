@@ -182,7 +182,7 @@ export default function TableSelector({
     };
 
     return (
-        <div>
+        <div className="@container">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
                     <h3 className="text-medium font-heading uppercase text-text-secondary">
@@ -213,7 +213,7 @@ export default function TableSelector({
 
             {/* Salón */}
             <div className="rounded-2xl border border-dashed border-border-soft bg-surface/40 p-3 sm:p-4">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 gap-3 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5">
                     {tables.map((table, index) => {
                         const openOrder = getOpenOrder(table.value);
 

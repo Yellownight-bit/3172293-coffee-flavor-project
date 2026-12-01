@@ -25,6 +25,7 @@ const BUTTONS = {
 const ICON_COLORS = {
   success: "var(--semantic-success)",
   info: "var(--semantic-info)",
+  question: "var(--semantic-info)",
   warning: "var(--semantic-warning)",
   error: "var(--semantic-error)",
 };
@@ -149,4 +150,14 @@ export function showConfirmRemoveProductAlert({
   cancelButtonText = "No, mantener",
 } = {}) {
   return fireAlert({ icon: "warning", title, text, confirmButtonText, cancelButtonText, danger: true });
+}
+
+// Confirmar un cambio de estado (no es destructivo: botón de marca, no de error)
+export function showConfirmStatusAlert({
+  title = "¿Cambiar el estado de la orden?",
+  text = "El estado de la orden se actualizará.",
+  confirmButtonText = "Sí, cambiar",
+  cancelButtonText = "Cancelar",
+} = {}) {
+  return fireAlert({ icon: "question", title, text, confirmButtonText, cancelButtonText });
 }

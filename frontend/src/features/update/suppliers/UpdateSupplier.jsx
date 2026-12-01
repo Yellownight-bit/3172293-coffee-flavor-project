@@ -1,35 +1,34 @@
+// Página UpdateSupplier (módulo Proveedores)
 
 import { useState, useEffect } from "react";
+import { Truck } from "lucide-react";
 import {
   Input,
+  Textarea,
   Select,
-  Checkbox,
   Button,
-  FileInput,
   CheckboxGroup,
+  ImageDropzone,
+  StatusSwitch,
+  FormPage,
+  FormLayout,
+  FormSection,
 } from "@/shared";
-
 import { getSupplierDocumentTypes } from "@/services/selectSupplierService";
 import { getSupplierProducts } from "@/services/selectProductService";
-
-import {
-  supplierUpdateSchema,
-} from "../../users/schemas/supplierSchema";
-
+import { supplierUpdateSchema } from "../../users/schemas/supplierSchema";
 import {
   getAllSuppliers,
   updateSupplier,
 } from "../../suppliers/services/supplierServices.js";
-
-import Navbar from "@/shared/layouts/Navbar";
 import { useNavigate, useParams } from "react-router-dom";
-import backgroundImage from "@/assets/images/restaurant.jpg";
-
 import {
   showSuccessAlert,
   showUserErrorAlert,
   showConfirmDiscardAlert,
 } from "@/shared/services/alertService";
+
+const FORM_ID = "update-supplier-form";
 
 export default function UpdateSupplier() {
   const { id } = useParams();
@@ -69,11 +68,6 @@ export default function UpdateSupplier() {
         setProducts(availableProducts);
       } catch (error) {
         console.error("Error al cargar opciones:", error);
-
-        await showUserErrorAlert({
-          title: "Error",
-          text: "No fue posible cargar los tipos de documento o productos.",
-        });
       }
     };
 
@@ -99,6 +93,7 @@ export default function UpdateSupplier() {
           return;
         }
 
+        // Los productos llegan como arreglo o como texto JSON
         let suppliedProducts = supplier.supplied_products || [];
 
         if (typeof suppliedProducts === "string") {
@@ -123,23 +118,21 @@ export default function UpdateSupplier() {
           confirmSupplierEmail: supplier.supplier_email || "",
           supplierPhone: supplier.supplier_phone || "",
           supplierDocumentType: supplier.supplier_document_type || "",
-          supplierDocumentNumber:
-            supplier.supplier_document_number || "",
+          supplierDocumentNumber: supplier.supplier_document_number || "",
           supplierAddress: supplier.supplier_address || "",
           suppliedProducts,
           observations: supplier.observations || "",
           supplierImage: currentImage ? [currentImage] : [],
-          isActive: supplier.is_active,
+          isActive: supplier.is_active ?? true,
         });
 
         setFiles(currentImage ? [currentImage] : []);
-
       } catch (error) {
         console.error("Error al consultar proveedor:", error);
 
         await showUserErrorAlert({
           title: "Error al cargar proveedor",
-          text: error.message || "No fue posible consultar el proveedor.",
+          text: "No fue posible obtener la información del proveedor.",
         });
 
         navigate("/dashboard/supplierList");
@@ -159,9 +152,7 @@ export default function UpdateSupplier() {
         ...prev,
         suppliedProducts: checked
           ? [...prev.suppliedProducts, String(value)]
-          : prev.suppliedProducts.filter(
-              (item) => item !== String(value)
-            ),
+          : prev.suppliedProducts.filter((item) => item !== String(value)),
       }));
 
       return;
@@ -170,6 +161,22 @@ export default function UpdateSupplier() {
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const handleStatusChange = (value) => {
+    setFormData((prev) => ({
+      ...prev,
+      isActive: value,
+    }));
+  };
+
+  const handleFileChange = (newFiles) => {
+    setFiles(newFiles);
+
+    setFormData((prev) => ({
+      ...prev,
+      supplierImage: newFiles,
     }));
   };
 
@@ -223,7 +230,7 @@ export default function UpdateSupplier() {
     setSaving(true);
 
     try {
-      const supplierData = {
+      await updateSupplier(id, {
         supplierName: formData.supplierName,
         supplierEmail: formData.supplierEmail,
         confirmSupplierEmail: formData.confirmSupplierEmail,
@@ -235,9 +242,7 @@ export default function UpdateSupplier() {
         observations: formData.observations,
         isActive: formData.isActive,
         supplierImage: files,
-      };
-
-      await updateSupplier(id, supplierData);
+      });
 
       await showSuccessAlert({
         title: "Proveedor actualizado correctamente",
@@ -261,251 +266,178 @@ export default function UpdateSupplier() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-lg font-semibold">
+      <div role="status" className="flex min-h-96 items-center justify-center p-6">
+        <p className="rounded-xl bg-panel px-6 py-4 text-medium font-semibold text-text-primary shadow-md">
           Cargando información del proveedor...
         </p>
       </div>
     );
   }
 
-  return (
-    <div
-      className="min-h-screen flex flex-col font-sans bg-center bg-cover bg-no-repeat bg-image-themed"
-      style={{ backgroundImage: `url(${backgroundImage})` }}
-    >
-      <Navbar />
+  // Panel izquierdo: logo o foto
+  const media = (
+    <ImageDropzone
+      label="Logo del proveedor"
+      value={files}
+      onChange={handleFileChange}
+      error={errors.supplierImage}
+    />
+  );
 
-      <div className="flex-1 p-4 flex items-center justify-center">
-        <div className="w-full max-w-6xl bg-gradient-to-b from-gradient-start to-gradient-end rounded-3xl p-8 shadow-md relative">
-
-          <Button
-            variant="back"
-            size="back"
-            type="button"
-            onClick={handleCancel}
-          >
-            <span>←</span> Atrás
-          </Button>
-
-          <div className="flex items-center gap-2 mt-8 mb-6 border-b border-brand-strong/30 pb-3">
-            <div className="text-2xl text-brand-strong">
-              👤
-              <span className="font-bold text-xl relative -top-2 -left-1">
-                +
-              </span>
-            </div>
-
-            <h2 className="text-brand-strong font-bold text-xl uppercase tracking-wider">
-              Actualizar Proveedor
-            </h2>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
-
-              <div className="space-y-4">
-                <Input
-                  label="Actualizar - Nombre de la Empresa"
-                  name="supplierName"
-                  type="text"
-                  value={formData.supplierName}
-                  placeholder="Empresa"
-                  htmlFor="supplier-name"
-                  onChange={handleChange}
-                  error={errors.supplierName}
-                />
-
-                <Select
-                  label="Tipo de documento"
-                  name="supplierDocumentType"
-                  value={formData.supplierDocumentType}
-                  htmlFor="supplierDocumentType"
-                  onChange={handleChange}
-                  options={documentTypes}
-                  error={errors.supplierDocumentType}
-                />
-
-                <Input
-                  label="Número de documento"
-                  name="supplierDocumentNumber"
-                  type="text"
-                  value={formData.supplierDocumentNumber}
-                  placeholder="Número de documento"
-                  htmlFor="supplier-document-number"
-                  onChange={handleChange}
-                  error={errors.supplierDocumentNumber}
-                />
-              </div>
-
-              <div className="space-y-5 flex flex-col items-center">
-                <div className="w-full flex justify-center">
-                  <FileInput
-                    value={files}
-                    onChange={(newFiles) => {
-                      setFiles(newFiles);
-
-                      setFormData((prev) => ({
-                        ...prev,
-                        supplierImage: newFiles,
-                      }));
-                    }}
-                    multiple={false}
-                    accept="image/*"
-                  />
-                </div>
-
-                <Input
-                  label="Dirección"
-                  name="supplierAddress"
-                  type="text"
-                  value={formData.supplierAddress}
-                  placeholder="Dirección"
-                  htmlFor="supplier-address"
-                  onChange={handleChange}
-                  error={errors.supplierAddress}
-                />
-
-                <Input
-                  label="Actualizar - Número de contacto"
-                  name="supplierPhone"
-                  type="tel"
-                  value={formData.supplierPhone}
-                  placeholder="Número de contacto"
-                  htmlFor="supplier-phone"
-                  onChange={handleChange}
-                  error={errors.supplierPhone}
-                />
-              </div>
-
-              <div className="space-y-5">
-                <Input
-                  label="Actualizar - Correo electrónico Empresa"
-                  name="supplierEmail"
-                  type="email"
-                  value={formData.supplierEmail}
-                  placeholder="Correo electrónico Empresa"
-                  htmlFor="supplier-email"
-                  onChange={handleChange}
-                  error={errors.supplierEmail}
-                />
-
-                <div className="relative">
-                  <Input
-                    label="Confirmar correo electrónico"
-                    name="confirmSupplierEmail"
-                    type="email"
-                    value={formData.confirmSupplierEmail}
-                    placeholder="Confirmar correo electrónico"
-                    htmlFor="confirm-supplier-email"
-                    onChange={handleChange}
-                    error={errors.confirmSupplierEmail}
-                  />
-
-                  <button
-                    type="button"
-                    className="absolute right-0 -bottom-6 text-xs text-text-secondary flex items-center gap-1 hover:underline"
-                  >
-                    <span>+</span>
-                    Agregar correo
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-text-secondary mb-2">
-                  Observaciones
-                </label>
-
-                <textarea
-                  name="observations"
-                  rows={4}
-                  value={formData.observations}
-                  onChange={handleChange}
-                  placeholder="Escriba observaciones del proveedor..."
-                  className="w-full rounded-xl border border-border-soft p-3 resize-none focus:outline-none focus:ring-2 focus:ring-focus-ring"
-                />
-
-                {errors.observations && (
-                  <p className="text-error text-sm mt-1">
-                    {errors.observations}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex justify-center">
-                <div>
-                  <CheckboxGroup
-                    label="Productos que suministra"
-                    className=""
-                    name="suppliedProducts"
-                    options={products}
-                    value={formData.suppliedProducts}
-                    onChange={handleChange}
-                  />
-
-                  {errors.suppliedProducts && (
-                    <p className="text-error text-sm">
-                      {errors.suppliedProducts}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-6 border-brand-strong/20 flex flex-col sm:flex-row justify-between items-center gap-6">
-              <div className="flex items-center gap-6 bg-brand-subtle p-3 rounded-xl px-5 border border-brand-soft">
-                <span className="font-bold text-text-secondary text-sm uppercase">
-                  Estado:
-                </span>
-
-                <div className="flex gap-4">
-                  <Checkbox
-                    id="isActive"
-                    name="isActive"
-                    label="Activo"
-                    checked={formData.isActive}
-                    onChange={handleChange}
-                  />
-
-                  <Checkbox
-                    id="isInactive"
-                    name="isActive"
-                    label="Inactivo"
-                    checked={!formData.isActive}
-                    onChange={() =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        isActive: false,
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="flex gap-4 self-end">
-                <Button
-                  variant="cancel"
-                  size="cancel"
-                  type="button"
-                  onClick={handleCancel}
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  variant="finish"
-                  size="finish"
-                  type="submit"
-                  disabled={saving}
-                >
-                  {saving ? "Guardando..." : "Finalizar"}
-                </Button>
-              </div>
-            </div>
-          </form>
+  // Debajo del logo: estado y productos que suministra
+  const side = (
+    <>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-small text-text-secondary">Estado</p>
+          <p className="text-medium font-medium text-text-primary">
+            {formData.isActive ? "Proveedor activo" : "Proveedor inactivo"}
+          </p>
         </div>
+
+        <StatusSwitch
+          checked={formData.isActive}
+          onChange={handleStatusChange}
+          label="Proveedor activo"
+          confirmOnDeactivate={false}
+        />
       </div>
-    </div>
+
+      <CheckboxGroup
+        label="Productos que suministra"
+        name="suppliedProducts"
+        options={products}
+        value={formData.suppliedProducts}
+        onChange={handleChange}
+        error={errors.suppliedProducts}
+      />
+    </>
+  );
+
+  const actions = (
+    <>
+      <Button variant="cancel" type="button" onClick={handleCancel}>
+        Cancelar
+      </Button>
+
+      <Button variant="finish" type="submit" form={FORM_ID} disabled={saving}>
+        {saving ? "Actualizando..." : "Actualizar"}
+      </Button>
+    </>
+  );
+
+  return (
+    <FormPage
+      title="Actualizar proveedor"
+      icon={Truck}
+      onBack={handleCancel}
+      actions={actions}
+    >
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <FormLayout media={media} side={side}>
+          <FormSection title="Empresa">
+            <Input
+              className="sm:col-span-2"
+              label="Nombre de la empresa"
+              name="supplierName"
+              type="text"
+              autoComplete="organization"
+              value={formData.supplierName}
+              placeholder="Nombre de la empresa"
+              htmlFor="supplier-name"
+              onChange={handleChange}
+              error={errors.supplierName}
+            />
+
+            <Select
+              label="Tipo de documento"
+              name="supplierDocumentType"
+              value={formData.supplierDocumentType}
+              htmlFor="supplierDocumentType"
+              onChange={handleChange}
+              options={documentTypes}
+              error={errors.supplierDocumentType}
+            />
+
+            <Input
+              label="Número de documento"
+              name="supplierDocumentNumber"
+              type="text"
+              autoComplete="off"
+              value={formData.supplierDocumentNumber}
+              placeholder="Número de documento"
+              htmlFor="supplier-document-number"
+              onChange={handleChange}
+              error={errors.supplierDocumentNumber}
+            />
+          </FormSection>
+
+          <FormSection title="Contacto">
+            <Input
+              label="Correo electrónico"
+              name="supplierEmail"
+              type="email"
+              autoComplete="email"
+              value={formData.supplierEmail}
+              placeholder="Correo de la empresa"
+              htmlFor="supplier-email"
+              onChange={handleChange}
+              error={errors.supplierEmail}
+            />
+
+            <Input
+              label="Confirmar correo electrónico"
+              name="confirmSupplierEmail"
+              type="email"
+              autoComplete="off"
+              value={formData.confirmSupplierEmail}
+              placeholder="Confirmar correo electrónico"
+              htmlFor="confirm-supplier-email"
+              onChange={handleChange}
+              error={errors.confirmSupplierEmail}
+            />
+
+            <Input
+              label="Número de contacto"
+              name="supplierPhone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="numeric"
+              value={formData.supplierPhone}
+              placeholder="10 dígitos"
+              htmlFor="supplier-phone"
+              onChange={handleChange}
+              error={errors.supplierPhone}
+            />
+
+            <Input
+              label="Dirección"
+              name="supplierAddress"
+              type="text"
+              autoComplete="street-address"
+              value={formData.supplierAddress}
+              placeholder="Dirección"
+              htmlFor="supplier-address"
+              onChange={handleChange}
+              error={errors.supplierAddress}
+            />
+          </FormSection>
+
+          <FormSection title="Observaciones" description="Opcional.">
+            <Textarea
+              className="sm:col-span-2"
+              label="Observaciones del proveedor"
+              name="observations"
+              maxLength={500}
+              value={formData.observations}
+              placeholder="Escribe observaciones del proveedor..."
+              htmlFor="observations"
+              onChange={handleChange}
+              error={errors.observations}
+            />
+          </FormSection>
+        </FormLayout>
+      </form>
+    </FormPage>
   );
 }

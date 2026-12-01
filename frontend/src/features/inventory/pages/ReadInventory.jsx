@@ -188,20 +188,14 @@ export default function ReadInventory() {
                             </div>
 
                             <div className="flex justify-center mt-8">
-                                <div className={!canUpdateInventory ? "relative cursor-not-allowed" : ""}>
-                                    <Button
-                                        size="sm"
-                                        variant="primary"
-                                        onClick={() => navigate(`/UpdateInventory/${id}`)}
-                                        disabled={!canUpdateInventory}
-                                    >
-                                        Editar
-                                    </Button>
-
-                                    {!canUpdateInventory && (
-                                        <div className="absolute inset-0 cursor-not-allowed" />
-                                    )}
-                                </div>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    onClick={() => navigate(`/UpdateInventory/${id}`)}
+                                    disabled={!canUpdateInventory}
+                                >
+                                    Editar
+                                </Button>
                             </div>
 
                         </div>

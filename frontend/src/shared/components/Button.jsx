@@ -59,16 +59,7 @@ const VARIANTS = {
         shadow-md
         enabled:hover:bg-brand
     `,
-
-    // Volver: pastilla ubicada en la parte superior de la tarjeta
-    back: `
-        absolute
-        top-2
-        bg-brand-strong
-        text-on-brand
-        enabled:hover:bg-brand
-    `,
-
+    
     // Solo ícono (estándar M3): sin fondo; necesita title o aria-label
     icon: `
         bg-transparent
@@ -122,27 +113,6 @@ const SIZES = {
         before:absolute
         before:content-['']
         before:-inset-y-1
-        before:inset-x-0
-    `,
-
-    back: `
-        h-8
-        gap-1
-        px-4
-        before:absolute
-        before:content-['']
-        before:-inset-y-2
-        before:inset-x-0
-    `,
-
-    backProduct: `
-        mb-3
-        h-8
-        gap-1
-        px-4
-        before:absolute
-        before:content-['']
-        before:-inset-y-2
         before:inset-x-0
     `,
 

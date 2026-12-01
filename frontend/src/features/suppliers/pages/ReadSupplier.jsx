@@ -207,22 +207,14 @@ export default function ReadSupplier() {
 
                             <div className="flex justify-center mt-8">
 
-                                <div className={`relative ${!canUpdateSupplier ? "cursor-not-allowed" : ""}`}>
-
-                                    <Button
-                                        size="sm"
-                                        variant="primary"
-                                        onClick={() => navigate(`/UpdateSupplier/${supplier.id}`)}
-                                        disabled={!canUpdateSupplier}
-                                    >
-                                        Editar
-                                    </Button>
-
-                                    {!canUpdateSupplier && (
-                                        <div className="absolute inset-0 cursor-not-allowed" />
-                                    )}
-
-                                </div>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    onClick={() => navigate(`/UpdateSupplier/${supplier.id}`)}
+                                    disabled={!canUpdateSupplier}
+                                >
+                                    Editar
+                                </Button>
 
                             </div>
 

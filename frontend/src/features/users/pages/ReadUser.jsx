@@ -202,22 +202,14 @@ export default function ReadUser() {
 
                             <div className="flex justify-center mt-8">
 
-                                <div className={`relative ${!canUpdateUser ? "cursor-not-allowed" : ""}`}>
-
-                                    <Button
-                                        size="sm"
-                                        variant="primary"
-                                        onClick={() => navigate(`/UpdateUser/${id}`)}
-                                        disabled={!canUpdateUser}
-                                    >
-                                        Editar
-                                    </Button>
-
-                                    {!canUpdateUser && (
-                                        <div className="absolute inset-0 cursor-not-allowed" />
-                                    )}
-
-                                </div>
+                                <Button
+                                    size="sm"
+                                    variant="primary"
+                                    onClick={() => navigate(`/UpdateUser/${id}`)}
+                                    disabled={!canUpdateUser}
+                                >
+                                    Editar
+                                </Button>
 
                             </div>
 

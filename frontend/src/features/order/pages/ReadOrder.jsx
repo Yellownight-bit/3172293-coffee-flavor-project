@@ -389,20 +389,14 @@ export default function ReadOrder() {
 
                     <div className="flex justify-center mt-8">
 
-                        <div className={!canUpdateOrder ? "relative cursor-not-allowed" : ""}>
-                            <Button
-                                size="sm"
-                                variant="primary"
-                                onClick={() => navigate(`/UpdateOrder/${order.id}`)}
-                                disabled={!canUpdateOrder}
-                            >
-                                Editar orden
-                            </Button>
-
-                            {!canUpdateOrder && (
-                                <div className="absolute inset-0 cursor-not-allowed" />
-                            )}
-                        </div>
+                        <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => navigate(`/UpdateOrder/${order.id}`)}
+                            disabled={!canUpdateOrder}
+                        >
+                            Editar orden
+                        </Button>
 
                     </div>
 

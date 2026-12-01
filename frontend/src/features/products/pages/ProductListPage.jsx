@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { DataTable, Button, ListReportModal } from "@/shared";
 import { productColumns } from "../table/ProductColumns";
 import { getAllProducts } from "../services/productServices";
-import { Link, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { checkUserPermission } from "@/features/access/services/permissionService";
 
 const productReportFields = [
@@ -14,6 +13,8 @@ const productReportFields = [
 ];
 
 export default function ProductListPage() {
+    const navigate = useNavigate();
+
     const [products, setProducts] = useState([]);
     const [isReportOpen, setIsReportOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -87,70 +88,26 @@ export default function ProductListPage() {
                     </h1>
 
                     <div className="flex gap-4">
-
-                        <div
-                            className={`relative ${
-                                !permissionsLoaded ||
-                                !permissions.report ||
+                        <Button
+                            variant="secondary"
+                            onClick={() => setIsReportOpen(true)}
+                            disabled={
                                 loading ||
-                                products.length === 0
-                                    ? "cursor-not-allowed"
-                                    : ""
-                            }`}
-                        >
-                            <Button
-                                variant="secondary"
-                                onClick={() => setIsReportOpen(true)}
-                                disabled={
-                                    loading ||
-                                    products.length === 0 ||
-                                    !permissionsLoaded ||
-                                    !permissions.report
-                                }
-                            >
-                                Generar reporte
-                            </Button>
-
-                            {(
+                                products.length === 0 ||
                                 !permissionsLoaded ||
-                                !permissions.report ||
-                                loading ||
-                                products.length === 0
-                            ) && (
-                                <div className="absolute inset-0 cursor-not-allowed" />
-                            )}
-                        </div>
-
-                        <div
-                            className={`relative ${
-                                !permissionsLoaded || !permissions.create
-                                    ? "cursor-not-allowed"
-                                    : ""
-                            }`}
+                                !permissions.report
+                            }
                         >
-                            {permissions.create ? (
-                                <Link to="/CreateProduct">
-                                    <Button
-                                        variant="primary"
-                                        disabled={!permissionsLoaded}
-                                    >
-                                        Crear producto
-                                    </Button>
-                                </Link>
-                            ) : (
-                                <Button
-                                    variant="primary"
-                                    disabled
-                                >
-                                    Crear producto
-                                </Button>
-                            )}
+                            Generar reporte
+                        </Button>
 
-                            {(!permissionsLoaded || !permissions.create) && (
-                                <div className="absolute inset-0 cursor-not-allowed" />
-                            )}
-                        </div>
-
+                        <Button
+                            variant="primary"
+                            onClick={() => navigate("/CreateProduct")}
+                            disabled={!permissionsLoaded || !permissions.create}
+                        >
+                            Crear producto
+                        </Button>
                     </div>
                 </div>
 

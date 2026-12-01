@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { DataTable, Button, ListReportModal } from "@/shared";
 import { inventoryColumns } from "../table/InventoryColumns";
 import { getAllInventory } from "../services/inventoryServices";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { PackagePlus } from "lucide-react";
 import { checkUserPermission } from "@/features/access/services/permissionService";
 
@@ -17,6 +16,8 @@ const inventoryReportFields = [
 ];
 
 export default function InventoryListPage() {
+    const navigate = useNavigate();
+
     const [inventory, setInventory] = useState([]);
     const [isReportOpen, setIsReportOpen] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -87,68 +88,28 @@ export default function InventoryListPage() {
                     </h1>
 
                     <div className="flex gap-4">
-                        <div
-                            className={`relative ${
-                                !permissionsLoaded ||
-                                !permissions.report ||
+                        <Button
+                            variant="secondary"
+                            onClick={() => setIsReportOpen(true)}
+                            disabled={
                                 loading ||
-                                inventory.length === 0
-                                    ? "cursor-not-allowed"
-                                    : ""
-                            }`}
-                        >
-                            <Button
-                                variant="secondary"
-                                onClick={() => setIsReportOpen(true)}
-                                disabled={
-                                    loading ||
-                                    inventory.length === 0 ||
-                                    !permissionsLoaded ||
-                                    !permissions.report
-                                }
-                            >
-                                Generar reporte
-                            </Button>
-
-                            {(
+                                inventory.length === 0 ||
                                 !permissionsLoaded ||
-                                !permissions.report ||
-                                loading ||
-                                inventory.length === 0
-                            ) && (
-                                <div className="absolute inset-0 cursor-not-allowed" />
-                            )}
-                        </div>
-
-                        <div
-                            className={`relative ${
-                                !permissionsLoaded || !permissions.create
-                                    ? "cursor-not-allowed"
-                                    : ""
-                            }`}
+                                !permissions.report
+                            }
                         >
-                            {permissions.create ? (
-                                <Link to="/CreateInventory">
-                                    <Button
-                                        variant="primary"
-                                        disabled={!permissionsLoaded}
-                                        className="gap-2"
-                                    >
-                                        <PackagePlus aria-hidden="true" className="size-5" />
-                                        Registrar entrada
-                                    </Button>
-                                </Link>
-                            ) : (
-                                 <Button variant="primary" disabled className="gap-2">
-                                    <PackagePlus aria-hidden="true" className="size-5" />
-                                    Registrar entrada
-                                </Button>
-                            )}
+                            Generar reporte
+                        </Button>
 
-                            {(!permissionsLoaded || !permissions.create) && (
-                                <div className="absolute inset-0 cursor-not-allowed" />
-                            )}
-                        </div>
+                        <Button
+                            variant="primary"
+                            onClick={() => navigate("/CreateInventory")}
+                            disabled={!permissionsLoaded || !permissions.create}
+                            className="gap-2"
+                        >
+                            <PackagePlus aria-hidden="true" className="size-5" />
+                            Registrar entrada
+                        </Button>
                     </div>
                 </div>
 

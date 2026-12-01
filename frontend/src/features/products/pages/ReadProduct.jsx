@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Button, DetailItem } from "@/shared";
+import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllProducts } from "../services/productServices";
 import { checkUserPermission } from "@/features/access/services/permissionService";
@@ -74,14 +75,15 @@ export default function ReadProduct() {
                 <p className="text-error">
                     {error || "Producto no encontrado."}
                 </p>
-
                 <Button
-                    variant="back"
-                    size="back"
+                    variant="cancel"
+                    size="sm"
                     type="button"
                     onClick={() => navigate("/dashboard/productList")}
+                    className="gap-2"
                 >
-                    ← Atrás
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    Atrás
                 </Button>
             </div>
         );
@@ -103,12 +105,14 @@ export default function ReadProduct() {
             <div className="w-full max-w-6xl bg-gradient-to-b from-gradient-start to-gradient-end rounded-3xl shadow-lg p-8 relative">
 
                 <Button
-                    variant="back"
-                    size="back"
+                    variant="cancel"
+                    size="sm"
                     type="button"
                     onClick={() => navigate("/dashboard/productList")}
+                    className="gap-2"
                 >
-                    ← Atrás
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                    Atrás
                 </Button>
 
                 <div className="flex items-center gap-3 mb-8 mt-8 border-b border-brand-strong pb-3">
@@ -162,23 +166,14 @@ export default function ReadProduct() {
                         </div>
 
                         <div className="flex justify-center mt-8">
-
-                            <div className={`relative ${!canUpdateProduct ? "cursor-not-allowed" : ""}`}>
-
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    onClick={() => navigate(`/UpdateProduct/${product.id}`)}
-                                    disabled={!canUpdateProduct}
-                                >
-                                    Editar
-                                </Button>
-
-                                {!canUpdateProduct && (
-                                    <div className="absolute inset-0 cursor-not-allowed" />
-                                )}
-
-                            </div>
+                             <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() => navigate(`/UpdateProduct/${product.id}`)}
+                                disabled={!canUpdateProduct}
+                            >
+                                Editar
+                            </Button>
 
                         </div>
 

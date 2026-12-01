@@ -9,7 +9,8 @@ const inventoryFields = {
 
   productId: z
     .string()
-    .min(1, "Debe ingresar el código del producto"),
+    .min(1, "Debe ingresar el código del producto")
+    .regex(/^[0-9]+$/, "El código del producto debe contener solo números"),
 
   productQuantity: z
     .string()

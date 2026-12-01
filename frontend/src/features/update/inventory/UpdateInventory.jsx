@@ -305,6 +305,7 @@ export default function UpdateInventory() {
               label="Código del producto"
               name="productId"
               type="text"
+              inputMode="numeric"
               autoComplete="off"
               value={formData.productId}
               placeholder="Código del producto"

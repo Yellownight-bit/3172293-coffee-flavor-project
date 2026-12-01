@@ -1,10 +1,5 @@
 // Componente OrderProductSelector (módulo Órdenes)
-// Catálogo de productos para armar una orden: búsqueda, categorías,
-// 4 tamaños de vista y la lista de productos agregados.
-// - Colores y tipografía solo con tokens.
-// - Todos los botones tienen al menos 48 px de área táctil (::before).
-// - Se usa dentro del <form> de Crear/Editar orden: por eso el buscador es un
-//   Input y no SearchField (que trae su propio <form>).
+
 import { useState } from "react";
 import { Minus, Plus, Search, Trash2 } from "lucide-react";
 import { Input } from "@/shared";
@@ -60,7 +55,7 @@ const VIEW_MODES = [
 
 const VIEW_STYLES = {
   list: {
-    grid: "grid grid-cols-2 gap-3 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-6",
+    grid: "grid grid-cols-1 gap-2 @3xl:grid-cols-2",
     card: "flex flex-row items-center gap-3 p-2",
     image: "size-16 shrink-0 rounded-xl",
     content: "min-w-0 flex-1",
@@ -72,7 +67,7 @@ const VIEW_STYLES = {
     descriptionClamp: "",
   },
   small: {
-    grid: "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+    grid: "grid grid-cols-2 gap-3 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-6",
     card: "flex flex-col",
     image: "h-20 w-full",
     content: "flex flex-1 flex-col gap-1 p-2",
@@ -84,7 +79,7 @@ const VIEW_STYLES = {
     descriptionClamp: "",
   },
   medium: {
-    grid: "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3",
+    grid: "grid grid-cols-1 gap-4 @md:grid-cols-2 @3xl:grid-cols-3",
     card: "flex flex-col",
     image: "h-36 w-full",
     content: "flex flex-1 flex-col gap-2 p-4",
@@ -96,7 +91,7 @@ const VIEW_STYLES = {
     descriptionClamp: "line-clamp-2",
   },
   large: {
-    grid: "grid grid-cols-1 gap-5 sm:grid-cols-2",
+    grid: "grid grid-cols-1 gap-5 @xl:grid-cols-2",
     card: "flex flex-col",
     image: "h-56 w-full",
     content: "flex flex-1 flex-col gap-3 p-5",

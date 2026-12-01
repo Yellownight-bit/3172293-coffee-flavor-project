@@ -91,12 +91,6 @@ export default function CreateOrder() {
         const data = await getOrderUsers();
         setUsers(data);
 
-        if (isWaiter) {
-          setFormData((prev) => ({
-            ...prev,
-            waiter: String(currentUser.id),
-          }));
-        }
       } catch (error) {
         console.error("Error cargando meseros:", error);
       }

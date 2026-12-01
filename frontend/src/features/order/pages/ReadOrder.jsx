@@ -1,12 +1,18 @@
 
+
 import { useEffect, useState } from "react";
-import { Button } from "@/shared";
+import { Button, Select } from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     getAllOrders,
     updateOrderStatus,
 } from "../services/orderServices.js";
 import { checkUserPermission } from "@/features/access/services/permissionService";
+import {
+    showConfirmStatusAlert,
+    showSuccessAlert,
+    showUserErrorAlert,
+} from "@/shared/services/alertService";
 
 const formatPrice = (value) => {
     return new Intl.NumberFormat("es-CO", {
@@ -15,6 +21,11 @@ const formatPrice = (value) => {
         maximumFractionDigits: 0,
     }).format(Number(value));
 };
+
+const STATUS_OPTIONS = [
+    { value: "Abierta", label: "Abierta" },
+    { value: "Pagada", label: "Pagada" },
+];
 
 export default function ReadOrder() {
     const navigate = useNavigate();
@@ -100,6 +111,17 @@ export default function ReadOrder() {
             return;
         }
 
+        // Acción crítica: se pide confirmación antes de cambiar el estado
+        const result = await showConfirmStatusAlert({
+            title: `¿Cambiar el estado a "${newStatus}"?`,
+            text: `La orden #${order.id} pasará de "${order.status}" a "${newStatus}".`,
+        });
+
+        if (!result.isConfirmed) {
+            setNewStatus(order.status);
+            return;
+        }
+
         try {
             setUpdatingStatus(true);
 
@@ -109,9 +131,19 @@ export default function ReadOrder() {
                 ...prev,
                 status: newStatus,
             }));
+
+            await showSuccessAlert({
+                title: "Estado actualizado",
+                text: `La orden #${order.id} ahora está "${newStatus}".`,
+            });
         } catch (error) {
             console.error("Error al actualizar el estado:", error);
             setNewStatus(order.status);
+
+            await showUserErrorAlert({
+                title: "No se pudo cambiar el estado",
+                text: error.message || "Inténtalo de nuevo en unos segundos.",
+            });
         } finally {
             setUpdatingStatus(false);
         }
@@ -221,29 +253,26 @@ export default function ReadOrder() {
                                         Cambiar estado de la orden
                                     </h3>
 
-                                    <div className="flex flex-col sm:flex-row gap-3">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
 
-                                        <select
+                                        <Select
+                                            label="Nuevo estado"
+                                            name="orderStatus"
                                             value={newStatus}
                                             onChange={(e) => setNewStatus(e.target.value)}
+                                            options={STATUS_OPTIONS}
+                                            placeholder="Seleccione un estado"
                                             disabled={updatingStatus}
-                                            className="flex-1 h-10 rounded-xl border border-border-soft px-3 bg-panel text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring"
-                                        >
-                                            <option value="Abierta">
-                                                Abierta
-                                            </option>
+                                            className="flex-1"
+                                        />
 
-                                            <option value="Pagada">
-                                                Pagada
-                                            </option>
-                                        </select>
-
+                                        {/* El botón mide 40 px; mb-1 lo centra con el campo de 48 px */}
                                         <Button
-                                            size="sm"
                                             variant="primary"
                                             type="button"
                                             onClick={handleUpdateStatus}
-                                            disabled={updatingStatus || newStatus === order.status}
+                                            disabled={updatingStatus || !newStatus || newStatus === order.status}
+                                            className="mb-1 shrink-0"
                                         >
                                             {updatingStatus ? "Guardando..." : "Guardar estado"}
                                         </Button>

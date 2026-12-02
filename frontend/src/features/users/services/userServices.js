@@ -150,6 +150,28 @@ export async function updateUser(id, userData) {
     return data;
 }
 
+// Actualizar el perfil del usuario autenticado
+export async function updateMyProfile(userData) {
+    const token = sessionStorage.getItem("token");
+    const formData = createUserFormData(userData);
+
+    const response = await fetch(`${USERS_URL}/me`, {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+        },
+        body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Error al actualizar tu perfil");
+    }
+
+    return data;
+}
+
 // Actualizar únicamente el estado del usuario
 export async function updateStatusSwitch(id, is_active) {
     const token = sessionStorage.getItem("token");

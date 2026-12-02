@@ -119,7 +119,7 @@ export default function MyProfile() {
   const profileImage = getImageUrl(user?.user_image);
 
   const handleEdit = () => {
-    navigate(`/UpdateUser/${user.id}`);
+    navigate("/EditMyProfile");
   };
 
   const handleBack = () => {

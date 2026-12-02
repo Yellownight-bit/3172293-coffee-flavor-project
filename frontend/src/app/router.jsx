@@ -22,6 +22,7 @@ import ResetPassword from "@/features/password/pages/ResetPassword";
 
 import ReadUser from "../features/users/pages/ReadUser";
 import MyProfile from "../features/users/pages/MyProfile";
+import EditMyProfile from "../features/users/pages/EditMyProfile";
 import ReadSupplier from "../features/suppliers/pages/ReadSupplier";
 import ReadOrder from "../features/order/pages/ReadOrder";
 import ReadProduct from "../features/products/pages/ReadProduct";
@@ -179,6 +180,7 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      { path: "/EditMyProfile", element: <EditMyProfile /> },
       {
         path: "/CreateProduct",
         element: (

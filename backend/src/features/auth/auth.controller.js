@@ -54,4 +54,16 @@ export const authController = {
             return sendError(res, err, "No fue posible restablecer la contraseña.");
         }
     },
+
+    // Cerrar sesión
+    async logout(req, res) {
+        try {
+            const result = await authService.logout(req.user.id);
+
+            res.status(200).json(result);
+
+        } catch (err) {
+            return sendError(res, err, "No fue posible cerrar la sesión.");
+        }
+    },
 };

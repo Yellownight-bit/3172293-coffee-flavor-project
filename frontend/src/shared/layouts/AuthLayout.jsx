@@ -12,6 +12,7 @@ import { loginSchema } from "@/features/users/schemas/loginSchema";
 import { login } from "@/features/auth/services/authService";
 import { Input, Button, Checkbox } from "@/shared";
 import { showSessionExpiredAlert } from "@/shared/services/alertService";
+import { revokeSession } from "@/features/auth/services/logoutService";
 import SupportContact from "@/features/support/components/SupportContact";
 
 const DATA_POLICY_URL =
@@ -44,7 +45,10 @@ export default function AuthLayout() {
   useEffect(() => {
     // Si se llega al login con una sesión abierta (por ejemplo con "Atrás"),
     // la sesión se cierra: así "Adelante" ya no deja entrar sin contraseña.
-    if (sessionStorage.getItem("token")) {
+    const openToken = sessionStorage.getItem("token");
+
+    if (openToken) {
+      revokeSession(openToken);
       sessionStorage.removeItem("token");
       sessionStorage.removeItem("rol");
     }
@@ -139,12 +143,20 @@ export default function AuthLayout() {
         return;
       }
 
+      if (errorMessage.toLowerCase().includes("bloqueada")) {
+        setFailedAttempts(3);
+        setErrors({
+          userEmail: errorMessage,
+        });
+        return;
+      }
+
       const nextAttempt = failedAttempts + 1;
       setFailedAttempts(nextAttempt);
 
       if (nextAttempt >= 3) {
         setErrors({
-          userEmail: "Has agotado los 3 intentos. Recarga la página.",
+          userEmail: "Has agotado los 3 intentos. Intenta de nuevo en 15 minutos.",
         });
       } else {
         setErrors({
@@ -267,7 +279,7 @@ export default function AuthLayout() {
 
               {isLocked && (
                 <p role="alert" className="text-medium font-medium text-error">
-                  Has agotado los 3 intentos. Recarga la página.
+                  Has agotado los 3 intentos. Intenta de nuevo en 15 minutos.
                 </p>
               )}
 

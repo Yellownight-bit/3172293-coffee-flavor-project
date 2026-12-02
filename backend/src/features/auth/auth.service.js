@@ -7,6 +7,15 @@ import { authRepository } from "./auth.repository.js";
 import { AppError } from "../../utils/AppError.js";
 import { transporter } from "../../config/mailer.js";
 
+const MAX_LOGIN_ATTEMPTS = 3;
+const LOCK_MINUTES = 15;
+
+const lockedAccountError = (minutes) =>
+    new AppError(
+        `Tu cuenta está bloqueada temporalmente. Intenta de nuevo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.`,
+        429
+    );
+
 export const authService = {
 
     // Iniciar sesión
@@ -17,10 +26,30 @@ export const authService = {
             throw new AppError("Credenciales inválidas", 401);
         }
 
+        const lockMinutes = Number(user.lock_minutes);
+
+        if (lockMinutes > 0) {
+            throw lockedAccountError(lockMinutes);
+        }
+
         const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {
+            const { locked } = await authRepository.registerFailedLogin(
+                user.id,
+                MAX_LOGIN_ATTEMPTS,
+                LOCK_MINUTES
+            );
+
+            if (locked) {
+                throw lockedAccountError(LOCK_MINUTES);
+            }
+
             throw new AppError("Credenciales inválidas", 401);
+        }
+
+        if (user.failed_login_attempts > 0) {
+            await authRepository.resetFailedLogins(user.id);
         }
 
         if (!user.is_active) {
@@ -46,6 +75,7 @@ export const authService = {
                 id: user.id,
                 email: user.user_email,
                 rol: user.rol,
+                ver: user.session_version,
             },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES },
@@ -204,8 +234,21 @@ export const authService = {
         // Actualizar contraseña del usuario
         await authRepository.updatePassword(decoded.id, passwordHash);
 
+        await authRepository.resetFailedLogins(decoded.id);
+
+        await authRepository.incrementSessionVersion(decoded.id);
+
         return {
             message: "Contraseña restablecida correctamente",
+        };
+    },
+
+    // Cerrar sesión: los tokens emitidos dejan de ser válidos
+    async logout(userId) {
+        await authRepository.incrementSessionVersion(userId);
+
+        return {
+            message: "Sesión cerrada correctamente",
         };
     },
 };

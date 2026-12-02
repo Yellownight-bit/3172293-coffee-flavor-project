@@ -125,6 +125,34 @@ export const userController = {
         }
     },
 
+    async updateMyProfile(req, res) {
+        try {
+            const userData = {
+                ...req.body,
+            };
+
+            if (req.files?.[0]) {
+                userData.userImage = `/uploads/users/${req.files[0].filename}`;
+            }
+
+            const updatedUser = await userService.updateMyProfile(req.user.id, userData);
+
+            if (!updatedUser) {
+                return res.status(404).json({
+                    error: "Usuario no encontrado",
+                });
+            }
+
+            return res.status(200).json({
+                message: "Perfil actualizado correctamente",
+                passwordChanged: Boolean(userData.userPassword?.trim()),
+            });
+
+        } catch (error) {
+            return sendError(res, error, "No fue posible actualizar tu perfil.");
+        }
+    },
+
     async getUsersForPermissions(req, res) {
         try {
             const users = await userService.getUsersForPermissions();

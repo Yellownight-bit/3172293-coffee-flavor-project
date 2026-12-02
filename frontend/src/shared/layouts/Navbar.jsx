@@ -119,7 +119,7 @@ export default function Navbar() {
     const result = await showConfirmLogoutAlert();
 
     if (result.isConfirmed) {
-      logout();
+      await logout();
       navigate("/auth", { replace: true });
     }
   };

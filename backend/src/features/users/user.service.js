@@ -153,6 +153,58 @@ export const userService = {
             await authRepository.incrementSessionVersion(id);
         }
 
+        if (
+            updatedUser?.rol?.toLowerCase() === ADMIN_ROLE &&
+            currentUser.rol?.toLowerCase() !== ADMIN_ROLE
+        ) {
+            await userRepository.addToAdminGroup(id);
+        }
+
+        return updatedUser;
+    },
+
+    // Editar el perfil propio: rol, estado y permisos se conservan de la base
+    async updateMyProfile(userId, data) {
+
+        const currentUser = await userRepository.findProfileById(userId);
+
+        if (!currentUser) {
+            return null;
+        }
+
+        let hashedPassword = null;
+
+        if (
+            data.userPassword &&
+            data.userPassword.trim() !== ""
+        ) {
+            hashedPassword = await bcrypt.hash(data.userPassword, 10);
+        }
+
+        const userData = {
+            userName: data.userName,
+            userEmail: normalizeEmail(data.userEmail),
+            confirmEmail: normalizeEmail(data.confirmEmail),
+            userPhone: data.userPhone,
+            userAddress: data.userAddress,
+            userDocumentTypes: data.userDocumentTypes,
+            userDocumentNumber: data.userDocumentNumber,
+            userImage: data.userImage,
+            userPassword: hashedPassword,
+            isStaff: currentUser.is_staff,
+            isActive: currentUser.is_active,
+            isSuperUser: currentUser.is_superuser,
+            rol: currentUser.rol,
+            acceptedDataPolicy: currentUser.accepted_data_policy,
+        };
+
+        const updatedUser = await userRepository.update(userId, userData);
+
+        // Con contraseña nueva se cierran todas las sesiones, incluida la actual
+        if (updatedUser && hashedPassword) {
+            await authRepository.incrementSessionVersion(userId);
+        }
+
         return updatedUser;
     },
 

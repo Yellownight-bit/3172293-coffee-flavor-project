@@ -145,6 +145,7 @@ export const userRepository = {
                 is_active,
                 is_superuser,
                 rol,
+                accepted_data_policy,
                 created_at
             FROM users
             WHERE id = $1
@@ -275,5 +276,23 @@ export const userRepository = {
         const result = await pool.query(query);
 
         return result.rows;
+    },
+
+    async addToAdminGroup(userId) {
+
+        const query = `
+            INSERT INTO user_groups (user_id, group_id)
+            SELECT $1, g.group_id
+            FROM groups g
+            WHERE LOWER(TRIM(g.group_name)) = 'administrador'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM user_groups ug
+                WHERE ug.user_id = $1
+                AND ug.group_id = g.group_id
+            );
+        `;
+
+        await pool.query(query, [userId]);
     },
 };

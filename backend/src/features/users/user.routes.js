@@ -39,6 +39,14 @@ router.get(
     userController.getMyProfile,
 );
 
+// Actualizar el perfil del usuario autenticado
+router.put(
+    "/me",
+    authenticateToken,
+    uploadUsers.array("userImage", 1),
+    userController.updateMyProfile,
+);
+
 // Obtener todos los usuarios
 router.get(
     "/",

@@ -1,6 +1,7 @@
 
 import { pool } from "../../config/db.js";
 import { AppError } from "../../utils/AppError.js";
+import { ORDER_STATUS } from "./orderStatus.js";
 
 export const orderRepository = {
   async validateWaiter(waiterId, client) {
@@ -28,7 +29,7 @@ export const orderRepository = {
       waiter,
       dishes,
       observations,
-      status,
+      createdBy,
     } = orderData;
 
     const client = await pool.connect();
@@ -127,11 +128,18 @@ export const orderRepository = {
         waiterId,
         JSON.stringify(orderDishes),
         observations || null,
-        status || "Abierta",
+        ORDER_STATUS.OPEN,
         total,
       ];
 
       const result = await client.query(query, values);
+
+      await this.addStatusHistory(client, {
+        orderId: result.rows[0].id,
+        fromStatus: null,
+        toStatus: ORDER_STATUS.OPEN,
+        changedBy: createdBy,
+      });
 
       await client.query("COMMIT");
 
@@ -163,12 +171,44 @@ export const orderRepository = {
     return result.rows;
   },
 
+  async findById(id) {
+    const query = `
+      SELECT
+        orders.*,
+        users.user_name AS waiter_name
+      FROM orders
+      INNER JOIN users
+        ON users.id = orders.waiter_id
+      WHERE orders.id = $1
+      LIMIT 1;
+    `;
+
+    const result = await pool.query(query, [Number(id)]);
+
+    return result.rows[0] || null;
+  },
+
+  async addStatusHistory(client, { orderId, fromStatus, toStatus, changedBy, reason }) {
+    await client.query(
+      `
+        INSERT INTO order_status_history (
+          order_id,
+          from_status,
+          to_status,
+          changed_by,
+          reason
+        )
+        VALUES ($1, $2, $3, $4, $5);
+      `,
+      [orderId, fromStatus, toStatus, changedBy || null, reason || null]
+    );
+  },
+
   async update(id, orderData) {
     const {
       tableNumber,
       dishes,
       observations,
-      status,
     } = orderData;
 
     const client = await pool.connect();
@@ -247,16 +287,16 @@ export const orderRepository = {
 
       const total = totalInCents / 100;
 
-      // waiter_id no se actualiza: el responsable queda fijo desde que se crea la orden
+      // waiter_id y el estado no se actualizan aquí: solo se editan órdenes abiertas
       const query = `
         UPDATE orders
         SET
           table_number = $1,
           dishes = $2,
           observations = $3,
-          status = $4,
-          total = $5
-        WHERE id = $6
+          total = $4
+        WHERE id = $5
+          AND status = $6
         RETURNING *;
       `;
 
@@ -264,9 +304,9 @@ export const orderRepository = {
         Number(tableNumber),
         JSON.stringify(orderDishes),
         observations || null,
-        status || "Abierta",
         total,
         Number(id),
+        ORDER_STATUS.OPEN,
       ];
 
       const result = await client.query(query, values);
@@ -290,19 +330,49 @@ export const orderRepository = {
     }
   },
 
-  async updateStatus(id, status) {
-    const query = `
-      UPDATE orders
-      SET status = $1
-      WHERE id = $2
-      RETURNING *;
-    `;
+  // Cambia el estado solo si la orden sigue en el estado esperado y guarda el historial
+  async updateStatus({ id, fromStatus, toStatus, changedBy, reason }) {
+    const client = await pool.connect();
 
-    const result = await pool.query(query, [
-      status,
-      Number(id),
-    ]);
+    try {
+      await client.query("BEGIN");
 
-    return result.rows[0] || null;
+      const result = await client.query(
+        `
+          UPDATE orders
+          SET
+            status = $1::text,
+            cancel_reason = CASE WHEN $1::text = $5::text THEN $4::text ELSE cancel_reason END
+          WHERE id = $2
+            AND status = $3::text
+          RETURNING *;
+        `,
+        [toStatus, Number(id), fromStatus, reason || null, ORDER_STATUS.CANCELLED]
+      );
+
+      if (result.rows.length === 0) {
+        throw new AppError(
+          "La orden cambió de estado mientras la revisabas. Recarga e intenta de nuevo.",
+          409
+        );
+      }
+
+      await this.addStatusHistory(client, {
+        orderId: Number(id),
+        fromStatus,
+        toStatus,
+        changedBy,
+        reason,
+      });
+
+      await client.query("COMMIT");
+
+      return result.rows[0];
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 };

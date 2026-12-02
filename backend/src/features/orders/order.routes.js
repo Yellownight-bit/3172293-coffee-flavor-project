@@ -23,7 +23,7 @@ router.get(
 router.patch(
     "/:id/status",
     authenticateToken,
-    requirePermission("update_order"),
+    requirePermission("list_order"),
     orderController.updateStatus
 );
 

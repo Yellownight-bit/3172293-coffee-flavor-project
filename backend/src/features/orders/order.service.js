@@ -1,9 +1,12 @@
 
 import { orderRepository } from "./order.repository.js";
+import { ORDER_STATUS, ORDER_TRANSITIONS } from "./orderStatus.js";
+import { accessService } from "../access/access.service.js";
+import { AppError } from "../../utils/AppError.js";
 
 export const orderService = {
   async createOrder(data, user) {
-    const orderData = { ...data };
+    const orderData = { ...data, createdBy: user.id };
 
     if (user.rol?.toLowerCase().trim() === "mesero") {
       orderData.waiter = user.id;
@@ -20,10 +23,57 @@ export const orderService = {
 
   // El mesero responsable se asigna al crear y no cambia al editar
   async updateOrder(id, data) {
+    const order = await orderRepository.findById(id);
+
+    if (!order) {
+      return null;
+    }
+
+    if (order.status !== ORDER_STATUS.OPEN) {
+      throw new AppError(
+        `Solo se pueden editar órdenes abiertas. Esta orden está "${order.status}".`,
+        409
+      );
+    }
+
     return await orderRepository.update(id, data);
   },
 
-  async updateOrderStatus(id, status) {
-    return await orderRepository.updateStatus(id, status);
+  // Valida el paso siguiente y que el usuario tenga el permiso de ese paso
+  async changeOrderStatus(id, nextStatus, user, reason) {
+    const order = await orderRepository.findById(id);
+
+    if (!order) {
+      return null;
+    }
+
+    const permission = ORDER_TRANSITIONS[order.status]?.[nextStatus];
+
+    if (!permission) {
+      throw new AppError(
+        `No se puede pasar una orden de "${order.status}" a "${nextStatus}".`,
+        409
+      );
+    }
+
+    const allowed = await accessService.hasPermission(user.id, permission);
+
+    if (!allowed) {
+      throw new AppError("No tiene permisos para realizar esta acción.", 403);
+    }
+
+    const cleanReason = typeof reason === "string" ? reason.trim() : "";
+
+    if (nextStatus === ORDER_STATUS.CANCELLED && !cleanReason) {
+      throw new AppError("Debes indicar el motivo de la cancelación.");
+    }
+
+    return await orderRepository.updateStatus({
+      id,
+      fromStatus: order.status,
+      toStatus: nextStatus,
+      changedBy: user.id,
+      reason: cleanReason || null,
+    });
   },
 };

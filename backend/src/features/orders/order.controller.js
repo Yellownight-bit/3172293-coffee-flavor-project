@@ -59,15 +59,14 @@ export const orderController = {
   async updateStatus(req, res) {
     try {
       const { id } = req.params;
-      const { status } = req.body;
+      const { status, reason } = req.body;
 
-      if (!["Abierta", "Pagada"].includes(status)) {
-        return res.status(400).json({
-          error: "El estado debe ser Abierta o Pagada.",
-        });
-      }
-
-      const order = await orderService.updateOrderStatus(id, status);
+      const order = await orderService.changeOrderStatus(
+        id,
+        status,
+        req.user,
+        reason
+      );
 
       if (!order) {
         return res.status(404).json({

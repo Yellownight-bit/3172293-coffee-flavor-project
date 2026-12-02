@@ -1,0 +1,21 @@
+// Estados de una orden y quién puede pasarla de uno a otro
+export const ORDER_STATUS = {
+  OPEN: "Abierta",
+  PREPARING: "En preparación",
+  READY: "Lista para entregar",
+  DELIVERED: "Entregada",
+  PAID: "Pagada",
+  CANCELLED: "Cancelada",
+};
+
+const { OPEN, PREPARING, READY, DELIVERED, PAID, CANCELLED } = ORDER_STATUS;
+
+// Para cada estado: los estados siguientes permitidos y el permiso que exige cada paso
+export const ORDER_TRANSITIONS = {
+  [OPEN]: { [PREPARING]: "prepare_order", [CANCELLED]: "cancel_order" },
+  [PREPARING]: { [READY]: "prepare_order", [CANCELLED]: "cancel_order" },
+  [READY]: { [DELIVERED]: "deliver_order", [CANCELLED]: "cancel_order" },
+  [DELIVERED]: { [PAID]: "charge_order", [CANCELLED]: "cancel_order" },
+  [PAID]: {},
+  [CANCELLED]: {},
+};

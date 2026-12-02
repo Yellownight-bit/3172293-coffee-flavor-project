@@ -26,6 +26,15 @@ const FORM_ID = "edit-my-profile-form";
 
 const PROFILE_PATH = "/dashboard/myProfile";
 
+// Regresa a Mi perfil sin agregar otra entrada al historial
+const returnToProfile = (navigate) => {
+  if (window.history.state?.idx > 0) {
+    navigate(-1);
+  } else {
+    navigate(PROFILE_PATH, { replace: true });
+  }
+};
+
 export default function EditMyProfile() {
   const [errors, setErrors] = useState({});
 
@@ -93,7 +102,7 @@ export default function EditMyProfile() {
           text: "No fue posible obtener tu información.",
         });
 
-        navigate(PROFILE_PATH);
+        returnToProfile(navigate);
       } finally {
         setLoading(false);
       }
@@ -127,7 +136,7 @@ export default function EditMyProfile() {
     });
 
     if (result.isConfirmed) {
-      navigate(PROFILE_PATH);
+      returnToProfile(navigate);
     }
   };
 
@@ -200,7 +209,7 @@ export default function EditMyProfile() {
         confirmButtonText: "Aceptar",
       });
 
-      navigate(PROFILE_PATH);
+      returnToProfile(navigate);
     } catch (error) {
       console.error("Error al actualizar el perfil:", error);
 

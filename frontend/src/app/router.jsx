@@ -9,7 +9,6 @@ import CreateInventory from "@/features/create/CreateInventory";
 import CreateProduct from "@/features/create/CreateProduct";
 import CreateOrder from "@/features/create/CreateOrder";
 
-import { UserRegisterForm } from "../features/users";
 import { UserListPage } from "@/features/users";
 import { InventoryListPage } from "@/features/inventory";
 import { HomePage } from "@/features/home";
@@ -35,7 +34,6 @@ import UpdateInventory from "@/features/update/inventory/UpdateInventory";
 import UpdateProduct from "@/features/update/products/UpdateProduct";
 import UpdateOrder from "@/features/update/order/UpdateOrder";
 
-import { PermissionManagement } from "../features/permissions";
 import { AccessPage } from "@/features/access";
 
 const router = createBrowserRouter([
@@ -115,7 +113,6 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: "userCreate", element: <UserRegisterForm /> },
       {
         path: "inventoryList",
         element: (
@@ -247,14 +244,6 @@ const router = createBrowserRouter([
         ),
       },                        
     ],
-  },
-  {
-    path: "/Permissions",
-    element: (
-      <ProtectedRoute role="Administrador">
-        <PermissionManagement />
-      </ProtectedRoute>
-    ),
   },
 ]);
 

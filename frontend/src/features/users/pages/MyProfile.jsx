@@ -220,7 +220,7 @@ export default function MyProfile() {
 
         {/* Encabezado */}
         <header className="mb-6">
-          <Button variant="cancel" size="sm" onClick={handleBack} className="gap-2">
+          <Button variant="cancel" size="sm" onClick={handleBack}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             Atrás
           </Button>
@@ -299,7 +299,7 @@ export default function MyProfile() {
             </div>
 
             <div className="mt-auto flex w-full justify-center pt-8">
-              <Button variant="primary" onClick={handleEdit} className="gap-2">
+              <Button variant="primary" onClick={handleEdit}>
                 <Pencil aria-hidden="true" className="size-4" />
                 Editar mi información
               </Button>

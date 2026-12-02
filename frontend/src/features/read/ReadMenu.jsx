@@ -154,7 +154,7 @@ export default function ReadMenu() {
             variant="cancel"
             size="sm"
             onClick={() => navigate("/HomePage")}
-            className="shrink-0 gap-2"
+            className="shrink-0"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             Atrás
@@ -250,7 +250,7 @@ export default function ReadMenu() {
 
             <p className="mt-2 text-medium text-text-muted">{error}</p>
 
-            <Button onClick={handleRetry} className="mt-6 gap-2">
+            <Button onClick={handleRetry} className="mt-6">
               <RefreshCw aria-hidden="true" className="size-4" />
               Intentar nuevamente
             </Button>

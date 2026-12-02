@@ -209,7 +209,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => navigate(MENU_PATH)}
-              className={`mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-on-brand px-8 text-medium font-button text-brand-strong shadow-lg transition-colors hover:bg-on-brand/90 ${FOCUS_ON_DARK}`}
+              className={`mt-8 inline-flex h-12 items-center gap-4 rounded-full bg-on-brand px-8 text-medium font-button text-brand-strong shadow-lg transition-colors hover:bg-on-brand/90 ${FOCUS_ON_DARK}`}
             >
               Ver menú
               <ArrowRight aria-hidden="true" className="size-5" />

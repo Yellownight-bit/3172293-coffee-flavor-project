@@ -76,7 +76,7 @@ const getInitials = (name) =>
 
 // Estilo de los enlaces de la barra (resalta la página actual)
 const navLinkClass = ({ isActive }) => `
-  flex min-h-12 items-center gap-2 rounded-full px-3 text-medium transition-colors
+  flex min-h-12 items-center gap-4 rounded-full px-3 text-medium transition-colors
   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring
   [&_svg]:size-5 [&_svg]:shrink-0
   ${isActive

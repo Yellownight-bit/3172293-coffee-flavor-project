@@ -227,7 +227,7 @@ function ProductCard({
         type="button"
         onClick={() => onAdd(product.id)}
         aria-label={`Agregar ${product.product_name} a la orden`}
-        className={`${FOCUS} inline-flex items-center justify-center gap-1 rounded-full bg-brand-strong text-medium font-button text-on-brand transition-colors hover:bg-brand ${styles.button}`}
+        className={`${FOCUS} inline-flex items-center justify-center gap-4 rounded-full bg-brand-strong text-medium font-button text-on-brand transition-colors hover:bg-brand ${styles.button}`}
       >
         <Plus aria-hidden="true" className="size-4" />
         Agregar

@@ -105,7 +105,6 @@ export default function InventoryListPage() {
                             variant="primary"
                             onClick={() => navigate("/CreateInventory")}
                             disabled={!permissionsLoaded || !permissions.create}
-                            className="gap-2"
                         >
                             <PackagePlus aria-hidden="true" className="size-5" />
                             Registrar entrada

@@ -1,14 +1,11 @@
 // Componente PasswordLayout (módulo Contraseña)
-// Marco común de las 3 pantallas de recuperación de contraseña.
-// - Mismo estilo que el inicio de sesión (AuthLayout): fondo del tema y tarjeta bg-panel.
-// - Colores solo con tokens: se ve bien en tema claro y oscuro.
-// - Un solo h1 por pantalla y un enlace opcional para volver.
+
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import SupportContact from "@/features/support/components/SupportContact";
 
 const linkStyles =
-  "inline-flex min-h-12 items-center gap-2 rounded-sm text-medium font-medium text-text-primary underline underline-offset-2 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
+  "inline-flex min-h-12 items-center gap-4 rounded-sm text-medium font-medium text-text-primary underline underline-offset-2 transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
 
 export default function PasswordLayout({
   title,

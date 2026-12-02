@@ -18,6 +18,7 @@ import {
 } from "@/features/order/services/orderServices.js";
 import OrderProductSelector from "@/features/order/components/OrderProductSelector";
 import TableSelector from "@/features/order/components/TableSelector";
+import { ORDER_STATUS } from "@/features/order/constants/orderStatus";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   showSuccessAlert,
@@ -91,6 +92,16 @@ export default function UpdateOrder() {
           });
 
           navigate("/dashboard/orderList");
+          return;
+        }
+
+        if (order.status !== ORDER_STATUS.OPEN) {
+          await showUserErrorAlert({
+            title: "La orden ya no se puede editar",
+            text: `Solo se editan órdenes abiertas. La orden #${order.id} está "${order.status}".`,
+          });
+
+          navigate(`/dashboard/orderRead/${order.id}`, { replace: true });
           return;
         }
 
@@ -280,7 +291,6 @@ export default function UpdateOrder() {
           quantity: Number(dish.quantity),
         })),
         observations: formData.observations,
-        status: formData.status,
       });
 
       await showSuccessAlert({

@@ -1,4 +1,5 @@
 import { Armchair, CheckCircle2, LockKeyhole } from "lucide-react";
+import { isActiveOrder } from "../constants/orderStatus";
 
 /* ------------------------------------------------------------------ */
 /* Plano de mesas                                                      */
@@ -169,7 +170,7 @@ export default function TableSelector({
         return orders.find(
             (order) =>
                 Number(order.table_number) === Number(tableNumber) &&
-                order.status?.toLowerCase().trim() === "abierta"
+                isActiveOrder(order.status)
         );
     };
 

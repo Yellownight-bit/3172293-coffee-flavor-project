@@ -74,7 +74,7 @@ export async function updateOrder(id, orderData) {
   return data;
 }
 
-export async function updateOrderStatus(id, status) {
+export async function updateOrderStatus(id, status, reason) {
   const token = sessionStorage.getItem("token");
 
   const response = await fetch(`${ORDERS_URL}/${id}/status`, {
@@ -83,7 +83,7 @@ export async function updateOrderStatus(id, status) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({ status, reason }),
   });
 
   const data = await response.json();

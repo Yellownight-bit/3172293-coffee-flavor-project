@@ -21,6 +21,20 @@ router.get(
 );
 
 router.get(
+    "/options/products",
+    authenticateToken,
+    requirePermission("create_order"),
+    orderController.getProductOptions
+);
+
+router.get(
+    "/options/waiters",
+    authenticateToken,
+    requirePermission("create_order"),
+    orderController.getWaiterOptions
+);
+
+router.get(
     "/kitchen",
     authenticateToken,
     requirePermission("prepare_order"),

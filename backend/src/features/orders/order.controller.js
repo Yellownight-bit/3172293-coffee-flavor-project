@@ -41,6 +41,26 @@ export const orderController = {
     }
   },
 
+  async getProductOptions(req, res) {
+    try {
+      const products = await orderService.getOrderProducts();
+
+      return res.status(200).json(products);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar los productos.");
+    }
+  },
+
+  async getWaiterOptions(req, res) {
+    try {
+      const waiters = await orderService.getWaiters();
+
+      return res.status(200).json(waiters);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar los meseros.");
+    }
+  },
+
   async update(req, res) {
     try {
       const { id } = req.params;

@@ -2,6 +2,7 @@
 import { pool } from "../../config/db.js";
 import { AppError } from "../../utils/AppError.js";
 import { ORDER_STATUS } from "./orderStatus.js";
+import { applyStockChange, parseDishes } from "./orderStock.js";
 
 export const orderRepository = {
   async validateWaiter(waiterId, client) {
@@ -110,6 +111,8 @@ export const orderRepository = {
 
       const total = totalInCents / 100;
 
+      await applyStockChange(client, { nextDishes: orderDishes });
+
       const query = `
         INSERT INTO orders (
           table_number,
@@ -117,9 +120,10 @@ export const orderRepository = {
           dishes,
           observations,
           status,
-          total
+          total,
+          stock_applied
         )
-        VALUES ($1, $2, $3, $4, $5, $6)
+        VALUES ($1, $2, $3, $4, $5, $6, TRUE)
         RETURNING id, total;
       `;
 
@@ -167,6 +171,38 @@ export const orderRepository = {
     `;
 
     const result = await pool.query(query);
+
+    return result.rows;
+  },
+
+  // Productos que se pueden pedir: solo activos, con su stock
+  async findOrderProducts() {
+    const result = await pool.query(`
+      SELECT
+        id,
+        product_name,
+        product_category,
+        product_price,
+        product_description,
+        product_image,
+        COALESCE(product_quantity, 0) AS product_quantity,
+        activo
+      FROM products
+      WHERE activo = TRUE
+      ORDER BY product_name ASC;
+    `);
+
+    return result.rows;
+  },
+
+  async findWaiters() {
+    const result = await pool.query(`
+      SELECT id, user_name
+      FROM users
+      WHERE LOWER(TRIM(rol)) = 'mesero'
+        AND is_active = TRUE
+      ORDER BY user_name ASC;
+    `);
 
     return result.rows;
   },
@@ -323,6 +359,30 @@ export const orderRepository = {
 
       const total = totalInCents / 100;
 
+      const currentResult = await client.query(
+        `
+          SELECT dishes, stock_applied
+          FROM orders
+          WHERE id = $1
+            AND status = $2
+          FOR UPDATE;
+        `,
+        [Number(id), ORDER_STATUS.OPEN]
+      );
+
+      const current = currentResult.rows[0];
+
+      if (!current) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+
+      // Si la orden ya descontó stock, solo se ajusta la diferencia
+      await applyStockChange(client, {
+        previousDishes: current.stock_applied ? parseDishes(current.dishes) : [],
+        nextDishes: orderDishes,
+      });
+
       // waiter_id y el estado no se actualizan aquí: solo se editan órdenes abiertas
       const query = `
         UPDATE orders
@@ -330,7 +390,8 @@ export const orderRepository = {
           table_number = $1,
           dishes = $2,
           observations = $3,
-          total = $4
+          total = $4,
+          stock_applied = TRUE
         WHERE id = $5
           AND status = $6
         RETURNING *;
@@ -390,6 +451,21 @@ export const orderRepository = {
         throw new AppError(
           "La orden cambió de estado mientras la revisabas. Recarga e intenta de nuevo.",
           409
+        );
+      }
+
+      const updatedOrder = result.rows[0];
+
+      // Al cancelar se devuelve el stock que la orden había descontado
+      if (toStatus === ORDER_STATUS.CANCELLED && updatedOrder.stock_applied) {
+        await applyStockChange(client, {
+          previousDishes: parseDishes(updatedOrder.dishes),
+          nextDishes: [],
+        });
+
+        await client.query(
+          "UPDATE orders SET stock_applied = FALSE WHERE id = $1;",
+          [Number(id)]
         );
       }
 

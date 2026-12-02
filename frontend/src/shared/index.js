@@ -6,7 +6,6 @@ export { default as FormPage, FormActions, FormLayout, FormSection } from "./lay
 export {default as Input} from "./components/Input";
 export {default as Textarea} from "./components/Textarea";
 export {default as Button} from "./components/Button";
-export {default as SelectInventory} from "./components/SelectInventory"
 export {default as Select } from "./components/Select";
 export {default as Checkbox } from "./components/Checkbox";
 export { IconButton } from "./components/IconButton";

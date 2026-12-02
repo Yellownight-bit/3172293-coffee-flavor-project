@@ -236,7 +236,7 @@ export default function CreateUser() {
 
   return (
     <FormPage
-      title="Registrar usuario"
+      title="Crear usuario"
       icon={UserPlus}
       onBack={handleCancel}
       actions={actions}

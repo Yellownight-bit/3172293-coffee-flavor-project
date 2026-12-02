@@ -49,7 +49,6 @@ export default function CreateProduct() {
     productDescription: "",
     productId: "",
     productSupplierNames: "",
-    productQuantity: "",
     shippingDate: "",
     nuevo: false,
     incluido: false,
@@ -172,7 +171,7 @@ export default function CreateProduct() {
   // Panel izquierdo: imagen
   const media = (
     <ImageDropzone
-      label="Imagen del platillo"
+      label="Imagen del producto"
       value={files}
       onChange={setFiles}
       error={errors.productImage}
@@ -229,7 +228,7 @@ export default function CreateProduct() {
 
   return (
     <FormPage
-      title="Agregar platillo"
+      title="Crear producto"
       icon={UtensilsCrossed}
       onBack={handleCancel}
       actions={actions}
@@ -239,7 +238,7 @@ export default function CreateProduct() {
           <FormSection title="Información">
             <Input
               className="sm:col-span-2"
-              label="Nombre del platillo"
+              label="Nombre del producto"
               name="productName"
               type="text"
               autoComplete="off"
@@ -287,31 +286,20 @@ export default function CreateProduct() {
             />
           </FormSection>
 
-          <FormSection title="Inventario">
+          <FormSection
+            title="Inventario"
+            description="El stock empieza en 0 y aumenta con las entradas de inventario."
+          >
             <Input
-              label="Código de la comida"
+              label="Código del producto"
               name="productId"
               type="text"
               autoComplete="off"
               value={formData.productId}
-              placeholder="Ej. Comida-001"
+              placeholder="Ej. PROD-001"
               htmlFor="productId"
               onChange={handleChange}
               error={errors.productId}
-            />
-
-            <Input
-              label="Cantidad en stock"
-              name="productQuantity"
-              type="number"
-              min="0"
-              step="1"
-              inputMode="numeric"
-              value={formData.productQuantity}
-              placeholder="0"
-              htmlFor="productQuantity"
-              onChange={handleChange}
-              error={errors.productQuantity}
             />
 
             <Select

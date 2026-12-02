@@ -211,7 +211,7 @@ export default function ReadInventory() {
                                 <DetailItem label="ID del registro" value={inventory.id} />
                                 <DetailItem label="Código del producto" value={inventory.productId} />
                                 <DetailItem label="Nombre del producto" value={inventory.productName} />
-                                <DetailItem label="Cantidad en inventario" value={inventory.productQuantity} />
+                                <DetailItem label="Cantidad ingresada" value={inventory.productQuantity} />
                                 <DetailItem label="Costo total" value={formatPrice(inventory.productPrice)} />
                                 <DetailItem label="Fecha de ingreso" value={formatDate(inventory.entryDate)} />
                                 <DetailItem

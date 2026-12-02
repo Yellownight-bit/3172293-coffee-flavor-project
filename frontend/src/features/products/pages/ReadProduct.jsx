@@ -205,7 +205,7 @@ export default function ReadProduct() {
                         />
 
                         <DetailItem
-                            label="Cantidad disponible"
+                            label="Stock disponible"
                             value={product.product_quantity}
                         />
 

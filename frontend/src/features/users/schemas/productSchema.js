@@ -31,12 +31,7 @@ const productFields = {
     .string()
     .min(1, "Debe seleccionar un proveedor"),
 
-  productQuantity: z
-    .string()
-    .min(1, "Debe ingresar la cantidad en stock")
-    .refine((value) => Number(value) >= 0, {
-      message: "La cantidad no puede ser negativa",
-    }),
+  productQuantity: z.string().optional(),
 
   shippingDate: z
     .string()

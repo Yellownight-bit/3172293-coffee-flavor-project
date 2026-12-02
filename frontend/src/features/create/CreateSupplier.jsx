@@ -217,7 +217,7 @@ export default function CreateSupplier() {
 
   return (
     <FormPage
-      title="Registrar proveedor"
+      title="Crear proveedor"
       icon={Truck}
       onBack={handleCancel}
       actions={actions}

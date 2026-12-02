@@ -36,3 +36,7 @@ export const ORDER_NEXT_ACTION = {
 };
 
 export const canCancelOrder = (status) => isActiveOrder(status);
+
+// Métodos de pago: deben coincidir con PAYMENT_METHODS del backend
+export const PAYMENT_METHODS = ["Efectivo", "Tarjeta", "Transferencia"];
+export const CASH = "Efectivo";

@@ -34,6 +34,27 @@ export async function createOrder(orderData) {
   return data;
 }
 
+export async function payOrder(id, payment) {
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${ORDERS_URL}/${id}/payment`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payment),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Error al registrar el pago");
+  }
+
+  return data;
+}
+
 export async function getKitchenOrders() {
   const token = sessionStorage.getItem("token");
 

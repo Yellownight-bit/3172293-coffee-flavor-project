@@ -1,12 +1,16 @@
 
 
 import { useEffect, useState } from "react";
+import { Receipt } from "lucide-react";
 import { Button } from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     getAllOrders,
+    payOrder,
     updateOrderStatus,
 } from "../services/orderServices.js";
+import { generateOrderReceipt } from "@/shared/services/reports/generateOrderReceipt";
+import PaymentModal from "../components/PaymentModal";
 import { checkUserPermission } from "@/features/access/services/permissionService";
 import {
     showConfirmStatusAlert,
@@ -45,6 +49,7 @@ export default function ReadOrder() {
     const [loading, setLoading] = useState(true);
     const [permissions, setPermissions] = useState({});
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [paymentOpen, setPaymentOpen] = useState(false);
 
     useEffect(() => {
         const loadOrder = async () => {
@@ -84,6 +89,10 @@ export default function ReadOrder() {
                         hasPrices,
                         observations: orderData.observations,
                         status: orderData.status,
+                        paymentMethod: orderData.payment_method,
+                        amountReceived: orderData.amount_received,
+                        changeGiven: orderData.change_given,
+                        paidAt: orderData.paid_at,
                         createdAt: orderData.created_at
                             ? new Date(orderData.created_at).toLocaleString("es-CO")
                             : "Sin definir",
@@ -147,9 +156,62 @@ export default function ReadOrder() {
         }
     };
 
+    const handlePayment = async (payment) => {
+        try {
+            setUpdatingStatus(true);
+
+            const { order: paidOrder } = await payOrder(order.id, payment);
+
+            setOrder((prev) => ({
+                ...prev,
+                status: paidOrder.status,
+                paymentMethod: paidOrder.payment_method,
+                amountReceived: paidOrder.amount_received,
+                changeGiven: paidOrder.change_given,
+                paidAt: paidOrder.paid_at,
+            }));
+
+            setPaymentOpen(false);
+
+            await showSuccessAlert({
+                title: "Pago registrado",
+                text: `La orden #${order.id} quedó pagada. Ya puedes descargar el recibo.`,
+            });
+        } catch (error) {
+            console.error("Error al registrar el pago:", error);
+
+            await showUserErrorAlert({
+                title: "No se pudo registrar el pago",
+                text: error.message || "Inténtalo de nuevo en unos segundos.",
+            });
+        } finally {
+            setUpdatingStatus(false);
+        }
+    };
+
+    const handleDownloadReceipt = () => {
+        generateOrderReceipt({
+            id: order.id,
+            tableNumber: order.tableNumber,
+            waiter: order.waiter,
+            dishes: order.dishes,
+            total: order.total,
+            paymentMethod: order.paymentMethod,
+            amountReceived: order.amountReceived,
+            changeGiven: order.changeGiven,
+            paidAt: order.paidAt,
+        });
+    };
+
     // Acción crítica: se pide confirmación antes de avanzar la orden
     const handleNextStep = async () => {
         const nextAction = ORDER_NEXT_ACTION[order.status];
+
+        // El cobro se registra en su propia ventana
+        if (nextAction.status === ORDER_STATUS.PAID) {
+            setPaymentOpen(true);
+            return;
+        }
 
         const result = await showConfirmStatusAlert({
             title: `¿${nextAction.label}?`,
@@ -307,6 +369,50 @@ export default function ReadOrder() {
                                 </div>
                             )}
 
+                            {order.status === ORDER_STATUS.PAID && (
+                                <div className="border-t border-border-soft mt-8 pt-6">
+
+                                    <h3 className="font-semibold mb-3">
+                                        Pago
+                                    </h3>
+
+                                    <dl className="grid grid-cols-[180px_1fr] gap-y-3 text-medium">
+                                        <dt className="text-text-secondary">Método:</dt>
+                                        <dd>{order.paymentMethod || "No registrado"}</dd>
+
+                                        {order.paymentMethod === "Efectivo" && (
+                                            <>
+                                                <dt className="text-text-secondary">Recibido:</dt>
+                                                <dd>{formatPrice(order.amountReceived)}</dd>
+
+                                                <dt className="text-text-secondary">Cambio:</dt>
+                                                <dd>{formatPrice(order.changeGiven)}</dd>
+                                            </>
+                                        )}
+
+                                        <dt className="text-text-secondary">Fecha de pago:</dt>
+                                        <dd>
+                                            {order.paidAt
+                                                ? new Date(order.paidAt).toLocaleString("es-CO")
+                                                : "No registrada"}
+                                        </dd>
+                                    </dl>
+
+                                    {order.paymentMethod && (
+                                        <Button
+                                            variant="secondary"
+                                            type="button"
+                                            onClick={handleDownloadReceipt}
+                                            className="mt-4"
+                                        >
+                                            <Receipt aria-hidden="true" className="size-4" />
+                                            Descargar recibo
+                                        </Button>
+                                    )}
+
+                                </div>
+                            )}
+
                             <div className="border-t border-border-soft mt-8 pt-6">
 
                                 <h3 className="font-semibold mb-3">
@@ -428,6 +534,16 @@ export default function ReadOrder() {
                 </div>
 
             </div>
+
+            {paymentOpen && (
+                <PaymentModal
+                    isOpen={paymentOpen}
+                    order={order}
+                    saving={updatingStatus}
+                    onClose={() => setPaymentOpen(false)}
+                    onConfirm={handlePayment}
+                />
+            )}
 
         </div>
     );

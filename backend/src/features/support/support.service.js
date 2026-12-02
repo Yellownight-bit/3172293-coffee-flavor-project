@@ -1,6 +1,7 @@
 //backend\src\features\support\support.service.js
 import { supportRepository } from "./support.repository.js";
 import { AppError } from "../../utils/AppError.js";
+import { normalizeEmail } from "../../utils/normalizeEmail.js";
 
 export const supportService = {
     async getSupportEmail() {
@@ -18,7 +19,7 @@ export const supportService = {
             throw new AppError("Debes proporcionar un correo electrónico");
         }
 
-        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedEmail = normalizeEmail(email);
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

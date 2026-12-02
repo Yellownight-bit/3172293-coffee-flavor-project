@@ -14,7 +14,7 @@ export const authRepository = {
                 accepted_data_policy,
                 data_policy_accepted_at
             FROM users
-            WHERE user_email = $1
+            WHERE LOWER(user_email) = LOWER(TRIM($1))
             LIMIT 1;
         `;
 

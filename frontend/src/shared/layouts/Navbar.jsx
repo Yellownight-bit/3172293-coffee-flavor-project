@@ -12,6 +12,7 @@ import {
   Boxes,
   Truck,
   ClipboardList,
+  ChefHat,
   ShieldCheck,
   LogOut,
   Sun,
@@ -38,6 +39,7 @@ import useTheme from "@/shared/context/useTheme";
 import { logout } from "@/features/auth/services/logoutService";
 import { getMyProfile } from "@/features/users/services/userServices.js";
 import { API_URL } from "@/features/config";
+import usePermissions from "@/features/access/hooks/usePermissions";
 
 // Enlaces principales (barra en escritorio, menú en móvil)
 const NAV_LINKS = [
@@ -53,8 +55,11 @@ const MENU_LINKS = [
   { to: "/dashboard/inventoryList", label: "Inventario", icon: Boxes },
   { to: "/dashboard/supplierList", label: "Proveedores", icon: Truck },
   { to: "/dashboard/orderList", label: "Órdenes", icon: ClipboardList },
+  { to: "/dashboard/kitchen", label: "Cocina", icon: ChefHat, permission: "prepare_order" },
   { to: "/dashboard/access", label: "Gestión permisos", icon: ShieldCheck },
 ];
+
+const MENU_PERMISSIONS = MENU_LINKS.map((link) => link.permission).filter(Boolean);
 
 // Arma la URL completa de la foto guardada en el backend
 const getImageUrl = (image) => {
@@ -97,6 +102,11 @@ export default function Navbar() {
 
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const { permissions } = usePermissions(MENU_PERMISSIONS);
+
+  const menuLinks = MENU_LINKS.filter(
+    (link) => !link.permission || permissions[link.permission]
+  );
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -204,7 +214,7 @@ export default function Navbar() {
                 Multimedia
               </DropdownItem>
 
-              {MENU_LINKS.map(({ to, label, icon: Icon }) => (
+              {menuLinks.map(({ to, label, icon: Icon }) => (
                 <DropdownItem key={to} to={to}>
                   <Icon aria-hidden="true" />
                   {label}

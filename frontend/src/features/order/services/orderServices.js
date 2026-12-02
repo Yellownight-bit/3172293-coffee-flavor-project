@@ -34,6 +34,24 @@ export async function createOrder(orderData) {
   return data;
 }
 
+export async function getKitchenOrders() {
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${ORDERS_URL}/kitchen`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Error al cargar las órdenes de cocina");
+  }
+
+  return data;
+}
+
 export async function getAllOrders() {
   const token = sessionStorage.getItem("token");
 

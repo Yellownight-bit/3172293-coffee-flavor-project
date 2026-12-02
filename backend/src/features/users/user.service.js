@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import { userRepository } from "./user.repository.js";
 import { AppError } from "../../utils/AppError.js";
+import { normalizeEmail } from "../../utils/normalizeEmail.js";
 
 const ADMIN_ROLE = "administrador";
 
@@ -46,6 +47,8 @@ export const userService = {
 
         const userData = {
             ...safeData,
+            userEmail: normalizeEmail(data.userEmail),
+            confirmEmail: normalizeEmail(data.confirmEmail),
             acceptedDataPolicy,
             userPassword: hashedPassword,
         };
@@ -125,6 +128,8 @@ export const userService = {
 
         const userData = {
             ...safeData,
+            userEmail: normalizeEmail(data.userEmail),
+            confirmEmail: normalizeEmail(data.confirmEmail),
             acceptedDataPolicy,
             userPassword: hashedPassword,
         };

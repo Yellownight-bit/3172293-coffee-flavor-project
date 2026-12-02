@@ -3,6 +3,7 @@ import { Router } from "express";
 import { userController } from "./user.controller.js";
 import { authenticateToken } from "../../middlewares/auth.middleware.js";
 import { requirePermission } from "../../middlewares/permission.middleware.js";
+import { requireRole } from "../../middlewares/role.middleware.js";
 import { uploadUsers } from "../../config/multer.js";
 
 const router = Router();
@@ -27,6 +28,7 @@ router.post(
 router.get(
     "/permissions",
     authenticateToken,
+    requireRole("administrador"),
     userController.getUsersForPermissions,
 );
 

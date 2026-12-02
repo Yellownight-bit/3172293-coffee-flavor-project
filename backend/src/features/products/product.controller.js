@@ -1,5 +1,6 @@
 
 import { productService } from "./product.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const productController = {
   async create(req, res) {
@@ -18,11 +19,7 @@ export const productController = {
         productId: product.id,
       });
     } catch (err) {
-      console.error("ERROR AL CREAR PRODUCTO:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible crear el producto.");
     }
   },
 
@@ -32,11 +29,7 @@ export const productController = {
 
       return res.status(200).json(products);
     } catch (err) {
-      console.error("ERROR AL OBTENER PRODUCTOS:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible cargar los productos.");
     }
   },
 
@@ -64,11 +57,7 @@ export const productController = {
         product,
       });
     } catch (err) {
-      console.error("ERROR AL ACTUALIZAR PRODUCTO:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible actualizar el producto.");
     }
   },
 };

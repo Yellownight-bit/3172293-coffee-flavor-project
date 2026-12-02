@@ -1,5 +1,6 @@
 
 import { inventoryService } from "./inventory.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const inventoryController = {
   async create(req, res) {
@@ -18,11 +19,7 @@ export const inventoryController = {
         inventoryId: inventory.id,
       });
     } catch (err) {
-      console.error("ERROR AL CREAR INVENTARIO:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible registrar la entrada.");
     }
   },
 
@@ -32,11 +29,7 @@ export const inventoryController = {
 
       return res.status(200).json(inventory);
     } catch (err) {
-      console.error("ERROR AL OBTENER INVENTARIO:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible cargar el inventario.");
     }
   },
 
@@ -67,11 +60,7 @@ export const inventoryController = {
         inventory: updatedInventory,
       });
     } catch (error) {
-      console.error("ERROR AL ACTUALIZAR INVENTARIO:", error);
-
-      return res.status(500).json({
-        error: error.message,
-      });
+      return sendError(res, error, "No fue posible actualizar la entrada.");
     }
   },
 };

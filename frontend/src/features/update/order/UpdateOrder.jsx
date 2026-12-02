@@ -243,7 +243,7 @@ export default function UpdateOrder() {
     }
 
     if (formData.dishes.length === 0) {
-      newErrors.dishes = "Debe agregar al menos un platillo";
+      newErrors.dishes = "Debe agregar al menos un producto";
     }
 
     const hasEmptyDish = formData.dishes.some(
@@ -254,7 +254,7 @@ export default function UpdateOrder() {
     );
 
     if (hasEmptyDish) {
-      newErrors.dishes = "Seleccione un platillo y una cantidad válida";
+      newErrors.dishes = "Seleccione un producto y una cantidad válida";
     }
 
     if (Object.keys(newErrors).length > 0) {

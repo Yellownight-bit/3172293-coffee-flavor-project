@@ -15,7 +15,7 @@ import {
   FormSection,
 } from "@/shared";
 import { getSupplierDocumentTypes } from "@/services/selectSupplierService";
-import { getSupplierProducts } from "@/services/selectProductService";
+import { getCategorieTypes } from "@/services/selectCategorieTypes";
 import { supplierSchema } from "../users/schemas/supplierSchema";
 import { createSupplier } from "@/features/suppliers/services/supplierServices";
 import { useNavigate } from "react-router-dom";
@@ -56,7 +56,7 @@ export default function CreateSupplier() {
       try {
         const [types, availableProducts] = await Promise.all([
           getSupplierDocumentTypes(),
-          getSupplierProducts(),
+          getCategorieTypes(),
         ]);
 
         setDocumentTypes(types);
@@ -217,7 +217,7 @@ export default function CreateSupplier() {
 
   return (
     <FormPage
-      title="Registrar proveedor"
+      title="Crear proveedor"
       icon={Truck}
       onBack={handleCancel}
       actions={actions}

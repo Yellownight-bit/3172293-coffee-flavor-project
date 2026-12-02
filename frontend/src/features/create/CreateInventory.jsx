@@ -6,7 +6,6 @@ import {
   Input,
   Textarea,
   Select,
-  Checkbox,
   Button,
   ImageDropzone,
   StatusSwitch,
@@ -19,7 +18,7 @@ import {
   showUserErrorAlert,
   showConfirmDiscardAlert,
 } from "@/shared/services/alertService";
-import { getSupplierNames } from "@/services/selectService";
+import { getSupplierNames, getProductOptions } from "@/services/selectService";
 import { inventorySchema } from "../users/schemas/inventorySchema";
 import { createInventory } from "@/features/inventory/services/inventoryServices";
 import { useNavigate } from "react-router-dom";
@@ -45,6 +44,7 @@ export default function CreateInventory() {
 
   const [files, setFiles] = useState([]);
   const [supplierNames, setSupplierNames] = useState([]);
+  const [productOptions, setProductOptions] = useState([]);
   const [saving, setSaving] = useState(false);
 
   const navigate = useNavigate();
@@ -55,14 +55,35 @@ export default function CreateInventory() {
       .catch((error) => {
         console.error("Error al cargar proveedores:", error);
       });
+
+    getProductOptions()
+      .then(setProductOptions)
+      .catch((error) => {
+        console.error("Error al cargar productos:", error);
+      });
   }, []);
+
+  const findOption = (options, value) =>
+    options.find((option) => String(option.value) === String(value));
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
+    const relatedFields = {};
+
+    if (name === "productSupplierNames") {
+      relatedFields.productSupplierNit =
+        findOption(supplierNames, value)?.document || "";
+    }
+
+    if (name === "productId") {
+      relatedFields.productName = findOption(productOptions, value)?.name || "";
+    }
+
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+      ...relatedFields,
     }));
   };
 
@@ -177,14 +198,6 @@ export default function CreateInventory() {
           confirmOnDeactivate={false}
         />
       </div>
-
-      <Checkbox
-        id="isStaff"
-        name="isStaff"
-        label="Producto agotado"
-        checked={formData.isStaff}
-        onChange={handleChange}
-      />
     </>
   );
 
@@ -211,29 +224,16 @@ export default function CreateInventory() {
       <form id={FORM_ID} onSubmit={handleSubmit}>
         <FormLayout media={media} side={side}>
           <FormSection title="Producto">
-            <Input
-              label="Nombre del producto"
-              name="productName"
-              type="text"
-              autoComplete="off"
-              value={formData.productName}
-              placeholder="Nombre del producto"
-              htmlFor="productName"
-              onChange={handleChange}
-              error={errors.productName}
-            />
-
-            <Input
-              label="Código del producto"
+            <Select
+              className="sm:col-span-2"
+              label="Producto"
               name="productId"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
               value={formData.productId}
-              placeholder="Código del producto"
               htmlFor="productId"
               onChange={handleChange}
-              error={errors.productId}
+              options={productOptions}
+              placeholder="Seleccione un producto"
+              error={errors.productId || errors.productName}
             />
 
             <Textarea
@@ -266,9 +266,9 @@ export default function CreateInventory() {
               type="text"
               autoComplete="off"
               value={formData.productSupplierNit}
-              placeholder="NIT del proveedor"
+              placeholder="Se completa al elegir el proveedor"
               htmlFor="productSupplierNit"
-              onChange={handleChange}
+              readOnly
               error={errors.productSupplierNit}
             />
           </FormSection>

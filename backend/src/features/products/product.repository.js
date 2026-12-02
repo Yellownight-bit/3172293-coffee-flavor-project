@@ -9,7 +9,6 @@ export const productRepository = {
       productDescription,
       productId,
       productSupplierNames,
-      productQuantity,
       shippingDate,
       nuevo,
       incluido,
@@ -42,11 +41,13 @@ export const productRepository = {
         destacado,
         importado,
         devoluciones,
-        product_image
+        product_image,
+        supplier_id
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9,
-        $10, $11, $12, $13, $14, $15, $16, $17, $18
+        $1, $2, $3, $4, $5, $6::text, $7, $8, $9,
+        $10, $11, $12, $13, $14, $15, $16, $17, $18,
+        (SELECT id FROM suppliers WHERE id::text = $6::text)
       )
       RETURNING id;
     `;
@@ -58,7 +59,7 @@ export const productRepository = {
       productDescription || null,
       productId,
       productSupplierNames || null,
-      Number(productQuantity || 0),
+      0,
       shippingDate || null,
       nuevo ?? false,
       incluido ?? false,
@@ -79,9 +80,13 @@ export const productRepository = {
 
   async findAll() {
     const query = `
-      SELECT *
-      FROM products
-      ORDER BY id DESC;
+      SELECT
+        p.*,
+        s.supplier_name
+      FROM products p
+      LEFT JOIN suppliers s
+        ON s.id = p.supplier_id
+      ORDER BY p.id DESC;
     `;
 
     const result = await pool.query(query);
@@ -97,7 +102,6 @@ export const productRepository = {
       productDescription,
       productId,
       productSupplierNames,
-      productQuantity,
       shippingDate,
       nuevo,
       incluido,
@@ -111,6 +115,7 @@ export const productRepository = {
       productImage,
     } = productData;
 
+    // El stock no se edita aquí: lo actualizan las entradas de inventario
     const query = `
       UPDATE products
       SET
@@ -119,20 +124,20 @@ export const productRepository = {
         product_price = $3,
         product_description = $4,
         product_code = $5,
-        product_supplier_names = $6,
-        product_quantity = $7,
-        shipping_date = $8,
-        nuevo = $9,
-        incluido = $10,
-        agotable = $11,
-        oferta = $12,
-        envio = $13,
-        activo = $14,
-        destacado = $15,
-        importado = $16,
-        devoluciones = $17,
-        product_image = COALESCE($18, product_image)
-      WHERE id = $19
+        product_supplier_names = $6::text,
+        shipping_date = $7,
+        nuevo = $8,
+        incluido = $9,
+        agotable = $10,
+        oferta = $11,
+        envio = $12,
+        activo = $13,
+        destacado = $14,
+        importado = $15,
+        devoluciones = $16,
+        product_image = COALESCE($17, product_image),
+        supplier_id = (SELECT id FROM suppliers WHERE id::text = $6::text)
+      WHERE id = $18
       RETURNING *;
     `;
 
@@ -143,7 +148,6 @@ export const productRepository = {
       productDescription || null,
       productId,
       productSupplierNames || null,
-      Number(productQuantity || 0),
       shippingDate || null,
       nuevo ?? false,
       incluido ?? false,

@@ -1,11 +1,13 @@
 // frontend/src/features/access/services/groupService.js
 
-const API_URL = "http://localhost:4000/api/groups";
+import { API_URL } from "@/features/config";
+
+const GROUPS_URL = `${API_URL}/groups`;
 
 export async function getGroups() {
     const token = sessionStorage.getItem("token");
 
-    const response = await fetch(API_URL, {
+    const response = await fetch(GROUPS_URL, {
         headers: {
             Authorization: `Bearer ${token}`,
         },
@@ -22,7 +24,7 @@ export async function getGroups() {
 export async function updateGroupPermissions(groupId, permissionIds) {
     const token = sessionStorage.getItem("token");
 
-    const response = await fetch(`${API_URL}/${groupId}/permissions`, {
+    const response = await fetch(`${GROUPS_URL}/${groupId}/permissions`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",

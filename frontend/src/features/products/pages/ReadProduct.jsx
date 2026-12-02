@@ -205,13 +205,13 @@ export default function ReadProduct() {
                         />
 
                         <DetailItem
-                            label="Cantidad disponible"
+                            label="Stock disponible"
                             value={product.product_quantity}
                         />
 
                         <DetailItem
                             label="Proveedor"
-                            value={product.product_supplier_names || "Sin proveedor"}
+                            value={product.supplier_name || "Sin proveedor"}
                         />
 
                     </div>

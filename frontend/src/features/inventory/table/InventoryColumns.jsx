@@ -5,9 +5,8 @@ import { API_URL } from "@/features/config";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
 
-// Estado de la entrada: agotado tiene prioridad sobre disponible
+// Estado de la entrada (el stock agotado se ve en Productos)
 const getStatus = (item) => {
-    if (item.is_staff) return { label: "Agotado", dot: "bg-error" };
     if (item.is_active) return { label: "Disponible", dot: "bg-success" };
     return { label: "No disponible", dot: "bg-border-strong" };
 };
@@ -22,22 +21,14 @@ export const inventoryColumns = [
         header: "Producto",
     },
     {
-        accessorKey: "product_id",
+        accessorKey: "product_code",
         header: "Código del producto",
+        cell: ({ row }) => row.original.product_code || "Sin producto",
     },
     {
         accessorKey: "product_quantity",
-        header: "Stock actual",
-        cell: ({ row }) => {
-            const quantity = Number(row.original.product_quantity || 0);
-
-            return (
-                <span className={quantity <= 5 ? "text-error font-semibold" : ""}>
-                    {quantity}
-                    {quantity <= 5 && " (bajo)"}
-                </span>
-            );
-        },
+        header: "Cantidad ingresada",
+        cell: ({ row }) => Number(row.original.product_quantity || 0),
     },
     {
         accessorKey: "product_price",
@@ -51,9 +42,9 @@ export const inventoryColumns = [
         },
     },
     {
-        accessorKey: "product_supplier_names",
+        accessorKey: "supplier_name",
         header: "Proveedor",
-        cell: ({ row }) => row.original.product_supplier_names || "Sin proveedor",
+        cell: ({ row }) => row.original.supplier_name || "Sin proveedor",
     },
     {
         accessorKey: "product_entry_date",

@@ -15,7 +15,7 @@ import {
   FormSection,
 } from "@/shared";
 import { getSupplierDocumentTypes } from "@/services/selectSupplierService";
-import { getSupplierProducts } from "@/services/selectProductService";
+import { getCategorieTypes } from "@/services/selectCategorieTypes";
 import { supplierUpdateSchema } from "../../users/schemas/supplierSchema";
 import {
   getAllSuppliers,
@@ -61,7 +61,7 @@ export default function UpdateSupplier() {
       try {
         const [types, availableProducts] = await Promise.all([
           getSupplierDocumentTypes(),
-          getSupplierProducts(),
+          getCategorieTypes(),
         ]);
 
         setDocumentTypes(types);

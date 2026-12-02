@@ -63,11 +63,7 @@ export default function ReadUser() {
                         userImage: userData.user_image,
                         documentType: userData.user_document_types,
                         documentNumber: userData.user_document_number,
-                        userType: userData.is_superuser
-                            ? "Administrador"
-                            : userData.is_staff
-                                ? "Empleado"
-                                : "Usuario",
+                        userType: userData.rol || "Sin rol asignado",
                         userEmail: userData.user_email,
                         userPhone: userData.user_phone,
                         address: userData.user_address,

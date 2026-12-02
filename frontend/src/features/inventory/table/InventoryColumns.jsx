@@ -5,9 +5,8 @@ import { API_URL } from "@/features/config";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
 
-// Estado de la entrada: agotado tiene prioridad sobre disponible
+// Estado de la entrada (el stock agotado se ve en Productos)
 const getStatus = (item) => {
-    if (item.is_staff) return { label: "Agotado", dot: "bg-error" };
     if (item.is_active) return { label: "Disponible", dot: "bg-success" };
     return { label: "No disponible", dot: "bg-border-strong" };
 };

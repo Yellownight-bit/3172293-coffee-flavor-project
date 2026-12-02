@@ -6,7 +6,6 @@ import {
   Input,
   Textarea,
   Select,
-  Checkbox,
   Button,
   ImageDropzone,
   StatusSwitch,
@@ -277,14 +276,6 @@ export default function UpdateInventory() {
           confirmOnDeactivate={false}
         />
       </div>
-
-      <Checkbox
-        id="isStaff"
-        name="isStaff"
-        label="Producto agotado"
-        checked={formData.isStaff}
-        onChange={handleChange}
-      />
     </>
   );
 

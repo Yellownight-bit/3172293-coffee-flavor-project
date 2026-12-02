@@ -75,6 +75,7 @@ export const authService = {
                 id: user.id,
                 email: user.user_email,
                 rol: user.rol,
+                ver: user.session_version,
             },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES },
@@ -235,8 +236,19 @@ export const authService = {
 
         await authRepository.resetFailedLogins(decoded.id);
 
+        await authRepository.incrementSessionVersion(decoded.id);
+
         return {
             message: "Contraseña restablecida correctamente",
+        };
+    },
+
+    // Cerrar sesión: los tokens emitidos dejan de ser válidos
+    async logout(userId) {
+        await authRepository.incrementSessionVersion(userId);
+
+        return {
+            message: "Sesión cerrada correctamente",
         };
     },
 };

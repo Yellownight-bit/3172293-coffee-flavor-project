@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import { checkUserPermission } from "@/features/access/services/permissionService";
+import { revokeSession } from "@/features/auth/services/logoutService";
 
 const INACTIVITY_TIME = 10 * 60 * 1000;
 
@@ -31,6 +32,7 @@ export default function ProtectedRoute({ children, permission, role }) {
     let inactivityTimer;
 
     const logout = () => {
+      revokeSession(token);
       sessionStorage.setItem("sessionExpired", "true");
       sessionStorage.removeItem("token");
       sessionStorage.removeItem("rol");

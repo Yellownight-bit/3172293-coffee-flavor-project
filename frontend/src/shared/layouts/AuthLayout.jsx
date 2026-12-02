@@ -12,6 +12,7 @@ import { loginSchema } from "@/features/users/schemas/loginSchema";
 import { login } from "@/features/auth/services/authService";
 import { Input, Button, Checkbox } from "@/shared";
 import { showSessionExpiredAlert } from "@/shared/services/alertService";
+import { revokeSession } from "@/features/auth/services/logoutService";
 import SupportContact from "@/features/support/components/SupportContact";
 
 const DATA_POLICY_URL =
@@ -44,7 +45,10 @@ export default function AuthLayout() {
   useEffect(() => {
     // Si se llega al login con una sesión abierta (por ejemplo con "Atrás"),
     // la sesión se cierra: así "Adelante" ya no deja entrar sin contraseña.
-    if (sessionStorage.getItem("token")) {
+    const openToken = sessionStorage.getItem("token");
+
+    if (openToken) {
+      revokeSession(openToken);
       sessionStorage.removeItem("token");
       sessionStorage.removeItem("rol");
     }

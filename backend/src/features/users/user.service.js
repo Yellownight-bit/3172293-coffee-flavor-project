@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { userRepository } from "./user.repository.js";
+import { authRepository } from "../auth/auth.repository.js";
 import { AppError } from "../../utils/AppError.js";
 import { normalizeEmail } from "../../utils/normalizeEmail.js";
 
@@ -82,23 +83,29 @@ export const userService = {
 
     async updateUserStatus(id, is_active) {
         const updated = await userRepository.updateStatus(id, is_active);
+
+        // Al desactivar un usuario se cierran sus sesiones abiertas
+        if (updated && !updated.is_active) {
+            await authRepository.incrementSessionVersion(id);
+        }
+
         return updated;
     },
 
     // Editar usuario desde el panel
     async updateUser(id, data, requester) {
 
+        const currentUser = await userRepository.findProfileById(id);
+
+        if (!currentUser) {
+            return null;
+        }
+
         let safeData = { ...data };
 
         // Quien no es administrador no puede tocar cuentas de administrador
         // ni cambiar rol, superusuario o personal: se conservan los de la base
         if (!isAdmin(requester)) {
-            const currentUser = await userRepository.findProfileById(id);
-
-            if (!currentUser) {
-                return null;
-            }
-
             if (isAdminAccount(currentUser)) {
                 throw forbidden(
                     "Solo un administrador puede editar la cuenta de un administrador."
@@ -134,7 +141,19 @@ export const userService = {
             userPassword: hashedPassword,
         };
 
-        return await userRepository.update(id, userData);
+        const updatedUser = await userRepository.update(id, userData);
+
+        // Si cambia el rol, la contraseña o se desactiva, el usuario debe iniciar sesión de nuevo
+        if (
+            updatedUser &&
+            (updatedUser.rol !== currentUser.rol ||
+                updatedUser.is_active !== currentUser.is_active ||
+                hashedPassword)
+        ) {
+            await authRepository.incrementSessionVersion(id);
+        }
+
+        return updatedUser;
     },
 
     async getUsersForPermissions() {

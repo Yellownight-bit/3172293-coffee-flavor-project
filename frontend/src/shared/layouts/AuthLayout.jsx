@@ -139,12 +139,20 @@ export default function AuthLayout() {
         return;
       }
 
+      if (errorMessage.toLowerCase().includes("bloqueada")) {
+        setFailedAttempts(3);
+        setErrors({
+          userEmail: errorMessage,
+        });
+        return;
+      }
+
       const nextAttempt = failedAttempts + 1;
       setFailedAttempts(nextAttempt);
 
       if (nextAttempt >= 3) {
         setErrors({
-          userEmail: "Has agotado los 3 intentos. Recarga la página.",
+          userEmail: "Has agotado los 3 intentos. Intenta de nuevo en 15 minutos.",
         });
       } else {
         setErrors({
@@ -267,7 +275,7 @@ export default function AuthLayout() {
 
               {isLocked && (
                 <p role="alert" className="text-medium font-medium text-error">
-                  Has agotado los 3 intentos. Recarga la página.
+                  Has agotado los 3 intentos. Intenta de nuevo en 15 minutos.
                 </p>
               )}
 

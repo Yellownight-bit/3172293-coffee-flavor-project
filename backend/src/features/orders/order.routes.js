@@ -48,6 +48,13 @@ router.patch(
     orderController.updateStatus
 );
 
+router.post(
+    "/:id/payment",
+    authenticateToken,
+    requirePermission("charge_order"),
+    orderController.pay
+);
+
 router.put(
     "/:id",
     authenticateToken,

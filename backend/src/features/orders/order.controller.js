@@ -41,6 +41,25 @@ export const orderController = {
     }
   },
 
+  async pay(req, res) {
+    try {
+      const order = await orderService.payOrder(req.params.id, req.body, req.user);
+
+      if (!order) {
+        return res.status(404).json({
+          error: "Orden no encontrada",
+        });
+      }
+
+      return res.status(200).json({
+        message: "Pago registrado correctamente",
+        order,
+      });
+    } catch (err) {
+      return sendError(res, err, "No fue posible registrar el pago.");
+    }
+  },
+
   async getProductOptions(req, res) {
     try {
       const products = await orderService.getOrderProducts();

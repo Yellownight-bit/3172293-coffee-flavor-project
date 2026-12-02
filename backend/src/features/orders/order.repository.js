@@ -427,6 +427,63 @@ export const orderRepository = {
     }
   },
 
+  // Registra el cobro: solo una orden entregada pasa a pagada
+  async registerPayment({ id, paymentMethod, amountReceived, changeGiven, cashierId }) {
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const result = await client.query(
+        `
+          UPDATE orders
+          SET
+            status = $2::text,
+            payment_method = $3,
+            amount_received = $4,
+            change_given = $5,
+            paid_at = NOW(),
+            cashier_id = $6
+          WHERE id = $1
+            AND status = $7::text
+          RETURNING *;
+        `,
+        [
+          Number(id),
+          ORDER_STATUS.PAID,
+          paymentMethod,
+          amountReceived,
+          changeGiven,
+          cashierId,
+          ORDER_STATUS.DELIVERED,
+        ]
+      );
+
+      if (result.rows.length === 0) {
+        throw new AppError(
+          "La orden cambió de estado mientras la revisabas. Recarga e intenta de nuevo.",
+          409
+        );
+      }
+
+      await this.addStatusHistory(client, {
+        orderId: Number(id),
+        fromStatus: ORDER_STATUS.DELIVERED,
+        toStatus: ORDER_STATUS.PAID,
+        changedBy: cashierId,
+      });
+
+      await client.query("COMMIT");
+
+      return result.rows[0];
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
+
   // Cambia el estado solo si la orden sigue en el estado esperado y guarda el historial
   async updateStatus({ id, fromStatus, toStatus, changedBy, reason }) {
     const client = await pool.connect();

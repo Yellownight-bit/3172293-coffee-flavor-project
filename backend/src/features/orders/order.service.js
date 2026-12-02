@@ -1,6 +1,6 @@
 
 import { orderRepository } from "./order.repository.js";
-import { ORDER_STATUS, ORDER_TRANSITIONS } from "./orderStatus.js";
+import { ORDER_STATUS, ORDER_TRANSITIONS, PAYMENT_METHODS } from "./orderStatus.js";
 import { accessService } from "../access/access.service.js";
 import { AppError } from "../../utils/AppError.js";
 
@@ -59,6 +59,13 @@ export const orderService = {
       return null;
     }
 
+    if (nextStatus === ORDER_STATUS.PAID) {
+      throw new AppError(
+        "El pago se registra con el cobro de la orden, no cambiando el estado.",
+        409
+      );
+    }
+
     const permission = ORDER_TRANSITIONS[order.status]?.[nextStatus];
 
     if (!permission) {
@@ -86,6 +93,54 @@ export const orderService = {
       toStatus: nextStatus,
       changedBy: user.id,
       reason: cleanReason || null,
+    });
+  },
+
+  // Cobro: solo órdenes entregadas; en efectivo se valida el monto y se calcula el cambio
+  async payOrder(id, { paymentMethod, amountReceived }, user) {
+    const order = await orderRepository.findById(id);
+
+    if (!order) {
+      return null;
+    }
+
+    const allowed = await accessService.hasPermission(user.id, "charge_order");
+
+    if (!allowed) {
+      throw new AppError("No tiene permisos para realizar esta acción.", 403);
+    }
+
+    if (order.status !== ORDER_STATUS.DELIVERED) {
+      throw new AppError(
+        `Solo se cobran órdenes entregadas. Esta orden está "${order.status}".`,
+        409
+      );
+    }
+
+    if (!PAYMENT_METHODS.includes(paymentMethod)) {
+      throw new AppError("Selecciona un método de pago válido.");
+    }
+
+    const total = Number(order.total);
+    let received = total;
+    let change = 0;
+
+    if (paymentMethod === "Efectivo") {
+      received = Number(amountReceived);
+
+      if (!Number.isFinite(received) || received < total) {
+        throw new AppError("El monto recibido no alcanza para cubrir el total.");
+      }
+
+      change = Math.round((received - total) * 100) / 100;
+    }
+
+    return await orderRepository.registerPayment({
+      id,
+      paymentMethod,
+      amountReceived: received,
+      changeGiven: change,
+      cashierId: user.id,
     });
   },
 };

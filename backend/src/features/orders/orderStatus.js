@@ -10,6 +10,8 @@ export const ORDER_STATUS = {
 
 const { OPEN, PREPARING, READY, DELIVERED, PAID, CANCELLED } = ORDER_STATUS;
 
+export const PAYMENT_METHODS = ["Efectivo", "Tarjeta", "Transferencia"];
+
 // Para cada estado: los estados siguientes permitidos y el permiso que exige cada paso
 export const ORDER_TRANSITIONS = {
   [OPEN]: { [PREPARING]: "prepare_order", [CANCELLED]: "cancel_order" },

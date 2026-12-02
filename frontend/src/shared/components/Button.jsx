@@ -9,6 +9,7 @@ const BASE = `
     relative
     inline-flex
     items-center
+    gap-4
     justify-center
     rounded-full
     text-medium
@@ -94,7 +95,6 @@ const SIZES = {
     // 48 px visibles (botón principal destacado, ej. login)
     lg: `
         h-12
-        gap-2
         px-8
     `,
 

@@ -104,7 +104,6 @@ export default function ImageDropzone({
               type="button"
               onClick={openPicker}
               aria-describedby={describedBy}
-              className="gap-2"
             >
               <RefreshCw aria-hidden="true" className="size-4" />
               Cambiar imagen
@@ -115,7 +114,6 @@ export default function ImageDropzone({
               size="sm"
               type="button"
               onClick={() => onChange([])}
-              className="gap-2"
             >
               <Trash2 aria-hidden="true" className="size-4" />
               Quitar

@@ -80,7 +80,6 @@ export default function ReadProduct() {
                     size="sm"
                     type="button"
                     onClick={() => navigate("/dashboard/productList")}
-                    className="gap-2"
                 >
                     <ArrowLeft aria-hidden="true" className="size-4" />
                     Atrás
@@ -109,7 +108,6 @@ export default function ReadProduct() {
                     size="sm"
                     type="button"
                     onClick={() => navigate("/dashboard/productList")}
-                    className="gap-2"
                 >
                     <ArrowLeft aria-hidden="true" className="size-4" />
                     Atrás

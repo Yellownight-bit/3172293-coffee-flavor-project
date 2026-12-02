@@ -23,7 +23,7 @@ export default function FormPage({
         className="mx-auto w-full max-w-6xl min-w-0 rounded-2xl border border-panel/40 bg-panel/80 p-4 text-text-primary shadow-lg backdrop-blur-md sm:p-6"
       >
         {onBack && (
-          <Button variant="cancel" size="sm" onClick={onBack} className="gap-2">
+          <Button variant="cancel" size="sm" onClick={onBack}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             {backLabel}
           </Button>

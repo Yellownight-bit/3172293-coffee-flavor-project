@@ -1,9 +1,9 @@
 
 import { getAllSuppliers } from "@/features/suppliers/services/supplierServices";
+import documentTypes from "@/data/selects/documentTypes.json";
 
 export async function getDocumentTypes() {
-  const res = await fetch("/src/data/selects/documentTypes.json");
-  return res.json();
+  return documentTypes;
 }
 
 export async function getSupplierNames() {

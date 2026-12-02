@@ -56,14 +56,34 @@ export const inventoryRepository = {
 
   async findAll() {
     const query = `
-      SELECT *
-      FROM inventory
-      ORDER BY id ASC;
+      SELECT
+        i.*,
+        s.supplier_name
+      FROM inventory i
+      LEFT JOIN suppliers s
+        ON s.id::text = i.product_supplier_names
+      ORDER BY i.id ASC;
     `;
 
     const result = await pool.query(query);
 
     return result.rows;
+  },
+
+  async findSupplierById(supplierId) {
+    const query = `
+      SELECT
+        id,
+        supplier_name,
+        supplier_document_number
+      FROM suppliers
+      WHERE id::text = $1
+      LIMIT 1;
+    `;
+
+    const result = await pool.query(query, [String(supplierId)]);
+
+    return result.rows[0];
   },
 
   async update(id, inventoryData) {

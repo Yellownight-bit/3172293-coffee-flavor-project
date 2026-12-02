@@ -79,9 +79,13 @@ export const productRepository = {
 
   async findAll() {
     const query = `
-      SELECT *
-      FROM products
-      ORDER BY id DESC;
+      SELECT
+        p.*,
+        s.supplier_name
+      FROM products p
+      LEFT JOIN suppliers s
+        ON s.id::text = p.product_supplier_names
+      ORDER BY p.id DESC;
     `;
 
     const result = await pool.query(query);

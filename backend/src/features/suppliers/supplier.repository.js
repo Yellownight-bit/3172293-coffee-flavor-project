@@ -1,6 +1,21 @@
 
 import { pool } from "../../config/db.js";
 
+// supplied_products llega como texto JSON desde el formulario: se guarda como lista
+const toSuppliedProductsJson = (suppliedProducts) => {
+  if (Array.isArray(suppliedProducts)) {
+    return JSON.stringify(suppliedProducts);
+  }
+
+  try {
+    const parsed = JSON.parse(suppliedProducts || "[]");
+
+    return JSON.stringify(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return "[]";
+  }
+};
+
 export const supplierRepository = {
   async create(supplierData) {
     const {
@@ -43,7 +58,7 @@ export const supplierRepository = {
       observations || null,
       supplierImage || null,
       isActive,
-      JSON.stringify(suppliedProducts || []),
+      toSuppliedProductsJson(suppliedProducts),
     ];
 
     const result = await pool.query(query, values);
@@ -126,7 +141,7 @@ export const supplierRepository = {
       observations || null,
       supplierImage,
       isActive,
-      JSON.stringify(suppliedProducts || []),
+      toSuppliedProductsJson(suppliedProducts),
       id,
     ];
 

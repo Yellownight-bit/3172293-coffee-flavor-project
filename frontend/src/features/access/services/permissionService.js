@@ -1,15 +1,17 @@
 
 // frontend/src/features/access/services/permissionService.js
 
-const API_URL = "http://localhost:4000/api/groups";
-const PERMISSIONS_URL = "http://localhost:4000/api/permissions";
-const ACCESS_URL = "http://localhost:4000/api/access";
+import { API_URL } from "@/features/config";
+
+const GROUPS_URL = `${API_URL}/groups`;
+const PERMISSIONS_URL = `${API_URL}/permissions`;
+const ACCESS_URL = `${API_URL}/access`;
 
 // Obtener permisos asignados a un grupo
 export async function getGroupPermissions(groupId) {
     const token = sessionStorage.getItem("token");
 
-    const response = await fetch(`${API_URL}/${groupId}/permissions`, {
+    const response = await fetch(`${GROUPS_URL}/${groupId}/permissions`, {
         headers: {
             Authorization: `Bearer ${token}`,
         },

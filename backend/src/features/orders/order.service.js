@@ -21,6 +21,10 @@ export const orderService = {
     return orders;
   },
 
+  async getKitchenOrders() {
+    return await orderRepository.findKitchenOrders();
+  },
+
   // El mesero responsable se asigna al crear y no cambia al editar
   async updateOrder(id, data) {
     const order = await orderRepository.findById(id);

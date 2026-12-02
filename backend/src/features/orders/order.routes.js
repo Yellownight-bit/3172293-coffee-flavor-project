@@ -20,6 +20,13 @@ router.get(
     orderController.getAll
 );
 
+router.get(
+    "/kitchen",
+    authenticateToken,
+    requirePermission("prepare_order"),
+    orderController.getKitchen
+);
+
 router.patch(
     "/:id/status",
     authenticateToken,

@@ -171,6 +171,42 @@ export const orderRepository = {
     return result.rows;
   },
 
+  // Órdenes activas para cocina, con la hora en que entraron a su estado actual
+  async findKitchenOrders() {
+    const query = `
+      SELECT
+        orders.id,
+        orders.table_number,
+        orders.dishes,
+        orders.observations,
+        orders.status,
+        orders.created_at,
+        users.user_name AS waiter_name,
+        COALESCE(
+          (
+            SELECT MAX(history.created_at)
+            FROM order_status_history history
+            WHERE history.order_id = orders.id
+              AND history.to_status = orders.status
+          ),
+          orders.created_at
+        ) AS status_since
+      FROM orders
+      INNER JOIN users
+        ON users.id = orders.waiter_id
+      WHERE orders.status = ANY($1::text[])
+      ORDER BY orders.created_at ASC;
+    `;
+
+    const result = await pool.query(query, [[
+      ORDER_STATUS.OPEN,
+      ORDER_STATUS.PREPARING,
+      ORDER_STATUS.READY,
+    ]]);
+
+    return result.rows;
+  },
+
   async findById(id) {
     const query = `
       SELECT

@@ -31,6 +31,16 @@ export const orderController = {
     }
   },
 
+  async getKitchen(req, res) {
+    try {
+      const orders = await orderService.getKitchenOrders();
+
+      return res.status(200).json(orders);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar las órdenes de cocina.");
+    }
+  },
+
   async update(req, res) {
     try {
       const { id } = req.params;

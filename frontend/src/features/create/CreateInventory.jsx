@@ -19,22 +19,12 @@ import {
   showUserErrorAlert,
   showConfirmDiscardAlert,
 } from "@/shared/services/alertService";
-import { getSupplierNames } from "@/services/selectService";
-import { getAllProducts } from "@/features/products/services/productServices";
+import { getSupplierNames, getProductOptions } from "@/services/selectService";
 import { inventorySchema } from "../users/schemas/inventorySchema";
 import { createInventory } from "@/features/inventory/services/inventoryServices";
 import { useNavigate } from "react-router-dom";
 
 const FORM_ID = "create-inventory-form";
-
-const toProductOptions = (products) =>
-  products
-    .filter((product) => product.activo !== false)
-    .map((product) => ({
-      value: product.id,
-      label: `${product.product_name} (${product.product_code})`,
-      name: product.product_name,
-    }));
 
 export default function CreateInventory() {
   const [errors, setErrors] = useState({});
@@ -67,8 +57,8 @@ export default function CreateInventory() {
         console.error("Error al cargar proveedores:", error);
       });
 
-    getAllProducts()
-      .then((products) => setProductOptions(toProductOptions(products)))
+    getProductOptions()
+      .then(setProductOptions)
       .catch((error) => {
         console.error("Error al cargar productos:", error);
       });

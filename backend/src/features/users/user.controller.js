@@ -3,6 +3,7 @@ import { userService } from "./user.service.js";
 
 export const userController = {
 
+    // Crear usuario desde el panel (con token y permiso create_user)
     async create(req, res) {
         try {
             const userData = {
@@ -12,7 +13,7 @@ export const userController = {
                     : null,
             };
 
-            const user = await userService.createUser(userData);
+            const user = await userService.createUser(userData, req.user);
 
             return res.status(201).json({
                 message: "Usuario creado correctamente",
@@ -22,7 +23,33 @@ export const userController = {
         } catch (err) {
             console.error("ERROR BACKEND:", err);
 
-            return res.status(500).json({
+            return res.status(err.status || 500).json({
+                error: err.message,
+            });
+        }
+    },
+
+    // Registro público desde el login (sin token): rol fijo invitado
+    async register(req, res) {
+        try {
+            const userData = {
+                ...req.body,
+                userImage: req.files?.[0]
+                    ? `/uploads/users/${req.files[0].filename}`
+                    : null,
+            };
+
+            const user = await userService.registerUser(userData);
+
+            return res.status(201).json({
+                message: "Usuario creado correctamente",
+                userId: user.id,
+            });
+
+        } catch (err) {
+            console.error("ERROR BACKEND:", err);
+
+            return res.status(err.status || 500).json({
                 error: err.message,
             });
         }
@@ -76,7 +103,7 @@ export const userController = {
         }
     },
 
-    async update(req, res) {
+ async update(req, res) {
         try {
             const { id } = req.params;
 
@@ -88,9 +115,7 @@ export const userController = {
                 userData.userImage = `/uploads/users/${req.files[0].filename}`;
             }
 
-            console.log("DATOS RECIBIDOS PARA ACTUALIZAR:", userData);
-
-            const updatedUser = await userService.updateUser(id, userData);
+            const updatedUser = await userService.updateUser(id, userData, req.user);
 
             if (!updatedUser) {
                 return res.status(404).json({
@@ -106,7 +131,7 @@ export const userController = {
         } catch (error) {
             console.error("ERROR AL ACTUALIZAR USUARIO:", error);
 
-            return res.status(500).json({
+            return res.status(error.status || 500).json({
                 error: error.message,
             });
         }

@@ -12,7 +12,7 @@ const router = Router();
 router.post(
     "/register",
     uploadUsers.array("userImage", 1),
-    userController.create,
+    userController.register,
 );
 
 // Crear usuario desde el sistema

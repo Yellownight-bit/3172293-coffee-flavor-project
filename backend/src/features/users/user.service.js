@@ -1,10 +1,26 @@
-
 import bcrypt from "bcrypt";
 import { userRepository } from "./user.repository.js";
 
+const ADMIN_ROLE = "administrador";
+
+// Error con código HTTP: el controlador responde 403 en vez de 500
+const forbidden = (message) => {
+    const error = new Error(message);
+    error.status = 403;
+    return error;
+};
+
+// El rol de quien hace la petición viene del token (req.user)
+const isAdmin = (requester) =>
+    requester?.rol?.toLowerCase() === ADMIN_ROLE;
+
+const isAdminAccount = (user) =>
+    user?.rol?.toLowerCase() === ADMIN_ROLE || user?.is_superuser === true;
+
 export const userService = {
 
-    async createUser(data) {
+    // Crear usuario desde el panel
+    async createUser(data, requester) {
 
         const acceptedDataPolicy =
             data.acceptedDataPolicy === true ||
@@ -16,15 +32,43 @@ export const userService = {
             );
         }
 
+        let safeData = { ...data };
+
+        // Solo un administrador puede crear administradores o superusuarios
+        if (!isAdmin(requester)) {
+            if (data.rol?.toLowerCase() === ADMIN_ROLE) {
+                throw forbidden(
+                    "Solo un administrador puede asignar el rol administrador."
+                );
+            }
+
+            safeData = { ...safeData, isSuperUser: false };
+        }
+
         const hashedPassword = await bcrypt.hash(data.userPassword, 10);
 
         const userData = {
-            ...data,
+            ...safeData,
             acceptedDataPolicy,
             userPassword: hashedPassword,
         };
 
         return await userRepository.create(userData);
+    },
+
+    // Registro público desde el login: rol y estado siempre fijos,
+    // sin importar lo que llegue en la petición
+    async registerUser(data) {
+        return await userService.createUser(
+            {
+                ...data,
+                rol: "invitado",
+                isStaff: false,
+                isActive: true,
+                isSuperUser: false,
+            },
+            null,
+        );
     },
 
     async getAllUsers() {
@@ -41,7 +85,33 @@ export const userService = {
         return updated;
     },
 
-    async updateUser(id, data) {
+    // Editar usuario desde el panel
+    async updateUser(id, data, requester) {
+
+        let safeData = { ...data };
+
+        // Quien no es administrador no puede tocar cuentas de administrador
+        // ni cambiar rol, superusuario o personal: se conservan los de la base
+        if (!isAdmin(requester)) {
+            const currentUser = await userRepository.findProfileById(id);
+
+            if (!currentUser) {
+                return null;
+            }
+
+            if (isAdminAccount(currentUser)) {
+                throw forbidden(
+                    "Solo un administrador puede editar la cuenta de un administrador."
+                );
+            }
+
+            safeData = {
+                ...safeData,
+                rol: currentUser.rol,
+                isSuperUser: currentUser.is_superuser,
+                isStaff: currentUser.is_staff,
+            };
+        }
 
         let hashedPassword = null;
 
@@ -57,7 +127,7 @@ export const userService = {
             data.acceptedDataPolicy === "true";
 
         const userData = {
-            ...data,
+            ...safeData,
             acceptedDataPolicy,
             userPassword: hashedPassword,
         };

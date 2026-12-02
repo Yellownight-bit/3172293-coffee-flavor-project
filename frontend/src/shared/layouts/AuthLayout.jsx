@@ -42,12 +42,18 @@ export default function AuthLayout() {
   const isLocked = failedAttempts >= 3;
 
   useEffect(() => {
+    // Si se llega al login con una sesión abierta (por ejemplo con "Atrás"),
+    // la sesión se cierra: así "Adelante" ya no deja entrar sin contraseña.
+    if (sessionStorage.getItem("token")) {
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("rol");
+    }
+
     if (sessionStorage.getItem("sessionExpired") === "true") {
       sessionStorage.removeItem("sessionExpired");
       showSessionExpiredAlert();
     }
   }, []);
-
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -121,7 +127,7 @@ export default function AuthLayout() {
         acceptedDataPolicy: false,
       });
 
-      navigate("/dashboard/userList");
+       navigate("/dashboard/userList", { replace: true });
     } catch (error) {
       const errorMessage =
         error.message || "Correo o contraseña incorrectos";

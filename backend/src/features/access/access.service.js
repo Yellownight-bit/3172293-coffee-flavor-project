@@ -3,6 +3,7 @@
 
 import { accessRepository } from "./access.repository.js";
 import { pool } from "../../config/db.js";
+import { AppError } from "../../utils/AppError.js";
 
 export const accessService = {
   async hasPermission(userId, permissionCode) {
@@ -23,11 +24,11 @@ export const accessService = {
 
   async updateUserPermissions(userId, permissionIds) {
     if (!Number.isInteger(userId) || userId <= 0) {
-      throw new Error("ID de usuario inválido");
+      throw new AppError("ID de usuario inválido");
     }
 
     if (!Array.isArray(permissionIds)) {
-      throw new Error("Los permisos deben enviarse como un arreglo");
+      throw new AppError("Los permisos deben enviarse como un arreglo");
     }
 
     if (
@@ -35,11 +36,11 @@ export const accessService = {
         (id) => Number.isInteger(id) && id > 0
       )
     ) {
-      throw new Error("Hay identificadores de permisos inválidos");
+      throw new AppError("Hay identificadores de permisos inválidos");
     }
 
     if (new Set(permissionIds).size !== permissionIds.length) {
-      throw new Error("Hay permisos duplicados");
+      throw new AppError("Hay permisos duplicados");
     }
 
     const userResult = await pool.query(
@@ -48,7 +49,7 @@ export const accessService = {
     );
 
     if (userResult.rows.length === 0) {
-      throw new Error("El usuario no existe");
+      throw new AppError("El usuario no existe", 404);
     }
 
     if (permissionIds.length > 0) {
@@ -62,7 +63,7 @@ export const accessService = {
       );
 
       if (permissionsResult.rows.length !== permissionIds.length) {
-        throw new Error("Uno o varios permisos no existen");
+        throw new AppError("Uno o varios permisos no existen");
       }
     }
 

@@ -1,5 +1,6 @@
 
 import { authService } from "./auth.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const authController = {
 
@@ -14,9 +15,7 @@ export const authController = {
             });
 
         } catch (err) {
-            res.status(401).json({
-                error: err.message,
-            });
+            return sendError(res, err, "No fue posible iniciar sesión. Intenta de nuevo.");
         }
     },
 
@@ -28,11 +27,7 @@ export const authController = {
             res.status(200).json(result);
 
         } catch (err) {
-            console.error("Error al solicitar recuperación:", err.message);
-
-            res.status(400).json({
-                error: err.message,
-            });
+            return sendError(res, err, "No fue posible enviar el código. Intenta más tarde.");
         }
     },
 
@@ -44,9 +39,7 @@ export const authController = {
             res.status(200).json(result);
 
         } catch (err) {
-            res.status(400).json({
-                error: err.message,
-            });
+            return sendError(res, err, "No fue posible verificar el código.");
         }
     },
 
@@ -58,9 +51,7 @@ export const authController = {
             res.status(200).json(result);
 
         } catch (err) {
-            res.status(400).json({
-                error: err.message,
-            });
+            return sendError(res, err, "No fue posible restablecer la contraseña.");
         }
     },
 };

@@ -1,14 +1,11 @@
 import bcrypt from "bcrypt";
 import { userRepository } from "./user.repository.js";
+import { AppError } from "../../utils/AppError.js";
 
 const ADMIN_ROLE = "administrador";
 
-// Error con código HTTP: el controlador responde 403 en vez de 500
-const forbidden = (message) => {
-    const error = new Error(message);
-    error.status = 403;
-    return error;
-};
+// Error 403 con mensaje para el usuario
+const forbidden = (message) => new AppError(message, 403);
 
 // El rol de quien hace la petición viene del token (req.user)
 const isAdmin = (requester) =>
@@ -27,7 +24,7 @@ export const userService = {
             data.acceptedDataPolicy === "true";
 
         if (!acceptedDataPolicy) {
-            throw new Error(
+            throw new AppError(
                 "Debes aceptar la política de tratamiento de datos personales."
             );
         }

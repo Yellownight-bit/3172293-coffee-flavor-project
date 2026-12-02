@@ -1,5 +1,6 @@
 
 import { pool } from "../../config/db.js";
+import { AppError } from "../../utils/AppError.js";
 
 export const orderRepository = {
   async validateWaiter(waiterId, client) {
@@ -15,7 +16,7 @@ export const orderRepository = {
     const result = await client.query(query, [Number(waiterId)]);
 
     if (result.rows.length === 0) {
-      throw new Error("El mesero responsable no existe o está inactivo.");
+      throw new AppError("El mesero responsable no existe o está inactivo.");
     }
 
     return result.rows[0].id;
@@ -34,7 +35,7 @@ export const orderRepository = {
 
     try {
       if (!Array.isArray(dishes) || dishes.length === 0) {
-        throw new Error("La orden debe contener al menos un producto.");
+        throw new AppError("La orden debe contener al menos un producto.");
       }
 
       await client.query("BEGIN");
@@ -46,7 +47,7 @@ export const orderRepository = {
       ];
 
       if (productIds.some((id) => !Number.isInteger(id) || id <= 0)) {
-        throw new Error("Uno o más productos tienen un ID inválido.");
+        throw new AppError("Uno o más productos tienen un ID inválido.");
       }
 
       const productsQuery = `
@@ -73,13 +74,14 @@ export const orderRepository = {
         const product = productsMap.get(productId);
 
         if (!product) {
-          throw new Error(
-            `No se encontró el producto con ID ${productId}.`
+          throw new AppError(
+            `No se encontró el producto con ID ${productId}.`,
+            404
           );
         }
 
         if (!Number.isInteger(quantity) || quantity <= 0) {
-          throw new Error(
+          throw new AppError(
             `La cantidad del producto ${product.product_name} no es válida.`
           );
         }
@@ -173,7 +175,7 @@ export const orderRepository = {
 
     try {
       if (!Array.isArray(dishes) || dishes.length === 0) {
-        throw new Error("La orden debe contener al menos un producto.");
+        throw new AppError("La orden debe contener al menos un producto.");
       }
 
       await client.query("BEGIN");
@@ -183,7 +185,7 @@ export const orderRepository = {
       ];
 
       if (productIds.some((id) => !Number.isInteger(id) || id <= 0)) {
-        throw new Error("Uno o más productos tienen un ID inválido.");
+        throw new AppError("Uno o más productos tienen un ID inválido.");
       }
 
       const productsQuery = `
@@ -210,13 +212,14 @@ export const orderRepository = {
         const product = productsMap.get(productId);
 
         if (!product) {
-          throw new Error(
-            `No se encontró el producto con ID ${productId}.`
+          throw new AppError(
+            `No se encontró el producto con ID ${productId}.`,
+            404
           );
         }
 
         if (!Number.isInteger(quantity) || quantity <= 0) {
-          throw new Error(
+          throw new AppError(
             `La cantidad del producto ${product.product_name} no es válida.`
           );
         }

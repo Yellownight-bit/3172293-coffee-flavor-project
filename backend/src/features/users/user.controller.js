@@ -1,5 +1,6 @@
 
 import { userService } from "./user.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const userController = {
 
@@ -21,11 +22,7 @@ export const userController = {
             });
 
         } catch (err) {
-            console.error("ERROR BACKEND:", err);
-
-            return res.status(err.status || 500).json({
-                error: err.message,
-            });
+            return sendError(res, err, "No fue posible crear el usuario.");
         }
     },
 
@@ -47,11 +44,7 @@ export const userController = {
             });
 
         } catch (err) {
-            console.error("ERROR BACKEND:", err);
-
-            return res.status(err.status || 500).json({
-                error: err.message,
-            });
+            return sendError(res, err, "No fue posible crear la cuenta.");
         }
     },
 
@@ -61,8 +54,7 @@ export const userController = {
 
             return res.status(200).json(users);
         } catch (err) {
-            console.error(err);
-            return res.status(500).json({ error: err.message });
+            return sendError(res, err, "No fue posible cargar los usuarios.");
         }
     },
 
@@ -99,7 +91,7 @@ export const userController = {
                 user: updatedUser
             });
         } catch (error) {
-            return res.status(500).json({ error: error.message });
+            return sendError(res, error, "No fue posible cambiar el estado del usuario.");
         }
     },
 
@@ -129,11 +121,7 @@ export const userController = {
             });
 
         } catch (error) {
-            console.error("ERROR AL ACTUALIZAR USUARIO:", error);
-
-            return res.status(error.status || 500).json({
-                error: error.message,
-            });
+            return sendError(res, error, "No fue posible actualizar el usuario.");
         }
     },
 

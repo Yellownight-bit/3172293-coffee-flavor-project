@@ -2,6 +2,7 @@
 // backend/src/features/access/access.controller.js
 
 import { accessService } from "./access.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const accessController = {
   // Verificar si un usuario tiene un permiso
@@ -75,26 +76,7 @@ export const accessController = {
         message: "Permisos individuales actualizados correctamente",
       });
     } catch (error) {
-      console.error("Error actualizando permisos individuales:", error);
-
-      const validationErrors = [
-        "Los permisos deben enviarse como un arreglo",
-        "Hay identificadores de permisos inválidos",
-        "Hay permisos duplicados",
-        "El usuario no existe",
-        "Uno o varios permisos no existen",
-        "ID de usuario inválido",
-      ];
-
-      if (validationErrors.includes(error.message)) {
-        return res.status(400).json({
-          error: error.message,
-        });
-      }
-
-      res.status(500).json({
-        error: "Error actualizando los permisos del usuario",
-      });
+      return sendError(res, error, "Error actualizando los permisos del usuario.");
     }
   },
 };

@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
 import { authRepository } from "./auth.repository.js";
+import { AppError } from "../../utils/AppError.js";
 import { transporter } from "../../config/mailer.js";
 
 export const authService = {
@@ -13,23 +14,23 @@ export const authService = {
         const user = await authRepository.findByEmail(email);
 
         if (!user) {
-            throw new Error("Credenciales inválidas");
+            throw new AppError("Credenciales inválidas", 401);
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {
-            throw new Error("Credenciales inválidas");
+            throw new AppError("Credenciales inválidas", 401);
         }
 
         if (!user.is_active) {
-            throw new Error("Usuario inactivo");
+            throw new AppError("Usuario inactivo", 403);
         }
 
         // Verificar aceptación de la política
         if (!user.accepted_data_policy) {
             if (acceptedDataPolicy !== true) {
-                throw new Error(
+                throw new AppError(
                     "Debes aceptar la política de tratamiento de datos personales."
                 );
             }
@@ -65,7 +66,7 @@ export const authService = {
     // Solicitar recuperación de contraseña
     async recoverPassword({ email }) {
         if (!email) {
-            throw new Error("Ingresa tu correo electrónico");
+            throw new AppError("Ingresa tu correo electrónico");
         }
 
         const user = await authRepository.findByEmail(email);
@@ -119,23 +120,23 @@ export const authService = {
     // Verificar código de recuperación
     async verifyResetCode({ email, code }) {
         if (!email || !code) {
-            throw new Error("Ingresa el correo y el código de verificación");
+            throw new AppError("Ingresa el correo y el código de verificación");
         }
 
         if (!/^\d{6}$/.test(code)) {
-            throw new Error("El código debe tener seis dígitos");
+            throw new AppError("El código debe tener seis dígitos");
         }
 
         const user = await authRepository.findByEmail(email);
 
         if (!user) {
-            throw new Error("Código inválido o expirado");
+            throw new AppError("Código inválido o expirado");
         }
 
         const resetToken = await authRepository.findValidResetToken(user.id);
 
         if (!resetToken) {
-            throw new Error("Código inválido o expirado");
+            throw new AppError("Código inválido o expirado");
         }
 
         // Contabilizar el intento de verificación
@@ -153,7 +154,7 @@ export const authService = {
         );
 
         if (!isValid) {
-            throw new Error("Código inválido o expirado");
+            throw new AppError("Código inválido o expirado");
         }
 
         // Marcar el código como utilizado
@@ -178,11 +179,11 @@ export const authService = {
     // Restablecer contraseña
     async resetPassword({ resetToken, password }) {
         if (!resetToken || !password) {
-            throw new Error("Completa todos los campos");
+            throw new AppError("Completa todos los campos");
         }
 
         if (password.length < 8) {
-            throw new Error("La contraseña debe tener mínimo 8 caracteres");
+            throw new AppError("La contraseña debe tener mínimo 8 caracteres");
         }
 
         let decoded;
@@ -190,11 +191,11 @@ export const authService = {
         try {
             decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
         } catch {
-            throw new Error("La autorización ha expirado o no es válida");
+            throw new AppError("La autorización ha expirado o no es válida", 401);
         }
 
         if (decoded.purpose !== "password_reset") {
-            throw new Error("Autorización inválida");
+            throw new AppError("Autorización inválida", 401);
         }
 
         // Cifrar la nueva contraseña

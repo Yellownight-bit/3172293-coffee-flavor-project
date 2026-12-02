@@ -1,5 +1,6 @@
 
 import { orderService } from "./order.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const orderController = {
   async create(req, res) {
@@ -16,11 +17,7 @@ export const orderController = {
         dishes: order.dishes,
       });
     } catch (err) {
-      console.error("ERROR BACKEND:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible crear la orden.");
     }
   },
 
@@ -30,11 +27,7 @@ export const orderController = {
 
       return res.status(200).json(orders);
     } catch (err) {
-      console.error("ERROR BACKEND:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible cargar las órdenes.");
     }
   },
 
@@ -59,11 +52,7 @@ export const orderController = {
         order,
       });
     } catch (err) {
-      console.error("ERROR AL ACTUALIZAR ORDEN:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible actualizar la orden.");
     }
   },
 
@@ -91,11 +80,7 @@ export const orderController = {
         order,
       });
     } catch (err) {
-      console.error("ERROR AL ACTUALIZAR ESTADO:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible cambiar el estado de la orden.");
     }
   },
 };

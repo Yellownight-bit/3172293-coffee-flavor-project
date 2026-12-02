@@ -1,5 +1,6 @@
 
 import { supportService } from "./support.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const supportController = {
     async getSupportEmail(req, res) {
@@ -8,11 +9,7 @@ export const supportController = {
 
             return res.status(200).json(settings);
         } catch (error) {
-            console.error("Error obteniendo correo de soporte:", error);
-
-            return res.status(500).json({
-                error: error.message,
-            });
+            return sendError(res, error, "No fue posible cargar el correo de soporte.");
         }
     },
 
@@ -30,11 +27,7 @@ export const supportController = {
                 settings: updated,
             });
         } catch (error) {
-            console.error("Error actualizando correo de soporte:", error);
-
-            return res.status(400).json({
-                error: error.message,
-            });
+            return sendError(res, error, "No fue posible actualizar el correo de soporte.");
         }
     },
 };

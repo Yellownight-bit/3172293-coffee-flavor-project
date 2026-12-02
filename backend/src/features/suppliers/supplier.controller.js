@@ -1,5 +1,6 @@
 
 import { supplierService } from "./supplier.service.js";
+import { sendError } from "../../utils/sendError.js";
 
 export const supplierController = {
   async create(req, res) {
@@ -18,11 +19,7 @@ export const supplierController = {
         supplierId: supplier.id,
       });
     } catch (err) {
-      console.error("ERROR AL CREAR PROVEEDOR:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible crear el proveedor.");
     }
   },
 
@@ -32,11 +29,7 @@ export const supplierController = {
 
       return res.status(200).json(suppliers);
     } catch (err) {
-      console.error("ERROR AL CONSULTAR PROVEEDORES:", err);
-
-      return res.status(500).json({
-        error: err.message,
-      });
+      return sendError(res, err, "No fue posible cargar los proveedores.");
     }
   },
 
@@ -64,11 +57,7 @@ export const supplierController = {
         supplier: updatedSupplier,
       });
     } catch (error) {
-      console.error("ERROR AL ACTUALIZAR PROVEEDOR:", error);
-
-      return res.status(500).json({
-        error: error.message,
-      });
+      return sendError(res, error, "No fue posible actualizar el proveedor.");
     }
   },
 
@@ -93,11 +82,7 @@ export const supplierController = {
         supplier: updatedSupplier,
       });
     } catch (error) {
-      console.error("ERROR AL ACTUALIZAR ESTADO:", error);
-
-      return res.status(500).json({
-        error: error.message,
-      });
+      return sendError(res, error, "No fue posible cambiar el estado del proveedor.");
     }
   },
 };

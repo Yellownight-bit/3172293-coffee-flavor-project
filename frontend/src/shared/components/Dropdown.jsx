@@ -131,7 +131,7 @@ export function DropdownItem({ children, to, onClick, className = "" }) {
   };
 
   const itemStyles = `
-    flex min-h-12 w-full items-center gap-3 px-4 text-left
+    flex min-h-12 w-full items-center gap-4 px-4 text-left
     text-medium text-text-primary transition-colors
     hover:bg-panel-muted
     focus-visible:bg-panel-muted focus-visible:outline-none

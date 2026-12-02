@@ -9,7 +9,7 @@ import { Search, X, LoaderCircle } from "lucide-react";
 import clsx from "clsx";
 
 const baseStyles =
-  "flex items-center gap-3 rounded-full border px-4 transition-colors";
+  "flex items-center gap-4 rounded-full border px-4 transition-colors";
 
 const sizeStyles = {
   sm: "h-10",

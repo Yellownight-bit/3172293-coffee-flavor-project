@@ -1,18 +1,37 @@
 
 
 import { useEffect, useState } from "react";
-import { Button, Select } from "@/shared";
+import { Receipt } from "lucide-react";
+import { Button } from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     getAllOrders,
+    payOrder,
     updateOrderStatus,
 } from "../services/orderServices.js";
+import { generateOrderReceipt } from "@/shared/services/reports/generateOrderReceipt";
+import PaymentModal from "../components/PaymentModal";
 import { checkUserPermission } from "@/features/access/services/permissionService";
 import {
     showConfirmStatusAlert,
+    showReasonPromptAlert,
     showSuccessAlert,
     showUserErrorAlert,
 } from "@/shared/services/alertService";
+import OrderStatusBadge from "../components/OrderStatusBadge";
+import {
+    ORDER_STATUS,
+    ORDER_NEXT_ACTION,
+    canCancelOrder,
+} from "../constants/orderStatus";
+
+const ORDER_PERMISSIONS = [
+    "update_order",
+    "prepare_order",
+    "deliver_order",
+    "charge_order",
+    "cancel_order",
+];
 
 const formatPrice = (value) => {
     return new Intl.NumberFormat("es-CO", {
@@ -22,20 +41,15 @@ const formatPrice = (value) => {
     }).format(Number(value));
 };
 
-const STATUS_OPTIONS = [
-    { value: "Abierta", label: "Abierta" },
-    { value: "Pagada", label: "Pagada" },
-];
-
 export default function ReadOrder() {
     const navigate = useNavigate();
     const { id } = useParams();
 
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [canUpdateOrder, setCanUpdateOrder] = useState(false);
-    const [newStatus, setNewStatus] = useState("");
+    const [permissions, setPermissions] = useState({});
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [paymentOpen, setPaymentOpen] = useState(false);
 
     useEffect(() => {
         const loadOrder = async () => {
@@ -75,12 +89,14 @@ export default function ReadOrder() {
                         hasPrices,
                         observations: orderData.observations,
                         status: orderData.status,
+                        paymentMethod: orderData.payment_method,
+                        amountReceived: orderData.amount_received,
+                        changeGiven: orderData.change_given,
+                        paidAt: orderData.paid_at,
                         createdAt: orderData.created_at
                             ? new Date(orderData.created_at).toLocaleString("es-CO")
                             : "Sin definir",
                     });
-
-                    setNewStatus(orderData.status);
                 } else {
                     setOrder(null);
                 }
@@ -94,11 +110,18 @@ export default function ReadOrder() {
 
         const loadPermissions = async () => {
             try {
-                const canUpdate = await checkUserPermission("update_order");
-                setCanUpdateOrder(canUpdate);
+                const results = await Promise.all(
+                    ORDER_PERMISSIONS.map((code) => checkUserPermission(code))
+                );
+
+                setPermissions(
+                    Object.fromEntries(
+                        ORDER_PERMISSIONS.map((code, index) => [code, results[index]])
+                    )
+                );
             } catch (error) {
                 console.error("Error al verificar permisos:", error);
-                setCanUpdateOrder(false);
+                setPermissions({});
             }
         };
 
@@ -106,39 +129,23 @@ export default function ReadOrder() {
         loadPermissions();
     }, [id]);
 
-    const handleUpdateStatus = async () => {
-        if (newStatus === order.status) {
-            return;
-        }
-
-        // Acción crítica: se pide confirmación antes de cambiar el estado
-        const result = await showConfirmStatusAlert({
-            title: `¿Cambiar el estado a "${newStatus}"?`,
-            text: `La orden #${order.id} pasará de "${order.status}" a "${newStatus}".`,
-        });
-
-        if (!result.isConfirmed) {
-            setNewStatus(order.status);
-            return;
-        }
-
+    const changeStatus = async (nextStatus, reason) => {
         try {
             setUpdatingStatus(true);
 
-            await updateOrderStatus(order.id, newStatus);
+            await updateOrderStatus(order.id, nextStatus, reason);
 
             setOrder((prev) => ({
                 ...prev,
-                status: newStatus,
+                status: nextStatus,
             }));
 
             await showSuccessAlert({
                 title: "Estado actualizado",
-                text: `La orden #${order.id} ahora está "${newStatus}".`,
+                text: `La orden #${order.id} ahora está "${nextStatus}".`,
             });
         } catch (error) {
             console.error("Error al actualizar el estado:", error);
-            setNewStatus(order.status);
 
             await showUserErrorAlert({
                 title: "No se pudo cambiar el estado",
@@ -148,6 +155,92 @@ export default function ReadOrder() {
             setUpdatingStatus(false);
         }
     };
+
+    const handlePayment = async (payment) => {
+        try {
+            setUpdatingStatus(true);
+
+            const { order: paidOrder } = await payOrder(order.id, payment);
+
+            setOrder((prev) => ({
+                ...prev,
+                status: paidOrder.status,
+                paymentMethod: paidOrder.payment_method,
+                amountReceived: paidOrder.amount_received,
+                changeGiven: paidOrder.change_given,
+                paidAt: paidOrder.paid_at,
+            }));
+
+            setPaymentOpen(false);
+
+            await showSuccessAlert({
+                title: "Pago registrado",
+                text: `La orden #${order.id} quedó pagada. Ya puedes descargar el recibo.`,
+            });
+        } catch (error) {
+            console.error("Error al registrar el pago:", error);
+
+            await showUserErrorAlert({
+                title: "No se pudo registrar el pago",
+                text: error.message || "Inténtalo de nuevo en unos segundos.",
+            });
+        } finally {
+            setUpdatingStatus(false);
+        }
+    };
+
+    const handleDownloadReceipt = () => {
+        generateOrderReceipt({
+            id: order.id,
+            tableNumber: order.tableNumber,
+            waiter: order.waiter,
+            dishes: order.dishes,
+            total: order.total,
+            paymentMethod: order.paymentMethod,
+            amountReceived: order.amountReceived,
+            changeGiven: order.changeGiven,
+            paidAt: order.paidAt,
+        });
+    };
+
+    // Acción crítica: se pide confirmación antes de avanzar la orden
+    const handleNextStep = async () => {
+        const nextAction = ORDER_NEXT_ACTION[order.status];
+
+        // El cobro se registra en su propia ventana
+        if (nextAction.status === ORDER_STATUS.PAID) {
+            setPaymentOpen(true);
+            return;
+        }
+
+        const result = await showConfirmStatusAlert({
+            title: `¿${nextAction.label}?`,
+            text: `La orden #${order.id} pasará de "${order.status}" a "${nextAction.status}".`,
+            confirmButtonText: "Sí, continuar",
+        });
+
+        if (result.isConfirmed) {
+            await changeStatus(nextAction.status);
+        }
+    };
+
+    const handleCancelOrder = async () => {
+        const result = await showReasonPromptAlert({
+            title: `¿Cancelar la orden #${order.id}?`,
+            text: "La mesa quedará libre. Esta acción no se puede deshacer.",
+            inputLabel: "Motivo de la cancelación",
+            confirmButtonText: "Sí, cancelar orden",
+        });
+
+        if (result.isConfirmed) {
+            await changeStatus(ORDER_STATUS.CANCELLED, result.value.trim());
+        }
+    };
+
+    const nextAction = order ? ORDER_NEXT_ACTION[order.status] : null;
+    const canAdvance = Boolean(nextAction && permissions[nextAction.permission]);
+    const canCancel = Boolean(order && canCancelOrder(order.status) && permissions.cancel_order);
+    const canEdit = Boolean(order && order.status === ORDER_STATUS.OPEN && permissions.update_order);
 
     if (loading) {
         return (
@@ -234,50 +327,88 @@ export default function ReadOrder() {
                                     Estado:
                                 </span>
 
-                                <span className={`font-semibold ${
-                                    order.status === "Abierta"
-                                        ? "text-success"
-                                        : order.status === "Pagada"
-                                            ? "text-brand-strong"
-                                            : "text-text-secondary"
-                                }`}>
-                                    {order.status}
+                                <span className="font-semibold">
+                                    <OrderStatusBadge status={order.status} />
                                 </span>
 
                             </div>
 
-                            {canUpdateOrder && (
+                            {(canAdvance || canCancel) && (
                                 <div className="border-t border-border-soft mt-8 pt-6">
 
                                     <h3 className="font-semibold mb-3">
-                                        Cambiar estado de la orden
+                                        Siguiente paso
                                     </h3>
 
-                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                                    <div className="flex flex-col gap-3 sm:flex-row">
 
-                                        <Select
-                                            label="Nuevo estado"
-                                            name="orderStatus"
-                                            value={newStatus}
-                                            onChange={(e) => setNewStatus(e.target.value)}
-                                            options={STATUS_OPTIONS}
-                                            placeholder="Seleccione un estado"
-                                            disabled={updatingStatus}
-                                            className="flex-1"
-                                        />
+                                        {canAdvance && (
+                                            <Button
+                                                variant="primary"
+                                                type="button"
+                                                onClick={handleNextStep}
+                                                disabled={updatingStatus}
+                                            >
+                                                {updatingStatus ? "Guardando..." : nextAction.label}
+                                            </Button>
+                                        )}
 
-                                        {/* El botón mide 40 px; mb-1 lo centra con el campo de 48 px */}
-                                        <Button
-                                            variant="primary"
-                                            type="button"
-                                            onClick={handleUpdateStatus}
-                                            disabled={updatingStatus || !newStatus || newStatus === order.status}
-                                            className="mb-1 shrink-0"
-                                        >
-                                            {updatingStatus ? "Guardando..." : "Guardar estado"}
-                                        </Button>
+                                        {canCancel && (
+                                            <Button
+                                                variant="cancel"
+                                                type="button"
+                                                onClick={handleCancelOrder}
+                                                disabled={updatingStatus}
+                                            >
+                                                Cancelar orden
+                                            </Button>
+                                        )}
 
                                     </div>
+
+                                </div>
+                            )}
+
+                            {order.status === ORDER_STATUS.PAID && (
+                                <div className="border-t border-border-soft mt-8 pt-6">
+
+                                    <h3 className="font-semibold mb-3">
+                                        Pago
+                                    </h3>
+
+                                    <dl className="grid grid-cols-[180px_1fr] gap-y-3 text-medium">
+                                        <dt className="text-text-secondary">Método:</dt>
+                                        <dd>{order.paymentMethod || "No registrado"}</dd>
+
+                                        {order.paymentMethod === "Efectivo" && (
+                                            <>
+                                                <dt className="text-text-secondary">Recibido:</dt>
+                                                <dd>{formatPrice(order.amountReceived)}</dd>
+
+                                                <dt className="text-text-secondary">Cambio:</dt>
+                                                <dd>{formatPrice(order.changeGiven)}</dd>
+                                            </>
+                                        )}
+
+                                        <dt className="text-text-secondary">Fecha de pago:</dt>
+                                        <dd>
+                                            {order.paidAt
+                                                ? new Date(order.paidAt).toLocaleString("es-CO")
+                                                : "No registrada"}
+                                        </dd>
+                                    </dl>
+
+                                    {order.paymentMethod && (
+                                        <Button
+                                            variant="secondary"
+                                            type="button"
+                                            onClick={handleDownloadReceipt}
+                                            className="mt-4"
+                                        >
+                                            <Receipt aria-hidden="true" className="size-4" />
+                                            Descargar recibo
+                                        </Button>
+                                    )}
 
                                 </div>
                             )}
@@ -393,7 +524,7 @@ export default function ReadOrder() {
                             size="sm"
                             variant="primary"
                             onClick={() => navigate(`/UpdateOrder/${order.id}`)}
-                            disabled={!canUpdateOrder}
+                            disabled={!canEdit}
                         >
                             Editar orden
                         </Button>
@@ -403,6 +534,16 @@ export default function ReadOrder() {
                 </div>
 
             </div>
+
+            {paymentOpen && (
+                <PaymentModal
+                    isOpen={paymentOpen}
+                    order={order}
+                    saving={updatingStatus}
+                    onClose={() => setPaymentOpen(false)}
+                    onConfirm={handlePayment}
+                />
+            )}
 
         </div>
     );

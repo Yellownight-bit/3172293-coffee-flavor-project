@@ -15,6 +15,7 @@ import { HomePage } from "@/features/home";
 import { SupplierListPage } from "@/features/suppliers";
 import { ProductListPage } from "../features/products";
 import { OrderListPage } from "../features/order";
+import { KitchenPage } from "@/features/kitchen";
 
 import RecoverPassword from "@/features/password/pages/RecoverPassword";
 import VerifyCode from "@/features/password/pages/VerifyCode";
@@ -143,6 +144,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedRoute permission="list_order">
             <OrderListPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "kitchen",
+        element: (
+          <ProtectedRoute permission="prepare_order">
+            <KitchenPage />
           </ProtectedRoute>
         ),
       },

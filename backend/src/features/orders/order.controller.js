@@ -31,6 +31,55 @@ export const orderController = {
     }
   },
 
+  async getKitchen(req, res) {
+    try {
+      const orders = await orderService.getKitchenOrders();
+
+      return res.status(200).json(orders);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar las órdenes de cocina.");
+    }
+  },
+
+  async pay(req, res) {
+    try {
+      const order = await orderService.payOrder(req.params.id, req.body, req.user);
+
+      if (!order) {
+        return res.status(404).json({
+          error: "Orden no encontrada",
+        });
+      }
+
+      return res.status(200).json({
+        message: "Pago registrado correctamente",
+        order,
+      });
+    } catch (err) {
+      return sendError(res, err, "No fue posible registrar el pago.");
+    }
+  },
+
+  async getProductOptions(req, res) {
+    try {
+      const products = await orderService.getOrderProducts();
+
+      return res.status(200).json(products);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar los productos.");
+    }
+  },
+
+  async getWaiterOptions(req, res) {
+    try {
+      const waiters = await orderService.getWaiters();
+
+      return res.status(200).json(waiters);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar los meseros.");
+    }
+  },
+
   async update(req, res) {
     try {
       const { id } = req.params;
@@ -59,15 +108,14 @@ export const orderController = {
   async updateStatus(req, res) {
     try {
       const { id } = req.params;
-      const { status } = req.body;
+      const { status, reason } = req.body;
 
-      if (!["Abierta", "Pagada"].includes(status)) {
-        return res.status(400).json({
-          error: "El estado debe ser Abierta o Pagada.",
-        });
-      }
-
-      const order = await orderService.updateOrderStatus(id, status);
+      const order = await orderService.changeOrderStatus(
+        id,
+        status,
+        req.user,
+        reason
+      );
 
       if (!order) {
         return res.status(404).json({

@@ -11,6 +11,12 @@ import { DataTable, Button, Input, ListReportModal } from "@/shared";
 import { orderColumns } from "../table/OrderColumns";
 import { getAllOrders } from "../services/orderServices.js";
 import { checkUserPermission } from "@/features/access/services/permissionService";
+import { ORDER_STATUS, ORDER_STATUS_LIST } from "../constants/orderStatus";
+
+const ALL_STATUSES = "Todos";
+
+const STATUS_CHIP =
+    "h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-medium font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
 
 const orderReportFields = [
     { key: "id", label: "ID", default: true },
@@ -41,10 +47,7 @@ const toLocalDateKey = (value) => {
 };
 
 // Solo las órdenes pagadas suman al total de ventas
-const isPaid = (order) => {
-    const status = String(order.status || "").trim().toLowerCase();
-    return status === "pagada" || status === "pagado";
-};
+const isPaid = (order) => order.status === ORDER_STATUS.PAID;
 
 export default function OrderListPage() {
     const navigate = useNavigate();
@@ -64,6 +67,7 @@ export default function OrderListPage() {
     const todayKey = toLocalDateKey(new Date());
     const [selectedDate, setSelectedDate] = useState(todayKey);
     const [showAll, setShowAll] = useState(false);
+    const [statusFilter, setStatusFilter] = useState(ALL_STATUSES);
 
     useEffect(() => {
         const loadOrders = async () => {
@@ -101,13 +105,23 @@ export default function OrderListPage() {
         loadPermissions();
     }, []);
 
-    const filteredOrders = showAll
+    const ordersByDate = showAll
         ? orders
         : orders.filter(
               (order) => toLocalDateKey(order.created_at) === selectedDate
           );
 
-    const totalSales = filteredOrders
+    const filteredOrders =
+        statusFilter === ALL_STATUSES
+            ? ordersByDate
+            : ordersByDate.filter((order) => order.status === statusFilter);
+
+    const countByStatus = (status) =>
+        status === ALL_STATUSES
+            ? ordersByDate.length
+            : ordersByDate.filter((order) => order.status === status).length;
+
+    const totalSales = ordersByDate
         .filter(isPaid)
         .reduce((total, order) => total + Number(order.total || 0), 0);
 
@@ -203,6 +217,33 @@ export default function OrderListPage() {
                         Calculado con las órdenes pagadas ({filterLabel}).
                     </p>
                 </section>
+
+                {/* Filtro por estado (chips) */}
+                <div
+                    role="group"
+                    aria-label="Filtrar por estado"
+                    className="mb-4 flex gap-2 overflow-x-auto py-1"
+                >
+                    {[ALL_STATUSES, ...ORDER_STATUS_LIST].map((status) => {
+                        const isActive = statusFilter === status;
+
+                        return (
+                            <button
+                                key={status}
+                                type="button"
+                                aria-pressed={isActive}
+                                onClick={() => setStatusFilter(status)}
+                                className={`${STATUS_CHIP} ${
+                                    isActive
+                                        ? "bg-brand-strong text-on-brand"
+                                        : "border border-border bg-surface text-text-secondary hover:bg-brand-subtle"
+                                }`}
+                            >
+                                {status} ({countByStatus(status)})
+                            </button>
+                        );
+                    })}
+                </div>
 
                 {loading ? (
                     <p role="status" className="text-medium text-text-secondary">

@@ -34,6 +34,45 @@ export async function createOrder(orderData) {
   return data;
 }
 
+export async function payOrder(id, payment) {
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${ORDERS_URL}/${id}/payment`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payment),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Error al registrar el pago");
+  }
+
+  return data;
+}
+
+export async function getKitchenOrders() {
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${ORDERS_URL}/kitchen`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Error al cargar las órdenes de cocina");
+  }
+
+  return data;
+}
+
 export async function getAllOrders() {
   const token = sessionStorage.getItem("token");
 
@@ -74,7 +113,7 @@ export async function updateOrder(id, orderData) {
   return data;
 }
 
-export async function updateOrderStatus(id, status) {
+export async function updateOrderStatus(id, status, reason) {
   const token = sessionStorage.getItem("token");
 
   const response = await fetch(`${ORDERS_URL}/${id}/status`, {
@@ -83,7 +122,7 @@ export async function updateOrderStatus(id, status) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({ status, reason }),
   });
 
   const data = await response.json();

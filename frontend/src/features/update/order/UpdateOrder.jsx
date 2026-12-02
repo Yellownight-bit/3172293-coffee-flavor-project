@@ -18,6 +18,7 @@ import {
 } from "@/features/order/services/orderServices.js";
 import OrderProductSelector from "@/features/order/components/OrderProductSelector";
 import TableSelector from "@/features/order/components/TableSelector";
+import { ORDER_STATUS } from "@/features/order/constants/orderStatus";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   showSuccessAlert,
@@ -40,6 +41,8 @@ export default function UpdateOrder() {
   const [users, setUsers] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  // Unidades que esta orden ya descontó del stock (se pueden volver a usar al editar)
+  const [reservedStock, setReservedStock] = useState({});
 
   // waiter solo se muestra: el responsable se asigna al crear y no cambia al editar
   const [formData, setFormData] = useState({
@@ -94,6 +97,16 @@ export default function UpdateOrder() {
           return;
         }
 
+        if (order.status !== ORDER_STATUS.OPEN) {
+          await showUserErrorAlert({
+            title: "La orden ya no se puede editar",
+            text: `Solo se editan órdenes abiertas. La orden #${order.id} está "${order.status}".`,
+          });
+
+          navigate(`/dashboard/orderRead/${order.id}`, { replace: true });
+          return;
+        }
+
         // Los platillos llegan como arreglo o como texto JSON
         let dishes = order.dishes;
 
@@ -102,6 +115,16 @@ export default function UpdateOrder() {
         }
 
         dishes = Array.isArray(dishes) ? dishes : [];
+
+        setReservedStock(
+          order.stock_applied
+            ? dishes.reduce((totals, dish) => {
+                const key = String(dish.productId);
+                totals[key] = (totals[key] || 0) + Number(dish.quantity || 0);
+                return totals;
+              }, {})
+            : {}
+        );
 
         setFormData({
           tableNumber: String(order.table_number ?? ""),
@@ -156,11 +179,29 @@ export default function UpdateOrder() {
     }));
   };
 
+  // Disponible = stock actual + lo que esta orden ya tenía reservado
+  const getAvailableStock = (productId) => {
+    const product = products.find(
+      (item) => String(item.id) === String(productId)
+    );
+
+    return (
+      Number(product?.product_quantity ?? 0) +
+      (reservedStock[String(productId)] || 0)
+    );
+  };
+
   const addProduct = (productId) => {
     setFormData((prev) => {
       const existingDish = prev.dishes.find(
         (dish) => String(dish.productId) === String(productId)
       );
+
+      const currentQuantity = existingDish ? Number(existingDish.quantity) : 0;
+
+      if (currentQuantity >= getAvailableStock(productId)) {
+        return prev;
+      }
 
       if (existingDish) {
         return {
@@ -192,7 +233,7 @@ export default function UpdateOrder() {
   };
 
   const changeProductQuantity = (productId, quantity) => {
-    if (quantity < 1) return;
+    if (quantity < 1 || quantity > getAvailableStock(productId)) return;
 
     setFormData((prev) => ({
       ...prev,
@@ -280,7 +321,6 @@ export default function UpdateOrder() {
           quantity: Number(dish.quantity),
         })),
         observations: formData.observations,
-        status: formData.status,
       });
 
       await showSuccessAlert({
@@ -382,6 +422,7 @@ export default function UpdateOrder() {
               dishes={formData.dishes}
               onAddProduct={addProduct}
               onQuantityChange={changeProductQuantity}
+              getAvailableStock={getAvailableStock}
               onRemoveProduct={removeProduct}
             />
 

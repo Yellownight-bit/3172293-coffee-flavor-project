@@ -1,4 +1,6 @@
 import { RowActions } from "@/shared";
+import OrderStatusBadge from "../components/OrderStatusBadge";
+import { ORDER_STATUS } from "../constants/orderStatus";
 
 export const orderColumns = [
   {
@@ -44,6 +46,7 @@ export const orderColumns = [
   {
     accessorKey: "status",
     header: "Estado",
+    cell: ({ row }) => <OrderStatusBadge status={row.original.status} />,
   },
   {
     accessorKey: "created_at",
@@ -62,7 +65,11 @@ export const orderColumns = [
     cell: ({ row }) => (
       <RowActions
         viewTo={`/dashboard/orderRead/${row.original.id}`}
-        editTo={`/UpdateOrder/${row.original.id}`}
+        editTo={
+          row.original.status === ORDER_STATUS.OPEN
+            ? `/UpdateOrder/${row.original.id}`
+            : undefined
+        }
         editPermission="update_order"
         deletePermission="delete_order"
         entity="orden"

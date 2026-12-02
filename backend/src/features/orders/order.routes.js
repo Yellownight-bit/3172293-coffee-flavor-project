@@ -20,11 +20,39 @@ router.get(
     orderController.getAll
 );
 
+router.get(
+    "/options/products",
+    authenticateToken,
+    requirePermission("create_order"),
+    orderController.getProductOptions
+);
+
+router.get(
+    "/options/waiters",
+    authenticateToken,
+    requirePermission("create_order"),
+    orderController.getWaiterOptions
+);
+
+router.get(
+    "/kitchen",
+    authenticateToken,
+    requirePermission("prepare_order"),
+    orderController.getKitchen
+);
+
 router.patch(
     "/:id/status",
     authenticateToken,
-    requirePermission("update_order"),
+    requirePermission("list_order"),
     orderController.updateStatus
+);
+
+router.post(
+    "/:id/payment",
+    authenticateToken,
+    requirePermission("charge_order"),
+    orderController.pay
 );
 
 router.put(

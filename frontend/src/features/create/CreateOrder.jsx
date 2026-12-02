@@ -130,6 +130,15 @@ export default function CreateOrder() {
     }));
   };
 
+  // Unidades disponibles de un producto según su stock
+  const getAvailableStock = (productId) => {
+    const product = products.find(
+      (item) => String(item.id) === String(productId)
+    );
+
+    return Number(product?.product_quantity ?? 0);
+  };
+
   const addProduct = (productId) => {
     const selectedProduct = products.find(
       (product) => String(product.id) === String(productId)
@@ -143,6 +152,12 @@ export default function CreateOrder() {
       const existingDish = prev.dishes.find(
         (dish) => String(dish.productId) === String(productId)
       );
+
+      const currentQuantity = existingDish ? Number(existingDish.quantity) : 0;
+
+      if (currentQuantity >= getAvailableStock(productId)) {
+        return prev;
+      }
 
       if (existingDish) {
         return {
@@ -174,7 +189,7 @@ export default function CreateOrder() {
   };
 
   const changeProductQuantity = (productId, quantity) => {
-    if (quantity < 1) return;
+    if (quantity < 1 || quantity > getAvailableStock(productId)) return;
 
     setFormData((prev) => ({
       ...prev,
@@ -362,6 +377,7 @@ export default function CreateOrder() {
               dishes={formData.dishes}
               onAddProduct={addProduct}
               onQuantityChange={changeProductQuantity}
+              getAvailableStock={getAvailableStock}
               onRemoveProduct={removeProduct}
             />
 

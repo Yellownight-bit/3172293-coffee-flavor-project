@@ -161,3 +161,42 @@ export function showConfirmStatusAlert({
 } = {}) {
   return fireAlert({ icon: "question", title, text, confirmButtonText, cancelButtonText });
 }
+
+// Confirmación peligrosa que exige escribir un motivo (result.value trae el texto)
+export function showReasonPromptAlert({
+  title = "¿Confirmas esta acción?",
+  text = "Escribe el motivo para continuar.",
+  inputLabel = "Motivo",
+  confirmButtonText = "Confirmar",
+  cancelButtonText = "Volver",
+} = {}) {
+  return Swal.fire({
+    icon: "warning",
+    iconColor: ICON_COLORS.warning,
+    title,
+    text,
+    input: "textarea",
+    inputLabel,
+    inputPlaceholder: "Escribe el motivo...",
+    inputAttributes: { maxlength: "300", "aria-label": inputLabel },
+    inputValidator: (value) =>
+      value && value.trim().length >= 5
+        ? undefined
+        : "El motivo debe tener mínimo 5 caracteres.",
+    confirmButtonText,
+    showCancelButton: true,
+    cancelButtonText,
+    reverseButtons: true,
+    focusCancel: true,
+    buttonsStyling: false,
+    customClass: {
+      actions: "gap-2",
+      input:
+        "min-h-24 rounded-sm border border-border bg-panel text-body text-text-primary focus:border-focus-border focus:ring-1 focus:ring-focus-border",
+      inputLabel: "text-small text-text-secondary",
+      validationMessage: "text-small text-error",
+      confirmButton: BUTTONS.danger,
+      cancelButton: BUTTONS.cancel,
+    },
+  });
+}

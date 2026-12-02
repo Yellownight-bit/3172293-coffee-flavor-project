@@ -42,11 +42,13 @@ export const productRepository = {
         destacado,
         importado,
         devoluciones,
-        product_image
+        product_image,
+        supplier_id
       )
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9,
-        $10, $11, $12, $13, $14, $15, $16, $17, $18
+        $10, $11, $12, $13, $14, $15, $16, $17, $18,
+        (SELECT id FROM suppliers WHERE id::text = $6)
       )
       RETURNING id;
     `;
@@ -84,7 +86,7 @@ export const productRepository = {
         s.supplier_name
       FROM products p
       LEFT JOIN suppliers s
-        ON s.id::text = p.product_supplier_names
+        ON s.id = p.supplier_id
       ORDER BY p.id DESC;
     `;
 
@@ -135,7 +137,8 @@ export const productRepository = {
         destacado = $15,
         importado = $16,
         devoluciones = $17,
-        product_image = COALESCE($18, product_image)
+        product_image = COALESCE($18, product_image),
+        supplier_id = (SELECT id FROM suppliers WHERE id::text = $6)
       WHERE id = $19
       RETURNING *;
     `;

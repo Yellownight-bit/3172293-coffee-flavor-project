@@ -29,9 +29,10 @@ export const inventoryRepository = {
         product_entry_date,
         product_image,
         is_active,
-        is_staff
+        is_staff,
+        supplier_id
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING id;
     `;
 
@@ -47,6 +48,7 @@ export const inventoryRepository = {
       productImage || null,
       isActive,
       isStaff,
+      Number(productSupplierNames),
     ];
 
     const result = await pool.query(query, values);
@@ -58,16 +60,35 @@ export const inventoryRepository = {
     const query = `
       SELECT
         i.*,
-        s.supplier_name
+        s.supplier_name,
+        p.product_code
       FROM inventory i
       LEFT JOIN suppliers s
-        ON s.id::text = i.product_supplier_names
+        ON s.id = i.supplier_id
+      LEFT JOIN products p
+        ON p.id = i.product_id
       ORDER BY i.id ASC;
     `;
 
     const result = await pool.query(query);
 
     return result.rows;
+  },
+
+  async findProductById(productId) {
+    const query = `
+      SELECT
+        id,
+        product_name,
+        product_code
+      FROM products
+      WHERE id = $1
+      LIMIT 1;
+    `;
+
+    const result = await pool.query(query, [Number(productId)]);
+
+    return result.rows[0];
   },
 
   async findSupplierById(supplierId) {
@@ -114,8 +135,9 @@ export const inventoryRepository = {
         product_entry_date = $8,
         product_image = COALESCE($9, product_image),
         is_active = $10,
-        is_staff = $11
-      WHERE id = $12
+        is_staff = $11,
+        supplier_id = $12
+      WHERE id = $13
       RETURNING *;
     `;
 
@@ -131,6 +153,7 @@ export const inventoryRepository = {
       productImage || null,
       isActive,
       isStaff,
+      Number(productSupplierNames),
       id,
     ];
 

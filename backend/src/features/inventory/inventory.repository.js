@@ -1,5 +1,34 @@
 
 import { pool } from "../../config/db.js";
+import { AppError } from "../../utils/AppError.js";
+
+// Suma o resta unidades al stock del producto; nunca permite stock negativo
+const adjustProductStock = async (client, productId, delta) => {
+  if (!productId || delta === 0) return;
+
+  const result = await client.query(
+    `
+      UPDATE products
+      SET product_quantity = COALESCE(product_quantity, 0) + $2
+      WHERE id = $1
+      RETURNING product_quantity;
+    `,
+    [productId, delta]
+  );
+
+  if (result.rows[0] && result.rows[0].product_quantity < 0) {
+    throw new AppError(
+      "No se puede: el stock del producto quedaría negativo.",
+      409
+    );
+  }
+};
+
+// Cantidad con la que una entrada aporta al stock (solo si está activa)
+const stockContribution = (entry) =>
+  entry && entry.is_active && entry.product_id
+    ? { [entry.product_id]: Number(entry.product_quantity) }
+    : {};
 
 export const inventoryRepository = {
   async create(inventoryData) {
@@ -33,7 +62,7 @@ export const inventoryRepository = {
         supplier_id
       )
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-      RETURNING id;
+      RETURNING id, product_id, product_quantity, is_active;
     `;
 
     const values = [
@@ -51,9 +80,27 @@ export const inventoryRepository = {
       Number(productSupplierNames),
     ];
 
-    const result = await pool.query(query, values);
+    const client = await pool.connect();
 
-    return result.rows[0];
+    try {
+      await client.query("BEGIN");
+
+      const result = await client.query(query, values);
+      const entry = result.rows[0];
+
+      if (entry.is_active) {
+        await adjustProductStock(client, entry.product_id, entry.product_quantity);
+      }
+
+      await client.query("COMMIT");
+
+      return { id: entry.id };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 
   async findAll() {
@@ -157,8 +204,54 @@ export const inventoryRepository = {
       id,
     ];
 
-    const result = await pool.query(query, values);
+    const client = await pool.connect();
 
-    return result.rows[0];
+    try {
+      await client.query("BEGIN");
+
+      const previousResult = await client.query(
+        `
+          SELECT product_id, product_quantity, is_active
+          FROM inventory
+          WHERE id = $1
+          FOR UPDATE;
+        `,
+        [id]
+      );
+
+      const previous = previousResult.rows[0];
+
+      if (!previous) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+
+      const result = await client.query(query, values);
+      const updated = result.rows[0];
+
+      // Diferencia neta por producto: se quita lo que aportaba y se suma lo nuevo
+      const deltas = {};
+
+      Object.entries(stockContribution(previous)).forEach(([productKey, quantity]) => {
+        deltas[productKey] = (deltas[productKey] || 0) - quantity;
+      });
+
+      Object.entries(stockContribution(updated)).forEach(([productKey, quantity]) => {
+        deltas[productKey] = (deltas[productKey] || 0) + quantity;
+      });
+
+      for (const [productKey, delta] of Object.entries(deltas)) {
+        await adjustProductStock(client, Number(productKey), delta);
+      }
+
+      await client.query("COMMIT");
+
+      return updated;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   },
 };

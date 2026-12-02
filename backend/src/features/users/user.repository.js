@@ -1,6 +1,9 @@
 
 import { pool } from "../../config/db.js";
 
+// Grupos que corresponden a un rol del sistema
+const ROLE_GROUPS = ["administrador", "cajero", "mesero", "cocinero", "invitado"];
+
 export const userRepository = {
 
     async create(userData) {
@@ -77,31 +80,7 @@ export const userRepository = {
             const result = await client.query(query, values);
             const userId = result.rows[0].id;
 
-            if (rol?.toLowerCase() === "administrador") {
-                const groupResult = await client.query(
-                    `
-                        SELECT group_id
-                        FROM groups
-                        WHERE LOWER(TRIM(group_name)) = 'administrador'
-                        LIMIT 1;
-                    `
-                );
-
-                if (groupResult.rows.length === 0) {
-                    throw new Error("No existe el grupo Administrador");
-                }
-
-                await client.query(
-                    `
-                        INSERT INTO user_groups (
-                            user_id,
-                            group_id
-                        )
-                        VALUES ($1, $2);
-                    `,
-                    [userId, groupResult.rows[0].group_id]
-                );
-            }
+            await this.syncRoleGroup(userId, rol, client);
 
             await client.query("COMMIT");
 
@@ -278,35 +257,38 @@ export const userRepository = {
         return result.rows;
     },
 
-    async addToAdminGroup(userId) {
+    // Deja al usuario solo en el grupo de su rol (los permisos del rol viven en el grupo)
+    async syncRoleGroup(userId, rol, db = pool) {
 
-        const query = `
-            INSERT INTO user_groups (user_id, group_id)
-            SELECT $1, g.group_id
-            FROM groups g
-            WHERE LOWER(TRIM(g.group_name)) = 'administrador'
-            AND NOT EXISTS (
-                SELECT 1
-                FROM user_groups ug
-                WHERE ug.user_id = $1
-                AND ug.group_id = g.group_id
-            );
-        `;
+        const role = String(rol || "").trim().toLowerCase();
 
-        await pool.query(query, [userId]);
-    },
+        await db.query(
+            `
+                DELETE FROM user_groups ug
+                USING groups g
+                WHERE ug.group_id = g.group_id
+                AND ug.user_id = $1
+                AND LOWER(TRIM(g.group_name)) = ANY($2::text[])
+                AND LOWER(TRIM(g.group_name)) <> $3;
+            `,
+            [userId, ROLE_GROUPS, role]
+        );
 
-    async removeFromAdminGroup(userId) {
-
-        const query = `
-            DELETE FROM user_groups ug
-            USING groups g
-            WHERE ug.group_id = g.group_id
-            AND ug.user_id = $1
-            AND LOWER(TRIM(g.group_name)) = 'administrador';
-        `;
-
-        await pool.query(query, [userId]);
+        await db.query(
+            `
+                INSERT INTO user_groups (user_id, group_id)
+                SELECT $1, g.group_id
+                FROM groups g
+                WHERE LOWER(TRIM(g.group_name)) = $2
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM user_groups ug
+                    WHERE ug.user_id = $1
+                    AND ug.group_id = g.group_id
+                );
+            `,
+            [userId, role]
+        );
     },
 
     async countActiveAdmins(excludeUserId = null) {

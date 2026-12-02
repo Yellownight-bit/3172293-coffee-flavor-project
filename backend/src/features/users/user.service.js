@@ -196,19 +196,9 @@ export const userService = {
             await authRepository.incrementSessionVersion(id);
         }
 
-        if (
-            updatedUser?.rol?.toLowerCase() === ADMIN_ROLE &&
-            currentUser.rol?.toLowerCase() !== ADMIN_ROLE
-        ) {
-            await userRepository.addToAdminGroup(id);
-        }
-
-        if (
-            isAdminRole(currentUser.rol) &&
-            updatedUser &&
-            !isAdminRole(updatedUser.rol)
-        ) {
-            await userRepository.removeFromAdminGroup(id);
+        // Al cambiar el rol, el usuario pasa al grupo de su nuevo rol
+        if (updatedUser && updatedUser.rol !== currentUser.rol) {
+            await userRepository.syncRoleGroup(id, updatedUser.rol);
         }
 
         return updatedUser;

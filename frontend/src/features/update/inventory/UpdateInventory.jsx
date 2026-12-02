@@ -120,9 +120,16 @@ export default function UpdateInventory() {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
+    const supplierNit =
+      name === "productSupplierNames"
+        ? supplierNames.find((option) => String(option.value) === String(value))
+            ?.document || ""
+        : undefined;
+
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+      ...(supplierNit !== undefined && { productSupplierNit: supplierNit }),
     }));
   };
 
@@ -344,9 +351,9 @@ export default function UpdateInventory() {
               type="text"
               autoComplete="off"
               value={formData.productSupplierNit}
-              placeholder="NIT del proveedor"
+              placeholder="Se completa al elegir el proveedor"
               htmlFor="productSupplierNit"
-              onChange={handleChange}
+              readOnly
               error={errors.productSupplierNit}
             />
           </FormSection>

@@ -14,5 +14,6 @@ export async function getSupplierNames() {
     .map((supplier) => ({
       value: supplier.id,
       label: supplier.supplier_name,
+      document: supplier.supplier_document_number,
     }));
 }

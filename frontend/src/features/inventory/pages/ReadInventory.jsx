@@ -31,7 +31,7 @@ export default function ReadInventory() {
                         productName: inventoryData.product_name,
                         productId: inventoryData.product_id,
                         productQuantity: inventoryData.product_quantity,
-                        supplierName: inventoryData.product_supplier_names,
+                        supplierName: inventoryData.supplier_name,
                         supplierNit: inventoryData.product_supplier_nit,
                         productDescription: inventoryData.product_description,
                         productPrice: inventoryData.product_price,

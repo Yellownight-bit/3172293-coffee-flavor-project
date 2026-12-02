@@ -51,9 +51,9 @@ export const inventoryColumns = [
         },
     },
     {
-        accessorKey: "product_supplier_names",
+        accessorKey: "supplier_name",
         header: "Proveedor",
-        cell: ({ row }) => row.original.product_supplier_names || "Sin proveedor",
+        cell: ({ row }) => row.original.supplier_name || "Sin proveedor",
     },
     {
         accessorKey: "product_entry_date",

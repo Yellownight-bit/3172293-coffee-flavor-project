@@ -177,10 +177,16 @@ function ProductCard({
   onAdd,
   onQuantityChange,
   onRemove,
+  available,
 }) {
   const styles = VIEW_STYLES[mode];
   const imageUrl = getImageUrl(product.product_image);
   const isList = mode === "list";
+
+  // available: unidades que todavía se pueden pedir de este producto
+  const hasStockLimit = typeof available === "number";
+  const limitReached = hasStockLimit && quantity >= available;
+  const soldOut = hasStockLimit && available <= 0 && quantity === 0;
 
   // Al bajar de 1 a 0 se quita el producto de la orden y vuelve "Agregar"
   const handleDecrease = () => {
@@ -216,8 +222,13 @@ function ProductCard({
         <button
           type="button"
           onClick={() => onAdd(product.id)}
-          aria-label={`Agregar una unidad de ${product.product_name}`}
-          className={stepButton}
+          disabled={limitReached}
+          aria-label={
+            limitReached
+              ? `No hay más unidades de ${product.product_name}`
+              : `Agregar una unidad de ${product.product_name}`
+          }
+          className={`${stepButton} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <Plus aria-hidden="true" className="size-4" />
         </button>
@@ -226,11 +237,22 @@ function ProductCard({
       <button
         type="button"
         onClick={() => onAdd(product.id)}
-        aria-label={`Agregar ${product.product_name} a la orden`}
-        className={`${FOCUS} inline-flex items-center justify-center gap-4 rounded-full bg-brand-strong text-medium font-button text-on-brand transition-colors hover:bg-brand ${styles.button}`}
+        disabled={soldOut}
+        aria-label={
+          soldOut
+            ? `${product.product_name} agotado`
+            : `Agregar ${product.product_name} a la orden`
+        }
+        className={`${FOCUS} inline-flex items-center justify-center gap-4 rounded-full bg-brand-strong text-medium font-button text-on-brand transition-colors hover:bg-brand disabled:cursor-not-allowed disabled:bg-panel-muted disabled:text-text-muted ${styles.button}`}
       >
-        <Plus aria-hidden="true" className="size-4" />
-        Agregar
+        {soldOut ? (
+          "Agotado"
+        ) : (
+          <>
+            <Plus aria-hidden="true" className="size-4" />
+            Agregar
+          </>
+        )}
       </button>
     );
 
@@ -261,6 +283,16 @@ function ProductCard({
 
         <p className={styles.price}>{formatPrice(product.product_price)}</p>
 
+        {hasStockLimit && (
+          <p
+            className={`text-small font-semibold ${
+              available <= 0 ? "text-error" : "text-text-secondary"
+            }`}
+          >
+            {available <= 0 ? "Agotado" : `Quedan ${available}`}
+          </p>
+        )}
+
         {styles.descriptionClamp && product.product_description && (
           <p className={`text-medium text-text-secondary ${styles.descriptionClamp}`}>
             {product.product_description}
@@ -285,6 +317,7 @@ export default function OrderProductSelector({
   onAddProduct,
   onQuantityChange,
   onRemoveProduct,
+  getAvailableStock,
 }) {
   const [selectedCategory, setSelectedCategory] = useState("Todos");
   const [search, setSearch] = useState("");
@@ -431,6 +464,7 @@ export default function OrderProductSelector({
                 onAdd={onAddProduct}
                 onQuantityChange={onQuantityChange}
                 onRemove={onRemoveProduct}
+                available={getAvailableStock?.(product.id)}
               />
             ))}
           </div>

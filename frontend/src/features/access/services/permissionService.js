@@ -7,7 +7,13 @@ const ACCESS_URL = "http://localhost:4000/api/access";
 
 // Obtener permisos asignados a un grupo
 export async function getGroupPermissions(groupId) {
-    const response = await fetch(`${API_URL}/${groupId}/permissions`);
+    const token = sessionStorage.getItem("token");
+
+    const response = await fetch(`${API_URL}/${groupId}/permissions`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
 
     if (!response.ok) {
         throw new Error("Error obteniendo permisos del grupo");
@@ -18,7 +24,13 @@ export async function getGroupPermissions(groupId) {
 
 // Obtener todos los permisos disponibles del sistema
 export async function getAllPermissions() {
-    const response = await fetch(PERMISSIONS_URL);
+    const token = sessionStorage.getItem("token");
+
+    const response = await fetch(PERMISSIONS_URL, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
 
     if (!response.ok) {
         throw new Error("Error obteniendo permisos");

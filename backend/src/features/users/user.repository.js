@@ -295,4 +295,32 @@ export const userRepository = {
 
         await pool.query(query, [userId]);
     },
+
+    async removeFromAdminGroup(userId) {
+
+        const query = `
+            DELETE FROM user_groups ug
+            USING groups g
+            WHERE ug.group_id = g.group_id
+            AND ug.user_id = $1
+            AND LOWER(TRIM(g.group_name)) = 'administrador';
+        `;
+
+        await pool.query(query, [userId]);
+    },
+
+    async countActiveAdmins(excludeUserId = null) {
+
+        const query = `
+            SELECT COUNT(*)::int AS total
+            FROM users
+            WHERE LOWER(rol) = 'administrador'
+            AND is_active = TRUE
+            AND ($1::int IS NULL OR id <> $1::int);
+        `;
+
+        const result = await pool.query(query, [excludeUserId]);
+
+        return result.rows[0].total;
+    },
 };

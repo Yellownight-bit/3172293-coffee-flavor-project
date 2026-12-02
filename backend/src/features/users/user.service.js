@@ -16,6 +16,24 @@ const isAdmin = (requester) =>
 const isAdminAccount = (user) =>
     user?.rol?.toLowerCase() === ADMIN_ROLE || user?.is_superuser === true;
 
+const MAX_ACTIVE_ADMINS = 2;
+
+const isAdminRole = (rol) => rol?.toLowerCase() === ADMIN_ROLE;
+
+const isActiveValue = (value) => value !== false && value !== "false";
+
+// Solo se permiten 2 administradores activos (por ejemplo, gerente y subgerente)
+const ensureAdminSlot = async (excludeUserId = null) => {
+    const activeAdmins = await userRepository.countActiveAdmins(excludeUserId);
+
+    if (activeAdmins >= MAX_ACTIVE_ADMINS) {
+        throw new AppError(
+            `Solo puede haber ${MAX_ACTIVE_ADMINS} administradores activos. Desactiva o cambia el rol de uno antes de asignar otro.`,
+            409
+        );
+    }
+};
+
 export const userService = {
 
     // Crear usuario desde el panel
@@ -42,6 +60,10 @@ export const userService = {
             }
 
             safeData = { ...safeData, isSuperUser: false };
+        }
+
+        if (isAdminRole(safeData.rol) && isActiveValue(safeData.isActive)) {
+            await ensureAdminSlot();
         }
 
         const hashedPassword = await bcrypt.hash(data.userPassword, 10);
@@ -82,6 +104,17 @@ export const userService = {
     },
 
     async updateUserStatus(id, is_active) {
+        const currentUser = await userRepository.findProfileById(id);
+
+        if (
+            currentUser &&
+            isAdminRole(currentUser.rol) &&
+            !currentUser.is_active &&
+            isActiveValue(is_active)
+        ) {
+            await ensureAdminSlot(id);
+        }
+
         const updated = await userRepository.updateStatus(id, is_active);
 
         // Al desactivar un usuario se cierran sus sesiones abiertas
@@ -118,6 +151,16 @@ export const userService = {
                 isSuperUser: currentUser.is_superuser,
                 isStaff: currentUser.is_staff,
             };
+        }
+
+        const wasActiveAdmin =
+            isAdminRole(currentUser.rol) && currentUser.is_active;
+
+        const willBeActiveAdmin =
+            isAdminRole(safeData.rol) && isActiveValue(safeData.isActive);
+
+        if (willBeActiveAdmin && !wasActiveAdmin) {
+            await ensureAdminSlot(id);
         }
 
         let hashedPassword = null;
@@ -158,6 +201,14 @@ export const userService = {
             currentUser.rol?.toLowerCase() !== ADMIN_ROLE
         ) {
             await userRepository.addToAdminGroup(id);
+        }
+
+        if (
+            isAdminRole(currentUser.rol) &&
+            updatedUser &&
+            !isAdminRole(updatedUser.rol)
+        ) {
+            await userRepository.removeFromAdminGroup(id);
         }
 
         return updatedUser;

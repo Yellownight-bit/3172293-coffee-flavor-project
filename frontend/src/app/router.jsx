@@ -34,7 +34,6 @@ import UpdateInventory from "@/features/update/inventory/UpdateInventory";
 import UpdateProduct from "@/features/update/products/UpdateProduct";
 import UpdateOrder from "@/features/update/order/UpdateOrder";
 
-import { PermissionManagement } from "../features/permissions";
 import { AccessPage } from "@/features/access";
 
 const router = createBrowserRouter([
@@ -245,14 +244,6 @@ const router = createBrowserRouter([
         ),
       },                        
     ],
-  },
-  {
-    path: "/Permissions",
-    element: (
-      <ProtectedRoute role="Administrador">
-        <PermissionManagement />
-      </ProtectedRoute>
-    ),
   },
 ]);
 

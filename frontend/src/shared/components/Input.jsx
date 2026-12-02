@@ -69,6 +69,8 @@ export default function Input({
             disabled:cursor-not-allowed
             disabled:bg-panel-muted
             disabled:text-text-muted
+            read-only:bg-panel-muted
+            read-only:text-text-secondary
             ${
               error
                 ? "border-error focus:ring-error"

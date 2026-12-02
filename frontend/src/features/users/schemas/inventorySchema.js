@@ -4,13 +4,11 @@ import { fileSchema } from "@/shared/schemas/fileSchema";
 const inventoryFields = {
   productName: z
     .string()
-    .min(2, "El nombre del producto debe tener mínimo 2 caracteres")
-    .max(60, "El nombre del producto es demasiado largo"),
+    .min(1, "Debe seleccionar un producto"),
 
   productId: z
     .string()
-    .min(1, "Debe ingresar el código del producto")
-    .regex(/^[0-9]+$/, "El código del producto debe contener solo números"),
+    .min(1, "Debe seleccionar un producto"),
 
   productQuantity: z
     .string()

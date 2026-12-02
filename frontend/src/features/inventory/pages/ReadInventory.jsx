@@ -29,7 +29,7 @@ export default function ReadInventory() {
                     setInventory({
                         id: inventoryData.id,
                         productName: inventoryData.product_name,
-                        productId: inventoryData.product_id,
+                        productId: inventoryData.product_code || "Sin producto",
                         productQuantity: inventoryData.product_quantity,
                         supplierName: inventoryData.supplier_name,
                         supplierNit: inventoryData.product_supplier_nit,

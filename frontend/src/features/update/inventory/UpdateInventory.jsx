@@ -15,6 +15,7 @@ import {
   FormSection,
 } from "@/shared";
 import { getSupplierNames } from "@/services/selectService";
+import { getAllProducts } from "@/features/products/services/productServices";
 import { inventoryUpdateSchema } from "../../users/schemas/inventorySchema";
 import {
   getAllInventory,
@@ -28,6 +29,15 @@ import {
 } from "@/shared/services/alertService";
 
 const FORM_ID = "update-inventory-form";
+
+const toProductOptions = (products) =>
+  products
+    .filter((product) => product.activo !== false)
+    .map((product) => ({
+      value: product.id,
+      label: `${product.product_name} (${product.product_code})`,
+      name: product.product_name,
+    }));
 
 export default function UpdateInventory() {
   const { id } = useParams();
@@ -53,12 +63,19 @@ export default function UpdateInventory() {
 
   const [files, setFiles] = useState([]);
   const [supplierNames, setSupplierNames] = useState([]);
+  const [productOptions, setProductOptions] = useState([]);
 
   useEffect(() => {
     getSupplierNames()
       .then(setSupplierNames)
       .catch((error) => {
         console.error("Error al cargar proveedores:", error);
+      });
+
+    getAllProducts()
+      .then((products) => setProductOptions(toProductOptions(products)))
+      .catch((error) => {
+        console.error("Error al cargar productos:", error);
       });
   }, []);
 
@@ -117,19 +134,27 @@ export default function UpdateInventory() {
     loadInventory();
   }, [id, navigate]);
 
+  const findOption = (options, value) =>
+    options.find((option) => String(option.value) === String(value));
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
-    const supplierNit =
-      name === "productSupplierNames"
-        ? supplierNames.find((option) => String(option.value) === String(value))
-            ?.document || ""
-        : undefined;
+    const relatedFields = {};
+
+    if (name === "productSupplierNames") {
+      relatedFields.productSupplierNit =
+        findOption(supplierNames, value)?.document || "";
+    }
+
+    if (name === "productId") {
+      relatedFields.productName = findOption(productOptions, value)?.name || "";
+    }
 
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
-      ...(supplierNit !== undefined && { productSupplierNit: supplierNit }),
+      ...relatedFields,
     }));
   };
 
@@ -296,29 +321,16 @@ export default function UpdateInventory() {
       <form id={FORM_ID} onSubmit={handleSubmit}>
         <FormLayout media={media} side={side}>
           <FormSection title="Producto">
-            <Input
-              label="Nombre del producto"
-              name="productName"
-              type="text"
-              autoComplete="off"
-              value={formData.productName}
-              placeholder="Nombre del producto"
-              htmlFor="productName"
-              onChange={handleChange}
-              error={errors.productName}
-            />
-
-            <Input
-              label="Código del producto"
+            <Select
+              className="sm:col-span-2"
+              label="Producto"
               name="productId"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
               value={formData.productId}
-              placeholder="Código del producto"
               htmlFor="productId"
               onChange={handleChange}
-              error={errors.productId}
+              options={productOptions}
+              placeholder="Seleccione un producto"
+              error={errors.productId || errors.productName}
             />
 
             <Textarea

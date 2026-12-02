@@ -8,7 +8,7 @@ import { checkUserPermission } from "@/features/access/services/permissionServic
 
 const inventoryReportFields = [
     { key: "product_name", label: "Producto", default: true },
-    { key: "product_id", label: "Código del producto", default: true },
+    { key: "product_code", label: "Código del producto", default: true },
     { key: "product_quantity", label: "Stock actual", default: true },
     { key: "product_price", label: "Costo total", default: true },
     { key: "supplier_name", label: "Proveedor", default: true },

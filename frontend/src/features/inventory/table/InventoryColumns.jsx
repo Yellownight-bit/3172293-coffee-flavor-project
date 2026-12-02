@@ -22,8 +22,9 @@ export const inventoryColumns = [
         header: "Producto",
     },
     {
-        accessorKey: "product_id",
+        accessorKey: "product_code",
         header: "Código del producto",
+        cell: ({ row }) => row.original.product_code || "Sin producto",
     },
     {
         accessorKey: "product_quantity",

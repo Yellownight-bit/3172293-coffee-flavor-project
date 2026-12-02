@@ -28,17 +28,8 @@ export const inventoryColumns = [
     },
     {
         accessorKey: "product_quantity",
-        header: "Stock actual",
-        cell: ({ row }) => {
-            const quantity = Number(row.original.product_quantity || 0);
-
-            return (
-                <span className={quantity <= 5 ? "text-error font-semibold" : ""}>
-                    {quantity}
-                    {quantity <= 5 && " (bajo)"}
-                </span>
-            );
-        },
+        header: "Cantidad ingresada",
+        cell: ({ row }) => Number(row.original.product_quantity || 0),
     },
     {
         accessorKey: "product_price",

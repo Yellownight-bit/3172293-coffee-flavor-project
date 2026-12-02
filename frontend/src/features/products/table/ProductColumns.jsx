@@ -3,6 +3,8 @@ import { API_URL } from "@/features/config";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
 
+const LOW_STOCK_LIMIT = 5;
+
 export const productColumns = [
     {
         accessorKey: "id",
@@ -27,6 +29,21 @@ export const productColumns = [
                 currency: "COP",
                 maximumFractionDigits: 0,
             }).format(price);
+        },
+    },
+    {
+        accessorKey: "product_quantity",
+        header: "Stock",
+        cell: ({ row }) => {
+            const stock = Number(row.original.product_quantity || 0);
+
+            if (stock > LOW_STOCK_LIMIT) return stock;
+
+            return (
+                <span className="whitespace-nowrap font-semibold text-error">
+                    {stock} · {stock === 0 ? "Agotado" : "Bajo"}
+                </span>
+            );
         },
     },
     {

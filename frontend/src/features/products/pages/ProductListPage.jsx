@@ -8,6 +8,7 @@ import { checkUserPermission } from "@/features/access/services/permissionServic
 const productReportFields = [
     { key: "product_name", label: "Producto", default: true },
     { key: "product_price", label: "Precio", default: true },
+    { key: "product_quantity", label: "Stock", default: true },
     { key: "product_description", label: "Descripción", default: true },
     { key: "product_category", label: "Categoría", default: true },
 ];

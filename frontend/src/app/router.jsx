@@ -9,7 +9,6 @@ import CreateInventory from "@/features/create/CreateInventory";
 import CreateProduct from "@/features/create/CreateProduct";
 import CreateOrder from "@/features/create/CreateOrder";
 
-import { UserRegisterForm } from "../features/users";
 import { UserListPage } from "@/features/users";
 import { InventoryListPage } from "@/features/inventory";
 import { HomePage } from "@/features/home";
@@ -115,7 +114,6 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: "userCreate", element: <UserRegisterForm /> },
       {
         path: "inventoryList",
         element: (

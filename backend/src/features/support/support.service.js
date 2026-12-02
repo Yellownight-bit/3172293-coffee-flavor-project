@@ -1,12 +1,13 @@
-
+//backend\src\features\support\support.service.js
 import { supportRepository } from "./support.repository.js";
+import { AppError } from "../../utils/AppError.js";
 
 export const supportService = {
     async getSupportEmail() {
         const settings = await supportRepository.getSupportEmail();
 
         if (!settings) {
-            throw new Error("No existe una configuración de soporte");
+            throw new AppError("No existe una configuración de soporte", 404);
         }
 
         return settings;
@@ -14,7 +15,7 @@ export const supportService = {
 
     async updateSupportEmail(email, userId) {
         if (!email || typeof email !== "string") {
-            throw new Error("Debes proporcionar un correo electrónico");
+            throw new AppError("Debes proporcionar un correo electrónico");
         }
 
         const normalizedEmail = email.trim().toLowerCase();
@@ -22,7 +23,7 @@ export const supportService = {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(normalizedEmail)) {
-            throw new Error("El correo electrónico no es válido");
+            throw new AppError("El correo electrónico no es válido");
         }
 
         const updated = await supportRepository.updateSupportEmail(
@@ -31,7 +32,7 @@ export const supportService = {
         );
 
         if (!updated) {
-            throw new Error("No existe una configuración de soporte");
+            throw new AppError("No existe una configuración de soporte", 404);
         }
 
         return updated;

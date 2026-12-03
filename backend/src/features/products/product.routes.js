@@ -22,6 +22,9 @@ router.get(
   productController.getAll
 );
 
+// Menú: cualquier usuario con sesión ve los productos activos
+router.get("/menu", authenticateToken, productController.getMenu);
+
 router.put(
   "/:id",
   authenticateToken,

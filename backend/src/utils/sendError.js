@@ -15,6 +15,7 @@ const DUPLICATE_MESSAGES = [
     { key: "supplier_document_number", message: "El documento del proveedor ya está registrado." },
     { key: "product_code", message: "El código del producto ya existe." },
     { key: "unique_open_order_per_table", message: "La mesa ya tiene una orden abierta." },
+    { key: "restaurant_tables_table_number", message: "Ya existe una mesa con ese número." },
 ];
 
 // Otros errores comunes de PostgreSQL

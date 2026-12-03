@@ -5,10 +5,6 @@ export const suppliersColumns = (
   canDisableSupplier
 ) => [
   {
-    accessorKey: "id",
-    header: "ID",
-  },
-  {
     accessorKey: "supplier_name",
     header: "Compañía",
   },

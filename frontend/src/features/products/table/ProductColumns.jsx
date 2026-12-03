@@ -7,10 +7,6 @@ const LOW_STOCK_LIMIT = 5;
 
 export const productColumns = [
     {
-        accessorKey: "id",
-        header: "Id",
-    },
-    {
         accessorKey: "product_name",
         header: "Producto",
     },

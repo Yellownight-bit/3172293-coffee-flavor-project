@@ -2,10 +2,6 @@ import { StatusSwitch, RowActions } from "@/shared";
 
 export const UserColumns = (handleStatusChange, canDisableUser) => [
   {
-    accessorKey: "id",
-    header: "Id",
-  },
-  {
     accessorKey: "user_name",
     header: "Nombre",
   },

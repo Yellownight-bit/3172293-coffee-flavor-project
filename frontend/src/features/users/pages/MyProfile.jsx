@@ -215,7 +215,7 @@ export default function MyProfile() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 pb-28">
       <div className="mx-auto w-full max-w-6xl rounded-2xl border border-border-soft bg-panel p-6 text-text-primary shadow-lg">
 
         {/* Encabezado */}

@@ -9,8 +9,6 @@
     --semantic-brand-soft: var(--color-primary-100);
     --semantic-brand-soft-hover: var(--color-primary-200);
     --semantic-brand-subtle: var(--color-primary-50); /*Fondo de marca muy suave para cajas destacadas*/
-    --semantic-gradient-start: var(--color-primary-200); /*Inicio del degradado de las tarjetas*/
-    --semantic-gradient-end: var(--color-primary-50); /*Final del degradado de las tarjetas*/
     --semantic-on-brand: var(--color-white); /*Texto sobre fondos de color solido (claro en tema claro, oscuro en tema oscuro)*/
 
     /* ========Accent========= */
@@ -101,8 +99,6 @@
     --semantic-brand-soft: var(--color-primary-900);
     --semantic-brand-soft-hover: var(--color-primary-800);
     --semantic-brand-subtle: var(--color-primary-950);
-    --semantic-gradient-start: var(--color-primary-900);
-    --semantic-gradient-end: var(--color-gray-900);
     --semantic-on-brand: var(--color-gray-950);
 
     /* ========Accent========= */

@@ -22,8 +22,6 @@
     --color-brand-soft: var(--semantic-brand-soft);
     --color-brand-soft-hover: var(--semantic-brand-soft-hover);
     --color-brand-subtle: var(--semantic-brand-subtle);
-    --color-gradient-start: var(--semantic-gradient-start);
-    --color-gradient-end: var(--semantic-gradient-end);
     --color-on-brand: var(--semantic-on-brand);
 
     /* ========Accent========= */

@@ -2,7 +2,7 @@ import { tableRepository } from "./table.repository.js";
 import { AppError } from "../../utils/AppError.js";
 
 const MAX_TABLE_NUMBER = 999;
-const MAX_CAPACITY = 12;
+const CAPACITIES = [2, 4, 6, 8];
 
 const isWholeNumber = (value, min, max) =>
   Number.isInteger(value) && value >= min && value <= max;
@@ -16,8 +16,8 @@ const validateTableData = ({ tableNumber, capacity }) => {
     throw new AppError(`El número de la mesa debe estar entre 1 y ${MAX_TABLE_NUMBER}.`);
   }
 
-  if (!isWholeNumber(seats, 1, MAX_CAPACITY)) {
-    throw new AppError(`La capacidad debe estar entre 1 y ${MAX_CAPACITY} puestos.`);
+  if (!CAPACITIES.includes(seats)) {
+    throw new AppError("La mesa debe tener 2, 4, 6 u 8 puestos.");
   }
 
   return { tableNumber: number, capacity: seats };

@@ -1,35 +1,35 @@
 import { Router } from "express";
 import { tableController } from "./table.controller.js";
 import { authenticateToken } from "../../middlewares/auth.middleware.js";
-import { requirePermission } from "../../middlewares/permission.middleware.js";
+import { requireRole } from "../../middlewares/role.middleware.js";
 
 const router = Router();
 
 router.post(
   "/",
   authenticateToken,
-  requirePermission("create_table"),
+  requireRole("administrador"),
   tableController.create
 );
 
 router.get(
   "/",
   authenticateToken,
-  requirePermission("list_table"),
+  requireRole("administrador"),
   tableController.getAll
 );
 
 router.put(
   "/:id",
   authenticateToken,
-  requirePermission("update_table"),
+  requireRole("administrador"),
   tableController.update
 );
 
 router.patch(
   "/:id",
   authenticateToken,
-  requirePermission("disable_table"),
+  requireRole("administrador"),
   tableController.updateStatus
 );
 

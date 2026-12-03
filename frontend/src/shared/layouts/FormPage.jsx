@@ -69,14 +69,16 @@ export default function FormPage({
 //   que identifica o administra el registro (rol, estado…). Derecha (7/12): los campos.
 //   En tableta y móvil la izquierda va arriba.
 // - Sin ellos: un solo panel con los campos (ej. órdenes).
-export function FormLayout({ media, side, children }) {
+// - reverse: en escritorio el panel de 5/12 pasa a la derecha (ej. acciones de una orden);
+//   en móvil sigue arriba.
+export function FormLayout({ media, side, reverse = false, children }) {
   if (!media && !side) {
     return <div className={`${PANEL} space-y-6`}>{children}</div>;
   }
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      <div className="min-w-0 space-y-6 lg:col-span-5">
+      <div className={`min-w-0 space-y-6 lg:col-span-5 ${reverse ? "lg:order-last" : ""}`}>
         {media && <div className={PANEL}>{media}</div>}
         {side && <div className={`${PANEL} space-y-5`}>{side}</div>}
       </div>

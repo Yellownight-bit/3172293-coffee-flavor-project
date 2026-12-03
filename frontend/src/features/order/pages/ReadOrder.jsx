@@ -1,8 +1,15 @@
 
 
 import { useEffect, useState } from "react";
-import { Receipt } from "lucide-react";
-import { Button } from "@/shared";
+import { ArrowLeft, Download, Pencil, ReceiptText, SearchX } from "lucide-react";
+import {
+    Button,
+    DetailItem,
+    DetailSection,
+    FormLayout,
+    FormPage,
+    PageMessage,
+} from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     getAllOrders,
@@ -18,8 +25,9 @@ import {
     showSuccessAlert,
     showUserErrorAlert,
 } from "@/shared/services/alertService";
-import OrderStatusBadge from "../components/OrderStatusBadge";
+import OrderProgress from "../components/OrderProgress";
 import {
+    CASH,
     ORDER_STATUS,
     ORDER_NEXT_ACTION,
     canCancelOrder,
@@ -88,6 +96,7 @@ export default function ReadOrder() {
                         total: Number(orderData.total || 0),
                         hasPrices,
                         observations: orderData.observations,
+                        cancelReason: orderData.cancel_reason,
                         status: orderData.status,
                         paymentMethod: orderData.payment_method,
                         amountReceived: orderData.amount_received,
@@ -138,6 +147,7 @@ export default function ReadOrder() {
             setOrder((prev) => ({
                 ...prev,
                 status: nextStatus,
+                cancelReason: reason ?? prev.cancelReason,
             }));
 
             await showSuccessAlert({
@@ -242,298 +252,176 @@ export default function ReadOrder() {
     const canCancel = Boolean(order && canCancelOrder(order.status) && permissions.cancel_order);
     const canEdit = Boolean(order && order.status === ORDER_STATUS.OPEN && permissions.update_order);
 
+    const goToList = () => navigate("/dashboard/orderList");
+
     if (loading) {
-        return (
-            <div className="flex justify-center items-center min-h-screen text-text-primary">
-                Cargando información de la orden...
-            </div>
-        );
+        return <PageMessage loading title="Cargando información de la orden..." />;
     }
 
     if (!order) {
         return (
-            <div className="flex flex-col justify-center items-center min-h-screen gap-4 text-text-primary">
-                <p>No se encontró la orden con ID {id}.</p>
+            <PageMessage
+                icon={SearchX}
+                title="No encontramos esta orden"
+                description={`No existe una orden con ID ${id}.`}
+                actionLabel="Volver a órdenes"
+                actionIcon={ArrowLeft}
+                onAction={goToList}
+            />
+        );
+    }
 
-                <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => navigate("/dashboard/orderList")}
-                >
-                    ← Atrás
-                </Button>
-            </div>
+    const isPaid = order.status === ORDER_STATUS.PAID;
+    const isCancelled = order.status === ORDER_STATUS.CANCELLED;
+
+    // Panel de acciones: depende del estado de la orden
+    let actionsPanel = null;
+
+    if (isCancelled) {
+        actionsPanel = (
+            <DetailSection title="Motivo de la cancelación">
+                <p className="whitespace-pre-wrap py-3 text-medium leading-relaxed text-text-primary">
+                    {order.cancelReason || "Sin motivo registrado."}
+                </p>
+            </DetailSection>
+        );
+    } else if (isPaid) {
+        actionsPanel = (
+            <DetailSection title="Pago">
+                <DetailItem label="Método" value={order.paymentMethod} />
+
+                {order.paymentMethod === CASH && (
+                    <>
+                        <DetailItem label="Recibido" value={formatPrice(order.amountReceived)} />
+                        <DetailItem label="Cambio" value={formatPrice(order.changeGiven)} />
+                    </>
+                )}
+
+                <DetailItem
+                    label="Fecha de pago"
+                    value={order.paidAt ? new Date(order.paidAt).toLocaleString("es-CO") : ""}
+                />
+
+                {order.paymentMethod && (
+                    <Button
+                        variant="secondary"
+                        type="button"
+                        onClick={handleDownloadReceipt}
+                        className="mt-4 w-full"
+                    >
+                        <Download aria-hidden="true" className="size-4" />
+                        Descargar recibo
+                    </Button>
+                )}
+            </DetailSection>
+        );
+    } else if (canAdvance || canCancel) {
+        actionsPanel = (
+            <DetailSection title="Siguiente paso">
+                <div className="flex flex-col gap-3 pt-3">
+                    {canAdvance && (
+                        <Button
+                            variant="primary"
+                            type="button"
+                            onClick={handleNextStep}
+                            disabled={updatingStatus}
+                            className="w-full"
+                        >
+                            {updatingStatus ? "Guardando..." : nextAction.label}
+                        </Button>
+                    )}
+
+                    {canCancel && (
+                        <Button
+                            variant="cancel"
+                            type="button"
+                            onClick={handleCancelOrder}
+                            disabled={updatingStatus}
+                            className="w-full"
+                        >
+                            Cancelar orden
+                        </Button>
+                    )}
+                </div>
+            </DetailSection>
         );
     }
 
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-panel shadow-lg">
+        <FormPage
+            title={`Orden #${order.id}`}
+            description={`Mesa ${order.tableNumber} · ${order.waiter} · ${order.createdAt}`}
+            icon={ReceiptText}
+            onBack={goToList}
+            actions={
+                <Button
+                    variant="cancel"
+                    onClick={() => navigate(`/UpdateOrder/${order.id}`)}
+                    disabled={!canEdit}
+                >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar
+                </Button>
+            }
+        >
+            <div className="mb-6">
+                <OrderProgress status={order.status} />
+            </div>
 
-            <div className="flex-1 p-6 flex justify-center items-center">
+            <FormLayout
+                reverse
+                media={actionsPanel}
+            >
+                <DetailSection title="Productos">
+                    {order.dishes.length > 0 ? (
+                        <>
+                            <ul className="divide-y divide-border-soft">
+                                {order.dishes.map((dish, index) => (
+                                    <li key={index} className="flex items-center gap-3 py-3">
+                                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-panel-muted text-medium font-semibold text-text-primary">
+                                            {dish.quantity}×
+                                        </span>
 
-                <div className="w-full max-w-6xl rounded-3xl shadow-lg p-8 relative text-text-primary border-2 border-border">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-medium font-semibold text-text-primary">
+                                                {dish.productName || `Producto #${dish.productId}`}
+                                            </p>
 
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => navigate("/dashboard/orderList")}
-                    >
-                        ← Atrás
-                    </Button>
-
-                    <div className="flex items-center gap-3 mb-8 mt-8 border-b border-border-strong pb-3">
-
-                        <div className="text-4xl">
-                            🧾
-                        </div>
-
-                        <h2 className="text-2xl font-bold uppercase text-text-primary">
-                            Detalle de Orden #{order.id}
-                        </h2>
-
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-8">
-
-                        <div className="bg-panel rounded-2xl shadow-md p-8 text-text-primary">
-
-                            <h3 className="text-center text-2xl font-semibold mb-6">
-                                Información de la orden
-                            </h3>
-
-                            <div className="grid grid-cols-[180px_1fr] gap-y-6">
-
-                                <span className="font-semibold">
-                                    Número de orden:
-                                </span>
-                                <span>{order.id}</span>
-
-                                <span className="font-semibold">
-                                    Número de mesa:
-                                </span>
-                                <span>{order.tableNumber}</span>
-
-                                <span className="font-semibold">
-                                    Mesero responsable:
-                                </span>
-                                <span>{order.waiter}</span>
-
-                                <span className="font-semibold">
-                                    Fecha de registro:
-                                </span>
-                                <span>{order.createdAt}</span>
-
-                                <span className="font-semibold">
-                                    Estado:
-                                </span>
-
-                                <span className="font-semibold">
-                                    <OrderStatusBadge status={order.status} />
-                                </span>
-
-                            </div>
-
-                            {(canAdvance || canCancel) && (
-                                <div className="border-t border-border-soft mt-8 pt-6">
-
-                                    <h3 className="font-semibold mb-3">
-                                        Siguiente paso
-                                    </h3>
-
-                                    <div className="flex flex-col gap-3 sm:flex-row">
-
-                                        {canAdvance && (
-                                            <Button
-                                                variant="primary"
-                                                type="button"
-                                                onClick={handleNextStep}
-                                                disabled={updatingStatus}
-                                            >
-                                                {updatingStatus ? "Guardando..." : nextAction.label}
-                                            </Button>
-                                        )}
-
-                                        {canCancel && (
-                                            <Button
-                                                variant="cancel"
-                                                type="button"
-                                                onClick={handleCancelOrder}
-                                                disabled={updatingStatus}
-                                            >
-                                                Cancelar orden
-                                            </Button>
-                                        )}
-
-                                    </div>
-
-                                </div>
-                            )}
-
-                            {order.status === ORDER_STATUS.PAID && (
-                                <div className="border-t border-border-soft mt-8 pt-6">
-
-                                    <h3 className="font-semibold mb-3">
-                                        Pago
-                                    </h3>
-
-                                    <dl className="grid grid-cols-[180px_1fr] gap-y-3 text-medium">
-                                        <dt className="text-text-secondary">Método:</dt>
-                                        <dd>{order.paymentMethod || "No registrado"}</dd>
-
-                                        {order.paymentMethod === "Efectivo" && (
-                                            <>
-                                                <dt className="text-text-secondary">Recibido:</dt>
-                                                <dd>{formatPrice(order.amountReceived)}</dd>
-
-                                                <dt className="text-text-secondary">Cambio:</dt>
-                                                <dd>{formatPrice(order.changeGiven)}</dd>
-                                            </>
-                                        )}
-
-                                        <dt className="text-text-secondary">Fecha de pago:</dt>
-                                        <dd>
-                                            {order.paidAt
-                                                ? new Date(order.paidAt).toLocaleString("es-CO")
-                                                : "No registrada"}
-                                        </dd>
-                                    </dl>
-
-                                    {order.paymentMethod && (
-                                        <Button
-                                            variant="secondary"
-                                            type="button"
-                                            onClick={handleDownloadReceipt}
-                                            className="mt-4"
-                                        >
-                                            <Receipt aria-hidden="true" className="size-4" />
-                                            Descargar recibo
-                                        </Button>
-                                    )}
-
-                                </div>
-                            )}
-
-                            <div className="border-t border-border-soft mt-8 pt-6">
-
-                                <h3 className="font-semibold mb-3">
-                                    Observaciones
-                                </h3>
-
-                                <p className="text-text-secondary whitespace-pre-wrap">
-                                    {order.observations || "Sin observaciones registradas."}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        <div className="bg-panel rounded-2xl shadow-md p-8 text-text-primary">
-
-                            <h3 className="text-center text-2xl font-semibold mb-6">
-                                Productos de la orden
-                            </h3>
-
-                            {order.dishes.length > 0 ? (
-
-                                <div className="flex flex-col gap-5">
-
-                                    {order.dishes.map((dish, index) => (
-
-                                        <div
-                                            key={index}
-                                            className="border-b border-border-soft pb-5"
-                                        >
-
-                                            <div className="flex justify-between items-center gap-3 mb-3">
-
-                                                <div>
-                                                    <p className="font-semibold">
-                                                        {dish.productName || `Producto #${dish.productId}`}
-                                                    </p>
-
-                                                    <p className="text-sm text-text-muted">
-                                                        ID: {dish.productId}
-                                                    </p>
-                                                </div>
-
-                                                <span className="px-3 py-2 rounded-full bg-accent-soft border border-border font-semibold text-sm">
-                                                    x {dish.quantity}
-                                                </span>
-
-                                            </div>
-
-                                            <div className="grid grid-cols-2 gap-3 text-sm">
-
-                                                <span className="text-text-secondary">
-                                                    Precio unitario:
-                                                </span>
-
-                                                <span className="text-right font-medium">
-                                                    {dish.unitPrice != null
-                                                        ? formatPrice(dish.unitPrice)
-                                                        : "No disponible"}
-                                                </span>
-
-                                                <span className="text-text-secondary">
-                                                    Subtotal:
-                                                </span>
-
-                                                <span className="text-right font-semibold">
-                                                    {dish.subtotal != null
-                                                        ? formatPrice(dish.subtotal)
-                                                        : "No disponible"}
-                                                </span>
-
-                                            </div>
-
+                                            <p className="text-small text-text-secondary">
+                                                {dish.unitPrice != null
+                                                    ? `${formatPrice(dish.unitPrice)} c/u`
+                                                    : "Precio no disponible"}
+                                            </p>
                                         </div>
 
-                                    ))}
-
-                                    <div className="flex justify-between items-center border-t-2 border-border-strong pt-5 mt-2">
-
-                                        <span className="text-lg font-bold">
-                                            TOTAL:
+                                        <span className="shrink-0 text-medium font-semibold text-text-primary">
+                                            {dish.subtotal != null ? formatPrice(dish.subtotal) : "—"}
                                         </span>
+                                    </li>
+                                ))}
+                            </ul>
 
-                                        <span className="text-xl font-bold text-success">
-                                            {order.hasPrices
-                                                ? formatPrice(order.total)
-                                                : "No disponible"}
-                                        </span>
+                            <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
+                                <span className="text-medium text-text-secondary">Total</span>
 
-                                    </div>
+                                <span className="text-title font-heading text-text-primary">
+                                    {order.hasPrices ? formatPrice(order.total) : "No disponible"}
+                                </span>
+                            </div>
+                        </>
+                    ) : (
+                        <p className="py-3 text-medium italic text-text-muted">
+                            No hay productos registrados en esta orden.
+                        </p>
+                    )}
+                </DetailSection>
 
-                                </div>
-
-                            ) : (
-
-                                <p className="text-center text-text-muted">
-                                    No hay productos registrados en esta orden.
-                                </p>
-
-                            )}
-
-                        </div>
-
-                    </div>
-
-                    <div className="flex justify-center mt-8">
-
-                        <Button
-                            size="sm"
-                            variant="primary"
-                            onClick={() => navigate(`/UpdateOrder/${order.id}`)}
-                            disabled={!canEdit}
-                        >
-                            Editar orden
-                        </Button>
-
-                    </div>
-
-                </div>
-
-            </div>
+                <DetailSection title="Observaciones">
+                    <p className="whitespace-pre-wrap py-3 text-medium leading-relaxed text-text-primary">
+                        {order.observations || "Sin observaciones registradas."}
+                    </p>
+                </DetailSection>
+            </FormLayout>
 
             {paymentOpen && (
                 <PaymentModal
@@ -544,7 +432,6 @@ export default function ReadOrder() {
                     onConfirm={handlePayment}
                 />
             )}
-
-        </div>
+        </FormPage>
     );
 }

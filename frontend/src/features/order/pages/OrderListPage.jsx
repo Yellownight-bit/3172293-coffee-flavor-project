@@ -6,8 +6,8 @@
 // - "Crear orden" navega con useNavigate (antes era un botón dentro de un enlace).
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays } from "lucide-react";
-import { DataTable, Button, Input, ListReportModal } from "@/shared";
+import { CalendarDays, ClipboardList } from "lucide-react";
+import { DataTable, Button, FormPage, Input, ListReportModal } from "@/shared";
 import { orderColumns } from "../table/OrderColumns";
 import { getAllOrders } from "../services/orderServices.js";
 import { checkUserPermission } from "@/features/access/services/permissionService";
@@ -132,14 +132,13 @@ export default function OrderListPage() {
         : selectedDate;
 
     return (
-        <div className="p-6">
-            <div className="rounded-2xl border border-panel/40 bg-panel/80 p-6 text-text-primary shadow-lg backdrop-blur-md">
-                <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-title font-heading">
-                        Listado de órdenes
-                    </h1>
-
-                    <div className="flex flex-wrap items-center gap-3">
+        <>
+            <FormPage
+                title="Órdenes"
+                description="Consulta las órdenes del día y avanza su estado."
+                icon={ClipboardList}
+                actions={
+                    <>
                         {permissionsLoaded && permissions.report && (
                             <Button
                                 variant="secondary"
@@ -154,9 +153,9 @@ export default function OrderListPage() {
                                 Crear orden
                             </Button>
                         )}
-                    </div>
-                </header>
-
+                    </>
+                }
+            >
                 {/* Filtros por fecha */}
                 <div className="mb-6 flex flex-wrap items-end gap-3">
                     <Input
@@ -262,7 +261,7 @@ export default function OrderListPage() {
                         columns={orderColumns}
                     />
                 )}
-            </div>
+            </FormPage>
 
             <ListReportModal
                 isOpen={isReportOpen}
@@ -272,6 +271,6 @@ export default function OrderListPage() {
                 title="órdenes"
                 filePrefix="orders"
             />
-        </div>
+        </>
     );
 }

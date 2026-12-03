@@ -19,12 +19,12 @@ export const isActiveOrder = (status) => ACTIVE_ORDER_STATUSES.includes(status);
 
 // Color del punto de estado (solo tokens)
 export const ORDER_STATUS_DOT = {
-  [OPEN]: "bg-info",
-  [PREPARING]: "bg-warning",
+  [OPEN]: "bg-border-strong",
+  [PREPARING]: "bg-accent",
   [READY]: "bg-brand",
-  [DELIVERED]: "bg-accent",
+  [DELIVERED]: "bg-info",
   [PAID]: "bg-success",
-  [CANCELLED]: "bg-border-strong",
+  [CANCELLED]: "bg-error",
 };
 
 // Siguiente paso de cada estado y el permiso que lo habilita

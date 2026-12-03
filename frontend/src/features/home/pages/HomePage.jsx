@@ -1,7 +1,7 @@
 // Página HomePage (inicio)
-// Portada con imagen, presentación del restaurante e invitación al menú.
-// - Colores solo con tokens. Sobre la foto se usa la capa `overlay` con texto
-//   `on-brand` (siempre claro) y el acento amarillo, iguales en ambos temas.
+// Portada con ilustración propia, presentación del restaurante e invitación al menú.
+// - Colores solo con tokens: la portada usa un degradado suave de marca y la ilustración
+//   toma sus colores del tema, así se adapta sola al modo claro y oscuro.
 // - Sin saltos al pasar el mouse; el desplazamiento suave respeta "reducir movimiento".
 import { useNavigate } from "react-router-dom";
 import {
@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 
 import { Navbar, Button } from "@/shared";
-import restaurant from "@/assets/images/restaurant.jpg";
 
 const MENU_PATH = "/dashboard/readMenu";
 
@@ -37,9 +36,36 @@ const FEATURES = [
   },
 ];
 
-// Foco visible sobre fondos oscuros (foto y franja de marca)
-const FOCUS_ON_DARK =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-overlay";
+// Ilustración de la portada: taza de café dibujada con formas simples (sin fotos ni recursos externos)
+function HeroIllustration() {
+  return (
+    <div aria-hidden="true" className="mx-auto hidden w-full max-w-md md:block">
+      <svg viewBox="0 0 400 400" className="h-auto w-full">
+        <circle cx="200" cy="210" r="170" className="fill-brand-soft" />
+
+        <g fill="none" strokeLinecap="round" strokeWidth="8" className="stroke-text-muted">
+          <path d="M165 140 C150 120 180 105 165 80" />
+          <path d="M200 135 C185 112 215 97 200 66" />
+          <path d="M235 140 C220 120 250 105 235 80" />
+        </g>
+
+        <ellipse cx="200" cy="318" rx="135" ry="22" strokeWidth="3" className="fill-panel stroke-border-soft" />
+        <path d="M110 170 H290 V230 C290 285 250 310 200 310 C150 310 110 285 110 230 Z" className="fill-brand" />
+        <path d="M290 195 C340 195 340 258 286 258" fill="none" strokeWidth="14" strokeLinecap="round" className="stroke-brand" />
+        <ellipse cx="200" cy="170" rx="90" ry="16" strokeWidth="6" className="fill-brand-strong stroke-brand" />
+
+        <g transform="translate(330 110) rotate(-30)">
+          <ellipse rx="18" ry="26" className="fill-brand-strong" />
+          <path d="M0 -21 C-9 -6 9 6 0 21" fill="none" strokeWidth="3" className="stroke-brand-soft" />
+        </g>
+        <g transform="translate(72 130) rotate(25) scale(0.8)">
+          <ellipse rx="18" ry="26" className="fill-brand-strong" />
+          <path d="M0 -21 C-9 -6 9 6 0 21" fill="none" strokeWidth="3" className="stroke-brand-soft" />
+        </g>
+      </svg>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -63,36 +89,28 @@ export default function HomePage() {
         {/* Portada principal */}
         <section
           aria-labelledby="hero-title"
-          className="relative flex min-h-160 items-center overflow-hidden bg-cover bg-center lg:min-h-190"
-          style={{ backgroundImage: `url(${restaurant})` }}
+          className="relative overflow-hidden bg-linear-to-br from-brand-subtle via-background to-background"
         >
-          {/* Capas oscuras para que el texto se lea sobre la foto */}
-          <div aria-hidden="true" className="absolute inset-0 bg-overlay/65" />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-linear-to-r from-overlay/80 via-overlay/50 to-transparent"
-          />
-
-          <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 lg:px-16">
-            <div className="max-w-3xl">
-              <p className="mb-8 inline-flex items-center gap-2 rounded-full border border-on-brand/30 bg-on-brand/10 px-4 py-2 backdrop-blur-sm">
-                <Sparkles aria-hidden="true" className="size-4 text-accent" />
-                <span className="text-medium font-semibold uppercase tracking-widest text-on-brand">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-16 sm:px-10 lg:min-h-160 lg:grid-cols-2 lg:px-16 lg:py-20">
+            <div className="max-w-2xl">
+              <p className="mb-8 inline-flex items-center gap-2 rounded-full border border-border-soft bg-panel px-4 py-2">
+                <Sparkles aria-hidden="true" className="size-4 text-brand" />
+                <span className="text-medium font-semibold uppercase tracking-widest text-brand-strong">
                   Bienvenido a Coffee Flavor
                 </span>
               </p>
 
               <h1
                 id="hero-title"
-                className="text-main font-heading leading-tight tracking-tight text-on-brand sm:text-display"
+                className="text-main font-heading leading-tight tracking-tight text-text-primary sm:text-display"
               >
                 Un buen momento
-                <span className="block text-accent">
+                <span className="block text-brand-strong">
                   comienza con un gran sabor.
                 </span>
               </h1>
 
-              <p className="mt-7 max-w-xl text-body leading-relaxed text-on-brand/85">
+              <p className="mt-7 max-w-xl text-body leading-relaxed text-text-secondary">
                 Descubre una experiencia gastronómica pensada para
                 disfrutar, compartir y crear momentos especiales.
                 En Coffee Flavor cada detalle cuenta.
@@ -104,37 +122,27 @@ export default function HomePage() {
                   size="lg"
                   variant="primary"
                   onClick={() => navigate(MENU_PATH)}
-                  className="shadow-xl"
+                  className="shadow-md"
                 >
                   Explorar nuestro menú
                   <ArrowRight aria-hidden="true" className="size-5" />
                 </Button>
 
-                <button
-                  type="button"
-                  onClick={scrollToAbout}
-                  className={`inline-flex h-12 items-center justify-center rounded-full border border-on-brand/60 px-8 text-medium font-button text-on-brand backdrop-blur-sm transition-colors hover:bg-on-brand/15 ${FOCUS_ON_DARK}`}
-                >
+                <Button size="lg" variant="cancel" onClick={scrollToAbout}>
                   Conócenos
-                </button>
+                </Button>
               </div>
 
               {/* Indicador decorativo */}
               <div aria-hidden="true" className="mt-14 flex items-center gap-3">
-                <span className="h-0.5 w-12 bg-accent" />
-                <span className="text-small uppercase tracking-[0.2em] text-on-brand/75 sm:text-medium">
+                <span className="h-0.5 w-12 bg-brand" />
+                <span className="text-small uppercase tracking-[0.2em] text-text-secondary sm:text-medium">
                   Calidad · Sabor · Experiencia
                 </span>
               </div>
             </div>
-          </div>
 
-          {/* Elemento decorativo */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 right-0 hidden size-72 items-center justify-center rounded-tl-full bg-on-brand/5 backdrop-blur-sm lg:flex"
-          >
-            <Coffee className="size-28 text-on-brand/20" />
+            <HeroIllustration />
           </div>
         </section>
 
@@ -192,28 +200,29 @@ export default function HomePage() {
         {/* Invitación final */}
         <section
           aria-labelledby="cta-title"
-          className="bg-brand-strong px-6 py-16 sm:px-10"
+          className="bg-brand-soft px-6 py-16 sm:px-10"
         >
           <div className="mx-auto max-w-5xl text-center">
-            <Coffee aria-hidden="true" className="mx-auto mb-5 size-10 text-on-brand" />
+            <Coffee aria-hidden="true" className="mx-auto mb-5 size-10 text-brand-strong" />
 
-            <h2 id="cta-title" className="text-title font-heading text-on-brand">
+            <h2 id="cta-title" className="text-title font-heading text-text-primary">
               ¿Listo para descubrir nuestros sabores?
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-body leading-relaxed text-on-brand/85">
+            <p className="mx-auto mt-4 max-w-2xl text-body leading-relaxed text-text-secondary">
               Explora nuestro menú y conoce todo lo que Coffee Flavor
               tiene preparado para ti.
             </p>
 
-            <button
-              type="button"
+            <Button
+              size="lg"
+              variant="primary"
               onClick={() => navigate(MENU_PATH)}
-              className={`mt-8 inline-flex h-12 items-center gap-4 rounded-full bg-on-brand px-8 text-medium font-button text-brand-strong shadow-lg transition-colors hover:bg-on-brand/90 ${FOCUS_ON_DARK}`}
+              className="mt-8 shadow-md"
             >
               Ver menú
               <ArrowRight aria-hidden="true" className="size-5" />
-            </button>
+            </Button>
           </div>
         </section>
       </main>

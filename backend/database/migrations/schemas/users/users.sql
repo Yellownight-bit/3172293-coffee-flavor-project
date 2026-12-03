@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
     confirm_email VARCHAR(150) NOT NULL,
     user_phone VARCHAR(20),
     user_address VARCHAR(100) NOT NULL,
-    user_document_types VARCHAR(20),
+    user_document_types VARCHAR(50),
     user_document_number VARCHAR(50) UNIQUE,
     user_password TEXT NOT NULL,
     user_image TEXT,

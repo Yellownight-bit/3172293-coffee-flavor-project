@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { DataTable, Button, ListReportModal } from "@/shared";
+import { Package } from "lucide-react";
+import { DataTable, Button, FormPage, ListReportModal } from "@/shared";
 import { productColumns } from "../table/ProductColumns";
 import { getAllProducts } from "../services/productServices";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -72,23 +73,13 @@ export default function ProductListPage() {
     }, []);
 
     return (
-        <div className="p-6">
-            <div
-                className="
-                    rounded-2xl
-                    bg-panel/80
-                    backdrop-blur-md
-                    shadow-lg
-                    p-6
-                    border border-panel/40
-                "
-            >
-                <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-xl font-semibold text-text-primary">
-                        Listado de Productos
-                    </h1>
-
-                    <div className="flex gap-4">
+        <>
+            <FormPage
+                title="Productos"
+                description="Consulta el menú con sus precios, stock y estado."
+                icon={Package}
+                actions={
+                    <>
                         <Button
                             variant="secondary"
                             onClick={() => setIsReportOpen(true)}
@@ -109,9 +100,9 @@ export default function ProductListPage() {
                         >
                             Crear producto
                         </Button>
-                    </div>
-                </div>
-
+                    </>
+                }
+            >
                 {loading ? (
                     <p className="text-center py-6 text-text-secondary">
                         Cargando productos...
@@ -128,7 +119,7 @@ export default function ProductListPage() {
                         initialSearch={search}
                     />
                 )}
-            </div>
+            </FormPage>
 
             <ListReportModal
                 isOpen={isReportOpen}
@@ -138,6 +129,6 @@ export default function ProductListPage() {
                 fields={productReportFields}
                 filePrefix="products"
             />
-        </div>
+        </>
     );
 }

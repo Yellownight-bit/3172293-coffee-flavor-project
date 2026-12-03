@@ -1,93 +1,88 @@
 /* Se ingresan las variables */
 
 :root {
-    /* Primary color (Naranja) */
---color-primary-950: #FF6600;
---color-primary-900: #FF751A;
---color-primary-800: #FF8533;
---color-primary-700: #FF944D;
---color-primary-600: #FFA366;
---color-primary-500: #FFB380;
---color-primary-400: #FFC299;
---color-primary-300: #FFD1B3;
---color-primary-200: #FFE0CC;
---color-primary-100: #FFF0E5;
---color-primary-50: #FFF8F2;
+    /* Escalas tonales de 50 (más claro) a 950 (más oscuro), con pasos parejos de luminosidad.
+       El 500 es el color puro; los tonos 700 en adelante sirven para texto y botones con contraste AA. */
 
-  /* Secondary color (Rojo) */
---color-secondary-950: #FF0000;
---color-secondary-900: #FF1A1A;
---color-secondary-800: #FF3333;
---color-secondary-700: #FF4D4D;
---color-secondary-600: #FF6666;
---color-secondary-500: #FF8080;
---color-secondary-400: #FF9999;
---color-secondary-300: #FFB3B3;
---color-secondary-200: #FFCCCC;
---color-secondary-100: #FFE5E5;
---color-secondary-50: #FFF5F5;
+    /* Primary color (Naranja de marca) */
+    --color-primary-50: #FFF4F0;
+    --color-primary-100: #FFE7DE;
+    --color-primary-200: #FED1BE;
+    --color-primary-300: #FEB393;
+    --color-primary-400: #FF8954;
+    --color-primary-500: #FF6600;
+    --color-primary-600: #C9510A;
+    --color-primary-700: #A1410C;
+    --color-primary-800: #7E330C;
+    --color-primary-900: #5E260B;
+    --color-primary-950: #401A08;
 
-  /* Tertiary-2 color */
---color-tertiary-950: #FFD500;
---color-tertiary-900: #FFDB1A;
---color-tertiary-800: #FFE033;
---color-tertiary-700: #FFE64D;
---color-tertiary-600: #FFEB66;
---color-tertiary-500: #FFF080;
---color-tertiary-400: #FFF599;
---color-tertiary-300: #FFFAB3;
---color-tertiary-200: #FFFCCC;
---color-tertiary-100: #FFFEE5;
---color-tertiary-50: #FFFFF2;
+    /* Secondary color (Rojo, estados de error) */
+    --color-secondary-50: #FEF4F3;
+    --color-secondary-100: #FEE7E3;
+    --color-secondary-200: #FED0CA;
+    --color-secondary-300: #FEB0A7;
+    --color-secondary-400: #FE8579;
+    --color-secondary-500: #F35B52;
+    --color-secondary-600: #DA3532;
+    --color-secondary-700: #B12926;
+    --color-secondary-800: #8C1D1B;
+    --color-secondary-900: #6A1312;
+    --color-secondary-950: #4B0A09;
 
-    /* Basic color */
+    /* Tertiary color (Amarillo, acento y avisos) */
+    --color-tertiary-50: #FEF6E7;
+    --color-tertiary-100: #FFEAC6;
+    --color-tertiary-200: #FFD68E;
+    --color-tertiary-300: #FABB36;
+    --color-tertiary-400: #DEA210;
+    --color-tertiary-500: #BE8C1C;
+    --color-tertiary-600: #9C7420;
+    --color-tertiary-700: #7C5E21;
+    --color-tertiary-800: #5F4920;
+    --color-tertiary-900: #45371D;
+    --color-tertiary-950: #2D2518;
+
+    /* Basic color (neutros cálidos: cansan menos la vista que el gris frío) */
     --color-white: #fff;
     --color-black: #000;
-    --color-gray-950: #101010;
-    --color-gray-900: #262626;
-    --color-gray-800: #3B3B3B;
-    --color-gray-700: #515151;
-    --color-gray-600: #676767;
-    --color-gray-500: #7D7D7D;
-    --color-gray-400: #929292;
-    --color-gray-300: #A8A8A8;
-    --color-gray-200: #BEBEBE;
-    --color-gray-100: #D4D4D4;
-    --color-gray-50:  #E9E9E9;
+    --color-gray-50: #FBF6F1;
+    --color-gray-100: #F3EDE8;
+    --color-gray-200: #E2DDD8;
+    --color-gray-300: #C8C3BE;
+    --color-gray-400: #A9A49F;
+    --color-gray-500: #87827E;
+    --color-gray-600: #67625E;
+    --color-gray-700: #4B4743;
+    --color-gray-800: #312D29;
+    --color-gray-900: #211D1A;
+    --color-gray-950: #16120F;
 
     /* Green color (estados de éxito) */
-    --color-green-700: #008236;
-    --color-green-600: #00A63E;
-    --color-green-500: #00C950;
-    --color-green-300: #7BF1A8;
+    --color-green-50: #E5FFE9;
+    --color-green-100: #CBFBD5;
+    --color-green-200: #B5EDC1;
+    --color-green-300: #98DAA7;
+    --color-green-400: #74C387;
+    --color-green-500: #4CAC68;
+    --color-green-600: #2A924E;
+    --color-green-700: #20763E;
+    --color-green-800: #165C2F;
+    --color-green-900: #0E4521;
+    --color-green-950: #072F15;
 
     /* Blue color (estados informativos) */
-    --color-blue-700: #1447E6;
-    --color-blue-600: #155DFC;
-    --color-blue-500: #2B7FFF;
-
-    /* Cream color (final del degradado de las tarjetas) */
-    --color-cream: #FCDFA6;
-
-    /* Dark color (neutros del tema oscuro) */
-    --color-dark-900: #111827;
-    --color-dark-800: #1F2937;
-    --color-dark-700: #374151;
-    --color-dark-600: #4B5563;
-    --color-dark-500: #6B7280;
-    --color-dark-400: #9CA3AF;
-    --color-dark-200: #E5E7EB;
-    --color-dark-100: #F3F4F6;
-    --color-dark-50:  #F9FAFB;
-
-    /* Brown color (tonos de marca suaves del tema oscuro) */
-    --color-brown-900: #292524;
-    --color-brown-800: #63351F;
-    --color-brown-700: #79452B;
-
-    /* Wine color (tonos de error suaves del tema oscuro) */
-    --color-wine-900: #451A1A;
-    --color-wine-800: #5C2323;
+    --color-blue-50: #F3F7FE;
+    --color-blue-100: #E3EEFE;
+    --color-blue-200: #C9DEFE;
+    --color-blue-300: #A6C9FF;
+    --color-blue-400: #7AAFFF;
+    --color-blue-500: #5294F7;
+    --color-blue-600: #2D78E4;
+    --color-blue-700: #2260BA;
+    --color-blue-800: #184A93;
+    --color-blue-900: #0F3771;
+    --color-blue-950: #062450;
 
     /* Font Family */
     --main-font: helvetica, Arial, sans-serif;

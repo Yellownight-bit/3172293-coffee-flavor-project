@@ -1,18 +1,18 @@
 [
     {
-        "id":"CC",
-        "label":"Cédula de ciudadania"
+        "value":"Cédula de ciudadanía",
+        "label":"Cédula de ciudadanía"
     },
     {
-        "id":"TI",
+        "value":"Tarjeta de identidad",
         "label":"Tarjeta de identidad"
     },
     {
-        "id":"PPT",
+        "value":"Permiso por Protección Temporal",
         "label":"Permiso por Protección Temporal"
     },
     {
-        "id":"PEP",
+        "value":"Permiso Especial de Permanencia",
         "label":"Permiso Especial de Permanencia"
     }
 ]

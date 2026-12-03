@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Menu,
+  Coffee,
   House,
   KeyRound,
   Utensils,
@@ -29,7 +30,6 @@ import {
   SearchField,
 } from "@/shared";
 
-import logo from "@/assets/images/1-logo.png";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   showOpsAlert,
@@ -150,12 +150,25 @@ export default function Navbar() {
       className="w-full border-b border-border-soft bg-surface-alt text-text-primary"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
-        {/* Logo de marca */}
+        {/* Marca: ícono y nombre en texto. Entre md y xl solo el ícono, para que quepan los enlaces y el buscador */}
         <Link
           to="/HomePage"
-          className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          aria-label="Coffee Flavor - Inicio"
+          className="flex shrink-0 items-center gap-2 rounded-xl pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <img src={logo} alt="Coffee Flavor - Inicio" className="h-10 sm:h-12" />
+          <span
+            aria-hidden="true"
+            className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand-strong"
+          >
+            <Coffee className="size-6" />
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="whitespace-nowrap text-body leading-none tracking-tight text-text-primary sm:text-subtitle md:hidden xl:inline"
+          >
+            <span className="font-heading">Coffee</span> Flavor
+          </span>
         </Link>
 
         {/* Enlaces principales (escritorio) */}

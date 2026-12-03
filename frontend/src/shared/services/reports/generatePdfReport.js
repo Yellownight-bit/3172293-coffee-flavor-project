@@ -26,7 +26,7 @@ export function generatePdfReport({
     body: rows,
     theme: "grid",
     headStyles: {
-      fillColor: getTokenColor("--color-primary-950"),
+      fillColor: getTokenColor("--color-primary-700"),
       textColor: 255,
       fontSize: 11,
     },

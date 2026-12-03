@@ -163,7 +163,7 @@ export default function AccessPage() {
 
     return (
         <div className="p-6">
-            <div className="mx-auto w-full max-w-7xl rounded-2xl border border-panel/40 bg-panel/80 p-6 shadow-lg backdrop-blur-md">
+            <div className="mx-auto w-full max-w-7xl rounded-2xl border border-border-soft bg-panel p-6 shadow-lg">
                 <header className="mb-8">
                     <h1 className="text-title font-heading text-text-primary">
                         Gestión de permisos

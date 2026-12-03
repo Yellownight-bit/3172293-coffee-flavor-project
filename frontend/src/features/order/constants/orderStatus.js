@@ -40,3 +40,25 @@ export const canCancelOrder = (status) => isActiveOrder(status);
 // Métodos de pago: deben coincidir con PAYMENT_METHODS del backend
 export const PAYMENT_METHODS = ["Efectivo", "Tarjeta", "Transferencia"];
 export const CASH = "Efectivo";
+
+// Con tarjeta se pide la franquicia y con transferencia el banco o la app (deben coincidir con el backend)
+export const PAYMENT_PROVIDERS = {
+  Tarjeta: ["Visa", "Mastercard", "American Express", "Otra"],
+  Transferencia: ["Nequi", "Daviplata", "Bancolombia", "Otro"],
+};
+
+// Rótulos de los datos que se piden con cada método
+export const PAYMENT_FIELDS = {
+  Tarjeta: {
+    provider: "Franquicia",
+    providerError: "Selecciona la franquicia de la tarjeta.",
+    reference: "Número de aprobación",
+  },
+  Transferencia: {
+    provider: "Banco o app",
+    providerError: "Selecciona el banco o la app de la transferencia.",
+    reference: "Número de referencia",
+  },
+};
+
+export const PAYMENT_REFERENCE_REGEX = /^[A-Za-z0-9-]{4,30}$/;

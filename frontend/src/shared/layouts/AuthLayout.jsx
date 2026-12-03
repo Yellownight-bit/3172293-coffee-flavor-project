@@ -167,15 +167,15 @@ export default function AuthLayout() {
   };
 
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-background p-4 sm:p-6">
+    <main className="flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-background px-4 py-3">
       <div className="relative z-10 w-full max-w-[440px]">
         {/* Marca */}
-        <p className="mb-4 flex items-center justify-center gap-2 text-subtitle leading-none tracking-tight text-text-primary">
+        <p className="mb-3 flex items-center justify-center gap-2 text-body leading-none tracking-tight text-text-primary">
           <span
             aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand-strong"
+            className="flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand-strong"
           >
-            <Coffee className="size-6" />
+            <Coffee className="size-5" />
           </span>
           <span>
             <span className="font-heading">Coffee</span> Flavor
@@ -183,12 +183,12 @@ export default function AuthLayout() {
         </p>
 
         {/* Panel */}
-        <section className="rounded-2xl border border-border-soft bg-panel p-5 shadow-lg sm:p-7">
+        <section className="rounded-2xl border border-border-soft bg-panel p-5 shadow-lg sm:p-6">
           {/* Selector de acceso (botones segmentados) */}
           <div
             role="group"
             aria-label="Tipo de acceso"
-            className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-panel-muted p-1"
+            className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-panel-muted p-1"
           >
             {ACCESS_OPTIONS.map(({ value, label, icon: Icon }) => {
               const selected = activeTab === value;
@@ -221,23 +221,15 @@ export default function AuthLayout() {
           </div>
 
           {/* Título */}
-          <div className="mb-5">
-            <h1 className="font-heading text-title text-text-primary">
-              {activeTab === "administracion"
-                ? "Acceso administrativo"
-                : "Iniciar sesión"}
-            </h1>
-
-            <p className="mt-1 text-medium text-text-secondary">
-              {activeTab === "administracion"
-                ? "Ingresa con tu cuenta de administrador."
-                : "Ingresa tus credenciales para continuar."}
-            </p>
-          </div>
+          <h1 className="mb-4 font-heading text-title text-text-primary">
+            {activeTab === "administracion"
+              ? "Acceso administrativo"
+              : "Iniciar sesión"}
+          </h1>
 
           {/* Formulario */}
           <form onSubmit={handleSubmit} noValidate>
-            <fieldset disabled={isLocked} className="m-0 min-w-0 space-y-4 border-0 p-0">
+            <fieldset disabled={isLocked} className="m-0 min-w-0 space-y-3 border-0 p-0">
               <Input
                 label="Correo electrónico"
                 name="userEmail"
@@ -267,21 +259,25 @@ export default function AuthLayout() {
                 <Checkbox
                   id="acceptedDataPolicy"
                   name="acceptedDataPolicy"
-                  label="Acepto la política de tratamiento de datos personales del SENA."
+                  label={
+                    <>
+                      Acepto la{" "}
+                      <a
+                        href={DATA_POLICY_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`font-medium ${linkStyles}`}
+                      >
+                        política de tratamiento de datos personales
+                      </a>{" "}
+                      del SENA.
+                    </>
+                  }
                   checked={formData.acceptedDataPolicy}
                   onChange={handleChange}
                   aria-describedby={errors.acceptedDataPolicy ? "policy-error" : undefined}
                   className="text-text-primary"
                 />
-
-                <a
-                  href={DATA_POLICY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`text-small font-medium ${linkStyles}`}
-                >
-                  Consultar política de tratamiento de datos
-                </a>
 
                 {errors.acceptedDataPolicy && (
                   <p id="policy-error" role="alert" className="mt-2 text-small text-error">
@@ -289,12 +285,6 @@ export default function AuthLayout() {
                   </p>
                 )}
               </div>
-
-              {isLocked && (
-                <p role="alert" className="text-medium font-medium text-error">
-                  Has agotado los 3 intentos. Intenta de nuevo en 15 minutos.
-                </p>
-              )}
 
               {/* Recuperación */}
               <div className="flex justify-end">
@@ -335,7 +325,7 @@ export default function AuthLayout() {
         </section>
 
         {/* Pie */}
-        <footer className="mt-4 text-center">
+        <footer className="mt-3 text-center">
           <p className="text-small text-text-secondary">
             Coffee Flavor © 2026 · Todos los derechos reservados
           </p>

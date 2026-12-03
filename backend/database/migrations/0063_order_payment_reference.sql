@@ -1,0 +1,3 @@
+ALTER TABLE orders
+ADD COLUMN IF NOT EXISTS payment_provider VARCHAR(30),
+ADD COLUMN IF NOT EXISTS payment_reference VARCHAR(40);

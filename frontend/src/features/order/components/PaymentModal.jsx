@@ -1,10 +1,17 @@
 // Ventana de cobro de una orden
 // - Accesible: role="dialog", aria-modal, título ligado, foco al abrir y Escape para cerrar.
 // - En efectivo pide el monto recibido y muestra el cambio.
+// - Con tarjeta o transferencia pide el proveedor y la referencia (nunca el número de la tarjeta).
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button, Input } from "@/shared";
-import { PAYMENT_METHODS, CASH } from "../constants/orderStatus";
+import { Button, Input, Select } from "@/shared";
+import {
+  PAYMENT_METHODS,
+  PAYMENT_PROVIDERS,
+  PAYMENT_FIELDS,
+  PAYMENT_REFERENCE_REGEX,
+  CASH,
+} from "../constants/orderStatus";
 
 const currency = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -21,7 +28,11 @@ export default function PaymentModal({ isOpen, order, saving, onClose, onConfirm
 
   const [method, setMethod] = useState(CASH);
   const [received, setReceived] = useState("");
-  const [error, setError] = useState("");
+  const [provider, setProvider] = useState("");
+  const [reference, setReference] = useState("");
+  const [errors, setErrors] = useState({});
+
+  const fields = PAYMENT_FIELDS[method];
 
   const total = Number(order?.total || 0);
   const receivedNumber = Number(received);
@@ -47,16 +58,41 @@ export default function PaymentModal({ isOpen, order, saving, onClose, onConfirm
 
   if (!isOpen || !order) return null;
 
+  const handleMethodChange = (option) => {
+    setMethod(option);
+    setReceived("");
+    setProvider("");
+    setReference("");
+    setErrors({});
+  };
+
   const handleConfirm = () => {
-    if (method === CASH && (received === "" || receivedNumber < total)) {
-      setError("El monto recibido debe cubrir el total.");
-      return;
+    const newErrors = {};
+    const cleanReference = reference.trim();
+
+    if (method === CASH) {
+      if (received === "" || receivedNumber < total) {
+        newErrors.received = "El monto recibido debe cubrir el total.";
+      }
+    } else {
+      if (!provider) {
+        newErrors.provider = fields.providerError;
+      }
+
+      if (!PAYMENT_REFERENCE_REGEX.test(cleanReference)) {
+        newErrors.reference = "Debe tener entre 4 y 30 letras, números o guiones.";
+      }
     }
 
-    setError("");
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length > 0) return;
+
     onConfirm({
       paymentMethod: method,
       amountReceived: method === CASH ? receivedNumber : total,
+      paymentProvider: method === CASH ? undefined : provider,
+      paymentReference: method === CASH ? undefined : cleanReference,
     });
   };
 
@@ -95,10 +131,7 @@ export default function PaymentModal({ isOpen, order, saving, onClose, onConfirm
                 key={option}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => {
-                  setMethod(option);
-                  setError("");
-                }}
+                onClick={() => handleMethodChange(option)}
                 className={`${METHOD_BUTTON} ${
                   isActive
                     ? "bg-brand-strong text-on-brand"
@@ -125,9 +158,9 @@ export default function PaymentModal({ isOpen, order, saving, onClose, onConfirm
               htmlFor="payment-amount-received"
               onChange={(e) => {
                 setReceived(e.target.value);
-                setError("");
+                setErrors({});
               }}
-              error={error}
+              error={errors.received}
             />
 
             <p
@@ -139,6 +172,40 @@ export default function PaymentModal({ isOpen, order, saving, onClose, onConfirm
                 {currency.format(change > 0 ? change : 0)}
               </span>
             </p>
+          </div>
+        )}
+
+        {fields && (
+          <div className="flex flex-col gap-4">
+            <Select
+              label={fields.provider}
+              name="paymentProvider"
+              value={provider}
+              options={PAYMENT_PROVIDERS[method].map((option) => ({
+                value: option,
+                label: option,
+              }))}
+              onChange={(e) => {
+                setProvider(e.target.value);
+                setErrors((prev) => ({ ...prev, provider: "" }));
+              }}
+              error={errors.provider}
+            />
+
+            <Input
+              label={fields.reference}
+              name="paymentReference"
+              value={reference}
+              maxLength={30}
+              autoComplete="off"
+              placeholder="Ej. 123456"
+              htmlFor="payment-reference"
+              onChange={(e) => {
+                setReference(e.target.value);
+                setErrors((prev) => ({ ...prev, reference: "" }));
+              }}
+              error={errors.reference}
+            />
           </div>
         )}
 

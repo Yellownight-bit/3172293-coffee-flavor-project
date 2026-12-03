@@ -1,21 +1,21 @@
 // Página ReadMenu (menú del restaurante)
-// Muestra los productos activos con buscador y filtro por categoría.
+// Muestra los productos activos con buscador, filtro por categoría y tamaño de las tarjetas.
+// - Va dentro del panel: la barra superior ya trae la marca, por eso no tiene encabezado ni pie propios.
 // - Colores y tipografía solo con tokens: se ve bien en tema claro y oscuro.
 // - Carga: el efecto solo actualiza el estado cuando llega la respuesta
 //   (así no se llama setState de forma síncrona dentro del efecto).
 // - Accesibilidad: un solo h1, chips con aria-pressed y estados anunciados con role.
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  Search,
-  UtensilsCrossed,
   Coffee,
   ImageOff,
   RefreshCw,
-  ArrowLeft,
+  RotateCcw,
+  SearchX,
+  UtensilsCrossed,
 } from "lucide-react";
 
-import { Button, SearchField } from "@/shared";
+import { PageMessage, SearchField, ViewModeToggle } from "@/shared";
 import { API_URL } from "@/features/config";
 import { getAllProducts } from "@/features/products/services/productServices";
 
@@ -58,12 +58,131 @@ const toActiveProducts = (data) => {
   return productList.filter(isProductActive);
 };
 
-export default function ReadMenu() {
-  const navigate = useNavigate();
+// Foco visible con el anillo del sistema
+const FOCUS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
+/* ------------------------------------------------------------------ */
+/* Tamaños de las tarjetas                                             */
+/* ------------------------------------------------------------------ */
+
+const VIEW_MODE_STORAGE_KEY = "menuViewMode";
+
+const VIEW_STYLES = {
+  list: {
+    grid: "grid grid-cols-1 gap-3 lg:grid-cols-2",
+    card: "flex flex-row items-center gap-4 p-3",
+    image: "size-20 shrink-0 rounded-xl",
+    content: "flex min-w-0 flex-1 flex-col gap-1",
+    name: "truncate text-body font-heading",
+    price: "text-body font-heading",
+    descriptionClamp: "line-clamp-1",
+  },
+  small: {
+    grid: "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6",
+    card: "flex flex-col",
+    image: "h-28 w-full",
+    content: "flex flex-1 flex-col gap-1 p-3",
+    name: "truncate text-medium font-heading",
+    price: "text-medium font-heading",
+    descriptionClamp: "",
+  },
+  medium: {
+    grid: "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+    card: "flex flex-col",
+    image: "h-48 w-full",
+    content: "flex flex-1 flex-col gap-2 p-4",
+    name: "line-clamp-1 text-body font-heading",
+    price: "text-subtitle font-heading",
+    descriptionClamp: "line-clamp-2",
+  },
+  large: {
+    grid: "grid grid-cols-1 gap-6 md:grid-cols-2",
+    card: "flex flex-col",
+    image: "h-64 w-full",
+    content: "flex flex-1 flex-col gap-3 p-5",
+    name: "text-subtitle font-heading",
+    price: "text-title font-heading",
+    descriptionClamp: "line-clamp-3",
+  },
+};
+
+const getInitialViewMode = () => {
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    return VIEW_STYLES[saved] ? saved : "medium";
+  } catch {
+    // localStorage no disponible: se usa la vista por defecto
+    return "medium";
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Tarjeta de producto                                                 */
+/* ------------------------------------------------------------------ */
+
+function MenuCard({ product, mode }) {
+  const [imageError, setImageError] = useState(false);
+
+  const styles = VIEW_STYLES[mode];
+  const imageUrl = getImageUrl(product.product_image);
+
+  return (
+    <article
+      className={`h-full overflow-hidden rounded-2xl border border-border-soft bg-panel shadow-sm transition-shadow hover:shadow-md ${styles.card}`}
+    >
+      {/* Imagen (decorativa: el nombre ya está escrito abajo) */}
+      {imageUrl && !imageError ? (
+        <img
+          src={imageUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setImageError(true)}
+          className={`object-cover ${styles.image}`}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className={`flex items-center justify-center bg-brand-subtle text-text-muted ${styles.image}`}
+        >
+          <ImageOff className="size-8" />
+        </div>
+      )}
+
+      <div className={styles.content}>
+        {product.product_category && (
+          <p className="truncate text-small font-semibold uppercase text-text-secondary">
+            {product.product_category}
+          </p>
+        )}
+
+        <h3 className={`text-text-primary ${styles.name}`} title={product.product_name}>
+          {product.product_name}
+        </h3>
+
+        {styles.descriptionClamp && product.product_description && (
+          <p className={`text-medium leading-relaxed text-text-secondary ${styles.descriptionClamp}`}>
+            {product.product_description}
+          </p>
+        )}
+
+        <p className={`mt-auto pt-1 text-brand-strong ${styles.price}`}>
+          {formatPrice(product.product_price)}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Página                                                              */
+/* ------------------------------------------------------------------ */
+
+export default function ReadMenu() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Todos");
+  const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -91,6 +210,16 @@ export default function ReadMenu() {
   const handleClearFilters = () => {
     setSearch("");
     setSelectedCategory("Todos");
+  };
+
+  const handleViewModeChange = (mode) => {
+    setViewMode(mode);
+
+    try {
+      localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {
+      // Si no se puede guardar, la vista solo cambia en esta sesión
+    }
   };
 
   const categories = useMemo(() => {
@@ -127,256 +256,136 @@ export default function ReadMenu() {
   const hasProducts = !loading && !error && products.length > 0;
 
   return (
-    <div className="min-h-screen bg-background font-sans text-text-primary">
-
-      {/* Encabezado */}
-      <header className="border-b border-border-soft bg-panel shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-5 sm:px-8">
-          <div className="flex min-w-0 items-center gap-3">
-            <div
-              aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-strong text-on-brand"
-            >
-              <Coffee className="size-7" />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-subtitle font-heading tracking-wide">
-                COFFEE FLAVOR
-              </p>
-              <p className="text-small text-text-muted sm:text-medium">
-                Sabores que hacen la diferencia
-              </p>
-            </div>
-          </div>
-
-          <Button
-            variant="cancel"
-            size="sm"
-            onClick={() => navigate("/HomePage")}
-            className="shrink-0"
-          >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            Atrás
-          </Button>
-        </div>
-      </header>
+    <div className="mx-auto w-full max-w-7xl space-y-8 p-4 pb-28 text-text-primary sm:p-6 sm:pb-28">
 
       {/* Presentación */}
-      <section aria-labelledby="menu-title" className="bg-panel-muted">
-        <div className="mx-auto max-w-7xl px-5 py-12 text-center sm:px-8 sm:py-16">
-          <p className="mb-4 inline-flex items-center gap-2 text-medium font-semibold uppercase text-brand-strong">
-            <UtensilsCrossed aria-hidden="true" className="size-4" />
-            Nuestro menú
-          </p>
+      <section
+        aria-labelledby="menu-title"
+        className="flex items-center gap-6 overflow-hidden rounded-2xl border border-border-soft bg-brand-subtle px-6 py-8 sm:px-10 sm:py-10"
+      >
+        <div className="min-w-0 flex-1">
+          <span aria-hidden="true" className="mb-4 block h-1.5 w-12 rounded-full bg-brand" />
 
-          <h1 id="menu-title" className="text-main font-heading tracking-tight sm:text-display">
+          <h1 id="menu-title" className="text-title font-heading tracking-tight sm:text-display">
             Descubre nuestros sabores
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-body leading-relaxed text-text-secondary">
-            Explora nuestra selección de productos y encuentra
-            tu próxima experiencia favorita en Coffee Flavor.
+          <p className="mt-2 max-w-2xl text-body leading-relaxed text-text-secondary">
+            Explora nuestro menú y encuentra tu bebida favorita.
           </p>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="hidden size-28 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-strong sm:flex lg:size-36"
+        >
+          <Coffee className="size-14 lg:size-18" />
         </div>
       </section>
 
-      {/* Contenido */}
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
+      {/* Estado de carga */}
+      {loading && <PageMessage loading title="Cargando nuestro menú..." />}
 
-        {/* Buscador y categorías */}
-        <div className="mb-9 flex flex-col gap-6">
-          <div className="mx-auto w-full max-w-xl">
-            <SearchField
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar un producto..."
-              ariaLabel="Buscar en el menú"
-              variant="outlined"
-              fullWidth
-              disabled={loading || Boolean(error)}
-            />
-          </div>
+      {/* Estado de error */}
+      {!loading && error && (
+        <PageMessage
+          icon={UtensilsCrossed}
+          title="No pudimos cargar el menú"
+          description={error}
+          actionLabel="Intentar nuevamente"
+          actionIcon={RefreshCw}
+          onAction={handleRetry}
+        />
+      )}
 
-          {hasProducts && categories.length > 1 && (
-            <div
-              role="group"
-              aria-label="Filtrar por categoría"
-              className="flex flex-wrap justify-center gap-2"
-            >
-              {categories.map((category) => {
-                const isActive = selectedCategory === category;
+      {/* Menú vacío */}
+      {!loading && !error && products.length === 0 && (
+        <PageMessage
+          icon={UtensilsCrossed}
+          title="Nuestro menú está en preparación"
+          description="Actualmente no hay productos activos disponibles."
+        />
+      )}
 
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`h-10 rounded-full px-5 text-medium font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                      isActive
-                        ? "bg-brand-strong text-on-brand shadow-md"
-                        : "border border-border bg-panel text-text-secondary hover:border-brand-strong hover:text-brand-strong"
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+      {hasProducts && (
+        <section aria-labelledby="categories-title" className="space-y-6">
 
-        {/* Estado de carga */}
-        {loading && (
-          <div role="status" className="flex flex-col items-center justify-center py-24">
-            <div
-              aria-hidden="true"
-              className="size-12 animate-spin rounded-full border-4 border-brand-strong border-t-transparent"
-            />
-            <p className="mt-5 text-medium font-medium text-text-secondary">
-              Cargando nuestro menú...
-            </p>
-          </div>
-        )}
-
-        {/* Estado de error */}
-        {!loading && error && (
-          <div
-            role="alert"
-            className="mx-auto max-w-lg rounded-2xl border border-border-soft bg-panel px-6 py-16 text-center"
-          >
-            <h2 className="text-subtitle font-heading">No pudimos cargar el menú</h2>
-
-            <p className="mt-2 text-medium text-text-muted">{error}</p>
-
-            <Button onClick={handleRetry} className="mt-6">
-              <RefreshCw aria-hidden="true" className="size-4" />
-              Intentar nuevamente
-            </Button>
-          </div>
-        )}
-
-        {/* Menú vacío */}
-        {!loading && !error && products.length === 0 && (
-          <div role="status" className="py-20 text-center">
-            <UtensilsCrossed aria-hidden="true" className="mx-auto size-12 text-text-muted" />
-
-            <h2 className="mt-5 text-subtitle font-heading">
-              Nuestro menú está en preparación
-            </h2>
-
-            <p className="mt-2 text-medium text-text-muted">
-              Actualmente no hay productos activos disponibles.
-            </p>
-          </div>
-        )}
-
-        {/* Sin resultados de búsqueda */}
-        {hasProducts && filteredProducts.length === 0 && (
-          <div role="status" className="py-20 text-center">
-            <Search aria-hidden="true" className="mx-auto size-11 text-text-muted" />
-
-            <h2 className="mt-5 text-subtitle font-heading">No encontramos productos</h2>
-
-            <p className="mt-2 text-medium text-text-muted">
-              Intenta con otro nombre o selecciona una categoría diferente.
-            </p>
-
-            <Button variant="secondary" onClick={handleClearFilters} className="mt-5">
-              Limpiar filtros
-            </Button>
-          </div>
-        )}
-
-        {/* Tarjetas de productos */}
-        {hasProducts && filteredProducts.length > 0 && (
-          <section aria-labelledby="products-title">
-            <div className="mb-6 flex items-center justify-between gap-3">
-              <h2 id="products-title" className="text-subtitle font-heading">
-                Nuestros productos
+          {/* Categorías, buscador y tamaño de las tarjetas */}
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center">
+            <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <h2 id="categories-title" className="shrink-0 text-subtitle font-heading">
+                Categorías
               </h2>
 
-              <p aria-live="polite" className="text-medium text-text-muted">
-                {filteredProducts.length}{" "}
-                {filteredProducts.length === 1 ? "producto" : "productos"}
-              </p>
+              <div
+                role="group"
+                aria-label="Filtrar por categoría"
+                className="flex min-w-0 gap-2 overflow-x-auto py-1"
+              >
+                {categories.map((category) => {
+                  const isActive = selectedCategory === category;
+
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setSelectedCategory(category)}
+                      className={`${FOCUS} h-10 shrink-0 whitespace-nowrap rounded-full px-4 text-medium font-semibold transition-colors ${
+                        isActive
+                          ? "bg-brand-strong text-on-brand"
+                          : "border border-border bg-surface text-text-secondary hover:bg-brand-subtle"
+                      }`}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filteredProducts.map((product) => {
-                const imageUrl = getImageUrl(product.product_image);
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="w-full sm:w-72">
+                <SearchField
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Buscar en el menú..."
+                  ariaLabel="Buscar en el menú"
+                  variant="outlined"
+                  fullWidth
+                />
+              </div>
 
-                return (
-                  <li key={product.id}>
-                    <article className="h-full overflow-hidden rounded-2xl border border-border-soft bg-panel shadow-sm transition-shadow hover:shadow-xl">
+              <ViewModeToggle value={viewMode} onChange={handleViewModeChange} />
+            </div>
+          </div>
 
-                      {/* Imagen (decorativa: el nombre ya está escrito abajo) */}
-                      <div className="relative flex h-56 items-center justify-center overflow-hidden bg-panel-muted">
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt=""
-                            loading="lazy"
-                            className="size-full object-cover"
-                            onError={(event) => {
-                              event.currentTarget.style.display = "none";
-                            }}
-                          />
-                        ) : (
-                          <div aria-hidden="true" className="flex flex-col items-center gap-2 text-text-muted">
-                            <ImageOff className="size-10" />
-                            <span className="text-medium">Imagen no disponible</span>
-                          </div>
-                        )}
-
-                        {product.product_category && (
-                          <span className="absolute left-4 top-4 rounded-full bg-panel/95 px-3 py-1.5 text-small font-semibold text-brand-strong shadow-sm">
-                            {product.product_category}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Información */}
-                      <div className="p-5">
-                        <h3 className="line-clamp-1 text-body font-heading">
-                          {product.product_name}
-                        </h3>
-
-                        <p className="mt-2 line-clamp-2 min-h-12 text-medium leading-relaxed text-text-muted">
-                          {product.product_description ||
-                            "Un producto preparado para disfrutar en Coffee Flavor."}
-                        </p>
-
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-border-soft pt-4">
-                          <span className="text-small font-semibold uppercase tracking-wider text-text-muted">
-                            Precio
-                          </span>
-
-                          <span className="text-subtitle font-heading text-brand-strong">
-                            {formatPrice(product.product_price)}
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-      </div>
-
-      {/* Pie de página */}
-      <footer className="mt-10 border-t border-border-soft bg-panel">
-        <div className="mx-auto max-w-7xl px-5 py-7 text-center sm:px-8">
-          <p className="font-heading tracking-wider">COFFEE FLAVOR</p>
-
-          <p className="mt-2 text-medium text-text-muted">
-            Gracias por elegirnos. ¡Esperamos que disfrutes cada sabor!
+          <p aria-live="polite" className="text-medium text-text-secondary">
+            {filteredProducts.length}{" "}
+            {filteredProducts.length === 1 ? "producto" : "productos"}
           </p>
-        </div>
-      </footer>
+
+          {/* Tarjetas de productos */}
+          {filteredProducts.length > 0 ? (
+            <ul className={VIEW_STYLES[viewMode].grid}>
+              {filteredProducts.map((product) => (
+                <li key={product.id}>
+                  <MenuCard product={product} mode={viewMode} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <PageMessage
+              icon={SearchX}
+              title="No encontramos productos"
+              description="Intenta con otro nombre o selecciona una categoría diferente."
+              actionLabel="Limpiar filtros"
+              actionIcon={RotateCcw}
+              onAction={handleClearFilters}
+            />
+          )}
+        </section>
+      )}
     </div>
   );
 }

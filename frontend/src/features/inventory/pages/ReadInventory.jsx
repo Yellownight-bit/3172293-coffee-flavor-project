@@ -1,6 +1,16 @@
 
 import { useEffect, useState } from "react";
-import { Button, DetailItem } from "@/shared";
+import { ArrowLeft, Boxes, Pencil, SearchX } from "lucide-react";
+import {
+    Button,
+    DetailItem,
+    DetailMedia,
+    DetailSection,
+    DetailStatus,
+    FormLayout,
+    FormPage,
+    PageMessage,
+} from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllInventory } from "../services/inventoryServices.js";
 import { checkUserPermission } from "@/features/access/services/permissionService";
@@ -29,7 +39,7 @@ export default function ReadInventory() {
                     setInventory({
                         id: inventoryData.id,
                         productName: inventoryData.product_name,
-                        productId: inventoryData.product_code || "Sin producto",
+                        productCode: inventoryData.product_code,
                         productQuantity: inventoryData.product_quantity,
                         supplierName: inventoryData.supplier_name,
                         supplierNit: inventoryData.product_supplier_nit,
@@ -89,27 +99,22 @@ export default function ReadInventory() {
         });
     };
 
+    const goToList = () => navigate("/dashboard/inventoryList");
+
     if (loading) {
-        return (
-            <div className="flex justify-center items-center min-h-screen text-text-primary">
-                Cargando información del inventario...
-            </div>
-        );
+        return <PageMessage loading title="Cargando información del inventario..." />;
     }
 
     if (!inventory) {
         return (
-            <div className="flex flex-col justify-center items-center min-h-screen gap-4 text-text-primary">
-                <p>No se encontró el registro de inventario con ID {id}.</p>
-
-                <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => navigate("/dashboard/inventoryList")}
-                >
-                    ← Atrás
-                </Button>
-            </div>
+            <PageMessage
+                icon={SearchX}
+                title="No encontramos este registro"
+                description={`No existe un registro de inventario con ID ${id}.`}
+                actionLabel="Volver al inventario"
+                actionIcon={ArrowLeft}
+                onAction={goToList}
+            />
         );
     }
 
@@ -122,127 +127,57 @@ export default function ReadInventory() {
             : `${imageBaseUrl}${inventory.productImage.startsWith("/") ? "" : "/"}${inventory.productImage}`
         : null;
 
-    const status = inventory.status ? "Activo" : "Inactivo";
-
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-panel shadow-lg">
-            <div className="flex-1 p-6 flex justify-center items-center">
-                <div className="w-full max-w-6xl rounded-3xl shadow-lg p-8 relative text-text-primary border-2 border-border">
+        <FormPage
+            title={`Entrada de inventario #${inventory.id}`}
+            description="Consulta la cantidad, el costo y el proveedor de esta entrada."
+            icon={Boxes}
+            onBack={goToList}
+            actions={
+                <Button
+                    variant="primary"
+                    onClick={() => navigate(`/UpdateInventory/${id}`)}
+                    disabled={!canUpdateInventory}
+                >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar
+                </Button>
+            }
+        >
+            <FormLayout
+                media={
+                    <DetailMedia
+                        imageUrl={productImage}
+                        alt={inventory.productName}
+                        title={inventory.productName}
+                        subtitle={inventory.productCode && `Código ${inventory.productCode}`}
+                    />
+                }
+                side={
+                    <DetailStatus
+                        active={inventory.status}
+                        activeText="Activo"
+                        inactiveText="Inactivo"
+                    />
+                }
+            >
+                <DetailSection title="Datos de la entrada">
+                    <DetailItem label="Cantidad ingresada" value={inventory.productQuantity} />
+                    <DetailItem label="Costo total" value={formatPrice(inventory.productPrice)} />
+                    <DetailItem label="Fecha de ingreso" value={formatDate(inventory.entryDate)} />
+                </DetailSection>
 
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => navigate("/dashboard/inventoryList")}
-                    >
-                        ← Atrás
-                    </Button>
+                <DetailSection title="Proveedor">
+                    <DetailItem label="Nombre" value={inventory.supplierName} />
+                    <DetailItem label="NIT" value={inventory.supplierNit} />
+                </DetailSection>
 
-                    <div className="flex items-center gap-3 mb-8 mt-8 border-b border-border-strong pb-3">
-                        <div className="text-4xl">
-                            📦
-                        </div>
-
-                        <h2 className="text-2xl font-bold uppercase text-text-primary">
-                            Información del inventario
-                        </h2>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-10">
-
-                        <div className="flex flex-col items-center">
-
-                            <div className="w-64 h-72 rounded-xl overflow-hidden border-4 border-panel shadow-md flex items-center justify-center bg-surface">
-                                {productImage ? (
-                                    <img
-                                        src={productImage}
-                                        alt={inventory.productName}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <span className="text-7xl font-bold text-text-secondary uppercase">
-                                        {inventory.productName?.trim().slice(0, 2) || "IN"}
-                                    </span>
-                                )}
-                            </div>
-
-                            <h3 className="mt-5 text-xl font-bold text-text-primary">
-                                {inventory.productName}
-                            </h3>
-
-                            <div className="w-full border-b border-border-strong my-5" />
-
-                            <div className="flex items-center gap-3">
-                                <span className="font-semibold text-text-primary">
-                                    Estado
-                                </span>
-
-                                <span
-                                    className={`${
-                                        inventory.status
-                                            ? "bg-success"
-                                            : "bg-error"
-                                    } text-on-brand px-4 py-1 rounded-full text-sm font-semibold`}
-                                >
-                                    {status}
-                                </span>
-                            </div>
-
-                            <div className="flex justify-center mt-8">
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    onClick={() => navigate(`/UpdateInventory/${id}`)}
-                                    disabled={!canUpdateInventory}
-                                >
-                                    Editar
-                                </Button>
-                            </div>
-
-                        </div>
-
-                        <div className="flex flex-col gap-6">
-
-                            <div className="bg-panel rounded-2xl shadow-md p-8 text-text-primary">
-
-                                <h3 className="text-center text-2xl font-medium mb-6">
-                                    Información del producto
-                                </h3>
-
-                                <DetailItem label="ID del registro" value={inventory.id} />
-                                <DetailItem label="Código del producto" value={inventory.productId} />
-                                <DetailItem label="Nombre del producto" value={inventory.productName} />
-                                <DetailItem label="Cantidad ingresada" value={inventory.productQuantity} />
-                                <DetailItem label="Costo total" value={formatPrice(inventory.productPrice)} />
-                                <DetailItem label="Fecha de ingreso" value={formatDate(inventory.entryDate)} />
-                                <DetailItem
-                                    label="Descripción"
-                                    value={inventory.productDescription || "Sin descripción"}
-                                />
-
-                            </div>
-
-                            <div className="bg-panel rounded-2xl shadow-md p-6 text-text-primary">
-
-                                <h3 className="text-center text-2xl font-medium mb-6">
-                                    Información del proveedor
-                                </h3>
-
-                                <DetailItem
-                                    label="Proveedor"
-                                    value={inventory.supplierName || "No registrado"}
-                                />
-
-                                <DetailItem
-                                    label="NIT del proveedor"
-                                    value={inventory.supplierNit || "No registrado"}
-                                />
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                <DetailSection title="Descripción">
+                    <p className="whitespace-pre-wrap py-3 text-medium leading-relaxed text-text-primary">
+                        {inventory.productDescription || "Sin descripción"}
+                    </p>
+                </DetailSection>
+            </FormLayout>
+        </FormPage>
     );
 }

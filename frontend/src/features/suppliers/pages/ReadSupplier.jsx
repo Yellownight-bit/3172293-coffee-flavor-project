@@ -1,6 +1,17 @@
 
 import { useEffect, useState } from "react";
-import { Button, DetailItem, StatusSwitch } from "@/shared";
+import { ArrowLeft, Pencil, SearchX, Truck } from "lucide-react";
+import {
+    Button,
+    DetailItem,
+    DetailMedia,
+    DetailSection,
+    DetailStatus,
+    FormLayout,
+    FormPage,
+    PageMessage,
+    StatusSwitch,
+} from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     getAllSuppliers,
@@ -114,185 +125,95 @@ export default function ReadSupplier() {
         }
     };
 
+    const goToList = () => navigate("/dashboard/supplierList");
+
     if (loading) {
-        return (
-            <div className="flex justify-center items-center min-h-screen text-text-primary">
-                Cargando información del proveedor...
-            </div>
-        );
+        return <PageMessage loading title="Cargando información del proveedor..." />;
     }
 
     if (!supplier) {
         return (
-            <div className="flex flex-col justify-center items-center min-h-screen gap-4 text-text-primary">
-                <p>No se encontró el proveedor con ID {id}.</p>
-
-                <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => navigate("/dashboard/supplierList")}
-                >
-                    ← Atrás
-                </Button>
-            </div>
+            <PageMessage
+                icon={SearchX}
+                title="No encontramos este proveedor"
+                description={`No existe un proveedor con ID ${id}.`}
+                actionLabel="Volver a proveedores"
+                actionIcon={ArrowLeft}
+                onAction={goToList}
+            />
         );
     }
 
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-panel shadow-lg">
-
-            <div className="flex-1 p-6 flex justify-center items-center">
-
-                <div className="w-full max-w-6xl rounded-3xl shadow-lg p-8 relative text-text-primary border-2 border-border">
-
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => navigate("/dashboard/supplierList")}
+        <FormPage
+            title="Perfil del proveedor"
+            description="Consulta los datos de contacto y los productos que suministra."
+            icon={Truck}
+            onBack={goToList}
+            actions={
+                <Button
+                    variant="primary"
+                    onClick={() => navigate(`/UpdateSupplier/${supplier.id}`)}
+                    disabled={!canUpdateSupplier}
+                >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar
+                </Button>
+            }
+        >
+            <FormLayout
+                media={
+                    <DetailMedia
+                        imageUrl={getImageUrl(supplier.supplierImage)}
+                        alt={`Imagen de ${supplier.companyName}`}
+                        title={supplier.companyName}
+                        subtitle={`${supplier.documentType || "Documento"} ${supplier.documentNumber || ""}`.trim()}
+                    />
+                }
+                side={
+                    <DetailStatus
+                        active={supplier.status}
+                        activeText="Proveedor activo"
+                        inactiveText="Proveedor desactivado"
                     >
-                        ← Atrás
-                    </Button>
+                        <StatusSwitch
+                            checked={supplier.status}
+                            onChange={handleStatusChange}
+                            disabled={!canDisableSupplier}
+                            label="Estado del proveedor"
+                        />
+                    </DetailStatus>
+                }
+            >
+                <DetailSection title="Datos de contacto">
+                    <DetailItem label="Tipo de documento" value={supplier.documentType} />
+                    <DetailItem label="Número de documento" value={supplier.documentNumber} />
+                    <DetailItem label="Dirección" value={supplier.supplierAddress} />
+                    <DetailItem label="Teléfono" value={supplier.supplierPhone} />
+                    <DetailItem label="Correo electrónico" value={supplier.supplierEmail} />
+                </DetailSection>
 
-                    <div className="flex items-center gap-3 mb-8 mt-8 border-b border-border-strong pb-3">
-
-                        <div className="text-4xl">
-                            🏢
-                        </div>
-
-                        <h2 className="text-2xl font-bold uppercase text-text-primary">
-                            Perfil de Proveedor
-                        </h2>
-
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-10">
-
-                        <div className="flex flex-col items-center">
-
-                            <div className="w-64 h-72 rounded-xl overflow-hidden border-4 border-panel shadow-md flex items-center justify-center bg-surface">
-
-                                {supplier.supplierImage ? (
-                                    <img
-                                        src={getImageUrl(supplier.supplierImage)}
-                                        alt={`Imagen de ${supplier.companyName}`}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <span className="text-7xl font-bold text-text-secondary uppercase">
-                                        {supplier.companyName?.trim().slice(0, 2)}
-                                    </span>
-                                )}
-
-                            </div>
-
-                            <h3 className="mt-5 text-xl font-bold text-text-primary">
-                                {supplier.companyName}
-                            </h3>
-
-                            <div className="w-full border-b border-border-strong my-5" />
-
-                            <div className="flex items-center gap-3">
-
-                                <span className="font-semibold text-text-primary">
-                                    Estado
-                                </span>
-
-                                <StatusSwitch
-                                    checked={supplier.status}
-                                    onChange={handleStatusChange}
-                                    disabled={!canDisableSupplier}
-                                />
-
-                            </div>
-
-                            <div className="flex justify-center mt-8">
-
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    onClick={() => navigate(`/UpdateSupplier/${supplier.id}`)}
-                                    disabled={!canUpdateSupplier}
+                <DetailSection title="Productos que suministra">
+                    {supplier.productTypes.length > 0 ? (
+                        <ul className="flex flex-wrap gap-2 py-3">
+                            {supplier.productTypes.map((product, index) => (
+                                <li
+                                    key={index}
+                                    className="rounded-full border border-border-soft bg-panel-muted px-3 py-1.5 text-small text-text-primary"
                                 >
-                                    Editar
-                                </Button>
-
-                            </div>
-
-                        </div>
-
-                        <div className="flex flex-col gap-6">
-
-                            <div className="bg-panel rounded-2xl shadow-md p-8 text-text-primary">
-
-                                <DetailItem
-                                    label="Tipo de documento"
-                                    value={supplier.documentType}
-                                />
-
-                                <DetailItem
-                                    label="Número de documento"
-                                    value={supplier.documentNumber}
-                                />
-
-                                <DetailItem
-                                    label="Nombre de la compañía"
-                                    value={supplier.companyName}
-                                />
-
-                                <DetailItem
-                                    label="Dirección"
-                                    value={supplier.supplierAddress}
-                                />
-
-                                <DetailItem
-                                    label="Teléfono"
-                                    value={supplier.supplierPhone}
-                                />
-
-                                <DetailItem
-                                    label="Correo electrónico"
-                                    value={supplier.supplierEmail}
-                                />
-
-                            </div>
-
-                            <div className="bg-panel rounded-2xl shadow-md p-6 text-text-primary">
-
-                                <h3 className="text-center text-2xl font-medium mb-6">
-                                    Productos que suministra
-                                </h3>
-
-                                <div className="flex justify-center gap-6 flex-wrap">
-
-                                    {supplier.productTypes.length > 0 ? (
-                                        supplier.productTypes.map((product, index) => (
-                                            <span
-                                                key={index}
-                                                className="px-6 py-2 rounded-full bg-accent-soft border border-border-strong text-sm font-medium"
-                                            >
-                                                {typeof product === "string"
-                                                    ? product
-                                                    : product.productName || product.product_name || product.name || "Producto"}
-                                            </span>
-                                        ))
-                                    ) : (
-                                        <span className="text-text-muted">
-                                            No hay productos registrados.
-                                        </span>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
+                                    {typeof product === "string"
+                                        ? product
+                                        : product.productName || product.product_name || product.name || "Producto"}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="py-3 text-medium italic text-text-muted">
+                            No hay productos registrados.
+                        </p>
+                    )}
+                </DetailSection>
+            </FormLayout>
+        </FormPage>
     );
 }

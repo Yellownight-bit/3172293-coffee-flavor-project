@@ -1,6 +1,6 @@
 // Componente FormPage
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import Button from "../components/Button";
 
@@ -119,5 +119,84 @@ export function FormActions({ children }) {
     <div className="flex flex-col-reverse gap-3 border-t border-border-soft pt-6 sm:flex-row sm:justify-end">
       {children}
     </div>
+  );
+}
+
+// ================== VISTAS DE DETALLE ==================
+// Se usan dentro de FormLayout: DetailMedia en `media`, DetailStatus en `side`
+// y DetailSection (con filas DetailItem) en el panel de datos.
+
+// Imagen 1:1 del registro con su nombre. Si no hay imagen o no carga, muestra las iniciales.
+export function DetailMedia({ imageUrl, alt, title, subtitle }) {
+  const [imageError, setImageError] = useState(false);
+
+  return (
+    <div className="flex flex-col items-center gap-4 text-center">
+      <div className="flex aspect-square w-full max-w-60 items-center justify-center overflow-hidden rounded-xl bg-panel-muted">
+        {imageUrl && !imageError ? (
+          <img
+            src={imageUrl}
+            alt={alt}
+            className="h-full w-full object-cover"
+            onError={() => setImageError(true)}
+          />
+        ) : (
+          <span aria-hidden="true" className="text-display font-heading uppercase text-text-secondary">
+            {title?.trim().slice(0, 2)}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <h2 className="text-subtitle font-heading text-text-primary">{title}</h2>
+
+        {subtitle && (
+          <p className="mt-1 text-medium text-text-secondary">{subtitle}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Estado del registro. Con children (ej. StatusSwitch) se puede cambiar;
+// sin children se muestra solo como punto de color y texto.
+export function DetailStatus({ active, activeText, inactiveText, children }) {
+  const text = active ? activeText : inactiveText;
+
+  return (
+    <div className="flex min-h-12 items-center justify-between gap-4">
+      <div>
+        <p className="text-medium font-semibold text-text-primary">Estado</p>
+        {children && <p className="text-small text-text-secondary">{text}</p>}
+      </div>
+
+      {children || (
+        <span className="inline-flex items-center gap-2 text-medium text-text-primary">
+          <span
+            aria-hidden="true"
+            className={`size-2.5 rounded-full ${active ? "bg-success" : "bg-border-strong"}`}
+          />
+          {text}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// Grupo de datos con rótulo compacto (mismo estilo que FormSection).
+export function DetailSection({ title, children }) {
+  const titleId = useId();
+
+  return (
+    <section aria-labelledby={titleId}>
+      <h2
+        id={titleId}
+        className="text-small font-semibold uppercase tracking-wide text-text-secondary"
+      >
+        {title}
+      </h2>
+
+      <div className="mt-2">{children}</div>
+    </section>
   );
 }

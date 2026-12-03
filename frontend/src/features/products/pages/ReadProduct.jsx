@@ -1,7 +1,16 @@
 
 import { useEffect, useState } from "react";
-import { Button, DetailItem } from "@/shared";
-import { ArrowLeft } from "lucide-react";
+import {
+    Button,
+    DetailItem,
+    DetailMedia,
+    DetailSection,
+    DetailStatus,
+    FormLayout,
+    FormPage,
+    PageMessage,
+} from "@/shared";
+import { ArrowLeft, Package, PackageX, Pencil } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllProducts } from "../services/productServices";
 import { checkUserPermission } from "@/features/access/services/permissionService";
@@ -26,7 +35,7 @@ export default function ReadProduct() {
                 );
 
                 if (!foundProduct) {
-                    setError("No se encontró el producto.");
+                    setError(`No existe un producto con ID ${id}.`);
                     return;
                 }
 
@@ -61,30 +70,22 @@ export default function ReadProduct() {
         }).format(Number(price || 0));
     };
 
+    const goToList = () => navigate("/dashboard/productList");
+
     if (loading) {
-        return (
-            <div className="flex-1 flex justify-center items-center p-6">
-                <p>Cargando producto...</p>
-            </div>
-        );
+        return <PageMessage loading title="Cargando producto..." />;
     }
 
     if (error || !product) {
         return (
-            <div className="flex-1 flex flex-col justify-center items-center gap-4 p-6">
-                <p className="text-error">
-                    {error || "Producto no encontrado."}
-                </p>
-                <Button
-                    variant="cancel"
-                    size="sm"
-                    type="button"
-                    onClick={() => navigate("/dashboard/productList")}
-                >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    Atrás
-                </Button>
-            </div>
+            <PageMessage
+                icon={PackageX}
+                title="No encontramos este producto"
+                description={error || `No existe un producto con ID ${id}.`}
+                actionLabel="Volver a productos"
+                actionIcon={ArrowLeft}
+                onAction={goToList}
+            />
         );
     }
 
@@ -97,127 +98,53 @@ export default function ReadProduct() {
             : `${imageBaseUrl}${product.product_image.startsWith("/") ? "" : "/"}${product.product_image}`
         : null;
 
-    const status = product.activo ? "Disponible" : "No disponible";
-
     return (
-        <div className="flex-1 p-6 flex justify-center items-center">
-            <div className="w-full max-w-6xl bg-gradient-to-b from-gradient-start to-gradient-end rounded-3xl shadow-lg p-8 relative">
-
+        <FormPage
+            title="Detalle del producto"
+            description="Consulta el precio, el stock y el proveedor del producto."
+            icon={Package}
+            onBack={goToList}
+            actions={
                 <Button
-                    variant="cancel"
-                    size="sm"
-                    type="button"
-                    onClick={() => navigate("/dashboard/productList")}
+                    variant="primary"
+                    onClick={() => navigate(`/UpdateProduct/${product.id}`)}
+                    disabled={!canUpdateProduct}
                 >
-                    <ArrowLeft aria-hidden="true" className="size-4" />
-                    Atrás
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar
                 </Button>
+            }
+        >
+            <FormLayout
+                media={
+                    <DetailMedia
+                        imageUrl={productImage}
+                        alt={product.product_name}
+                        title={product.product_name}
+                        subtitle={product.product_category}
+                    />
+                }
+                side={
+                    <DetailStatus
+                        active={product.activo}
+                        activeText="Disponible"
+                        inactiveText="No disponible"
+                    />
+                }
+            >
+                <DetailSection title="Datos del producto">
+                    <DetailItem label="Código del producto" value={product.product_code} />
+                    <DetailItem label="Precio" value={formatPrice(product.product_price)} />
+                    <DetailItem label="Stock disponible" value={product.product_quantity} />
+                    <DetailItem label="Proveedor" value={product.supplier_name} fallback="Sin proveedor" />
+                </DetailSection>
 
-                <div className="flex items-center gap-3 mb-8 mt-8 border-b border-brand-strong pb-3">
-                    <div className="text-4xl">
-                        🍽️
-                    </div>
-
-                    <h2 className="text-2xl font-bold uppercase text-brand-strong">
-                        Visualizar producto
-                    </h2>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-10">
-
-                    <div className="flex flex-col items-center">
-
-                        <div className="w-64 h-72 rounded-xl overflow-hidden border-4 border-panel shadow-md bg-panel flex items-center justify-center">
-                            {productImage ? (
-                                <img
-                                    src={productImage}
-                                    alt={product.product_name}
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <span className="text-text-muted">
-                                    Sin imagen disponible
-                                </span>
-                            )}
-                        </div>
-
-                        <h3 className="mt-5 text-xl font-bold text-text-primary">
-                            {product.product_name}
-                        </h3>
-
-                        <div className="w-full border-b border-brand-strong my-5" />
-
-                        <div className="flex items-center gap-3">
-                            <span className="font-semibold">
-                                Estado
-                            </span>
-
-                            <span
-                                className={`${
-                                    product.activo
-                                        ? "bg-success"
-                                        : "bg-error"
-                                } text-on-brand px-4 py-1 rounded-full text-sm font-semibold`}
-                            >
-                                {status}
-                            </span>
-                        </div>
-
-                        <div className="flex justify-center mt-8">
-                             <Button
-                                size="sm"
-                                variant="primary"
-                                onClick={() => navigate(`/UpdateProduct/${product.id}`)}
-                                disabled={!canUpdateProduct}
-                            >
-                                Editar
-                            </Button>
-
-                        </div>
-
-                    </div>
-
-                    <div className="bg-panel rounded-2xl shadow-md p-8 grid">
-
-                        <DetailItem
-                            label="Nombre del producto"
-                            value={product.product_name}
-                        />
-
-                        <DetailItem
-                            label="Precio"
-                            value={formatPrice(product.product_price)}
-                        />
-
-                        <DetailItem
-                            label="Categoría"
-                            value={product.product_category}
-                        />
-
-                        <DetailItem
-                            label="Descripción"
-                            value={product.product_description || "Sin descripción"}
-                        />
-
-                        <DetailItem
-                            label="Código del producto"
-                            value={product.product_code}
-                        />
-
-                        <DetailItem
-                            label="Stock disponible"
-                            value={product.product_quantity}
-                        />
-
-                        <DetailItem
-                            label="Proveedor"
-                            value={product.supplier_name || "Sin proveedor"}
-                        />
-
-                    </div>
-
-                </div>
-            </div>
-        </div>
+                <DetailSection title="Descripción">
+                    <p className="whitespace-pre-wrap py-3 text-medium leading-relaxed text-text-primary">
+                        {product.product_description || "Sin descripción"}
+                    </p>
+                </DetailSection>
+            </FormLayout>
+        </FormPage>
     );
 }

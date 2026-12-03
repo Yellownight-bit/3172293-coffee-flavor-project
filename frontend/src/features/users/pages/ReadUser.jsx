@@ -4,6 +4,9 @@ import { ArrowLeft, Pencil, UserRound, UserX } from "lucide-react";
 import {
     Button,
     DetailItem,
+    DetailMedia,
+    DetailSection,
+    DetailStatus,
     FormLayout,
     FormPage,
     PageMessage,
@@ -26,7 +29,6 @@ export default function ReadUser() {
     const [loading, setLoading] = useState(true);
     const [canDisableUser, setCanDisableUser] = useState(false);
     const [canUpdateUser, setCanUpdateUser] = useState(false);
-    const [imageError, setImageError] = useState(false);
 
     const goToList = () => navigate("/dashboard/userList");
 
@@ -99,8 +101,6 @@ export default function ReadUser() {
 
     }, [id]);
 
-    const imageUrl = getImageUrl(user?.userImage);
-
     const handleStatusChange = async (value) => {
         try {
             await updateStatusSwitch(user.id, value);
@@ -151,74 +151,36 @@ export default function ReadUser() {
         >
             <FormLayout
                 media={
-                    <div className="flex flex-col items-center gap-4 text-center">
-                        <div className="flex aspect-square w-full max-w-60 items-center justify-center overflow-hidden rounded-xl bg-panel-muted">
-                            {imageUrl && !imageError ? (
-                                <img
-                                    src={imageUrl}
-                                    alt={`Fotografía de ${user.userName}`}
-                                    className="h-full w-full object-cover"
-                                    onError={() => setImageError(true)}
-                                />
-                            ) : (
-                                <span
-                                    aria-hidden="true"
-                                    className="text-display font-heading uppercase text-text-secondary"
-                                >
-                                    {user.userName?.trim().slice(0, 2)}
-                                </span>
-                            )}
-                        </div>
-
-                        <div>
-                            <h2 className="text-subtitle font-heading text-text-primary">
-                                {user.userName}
-                            </h2>
-
-                            <p className="mt-1 text-medium capitalize text-text-secondary">
-                                {user.userType}
-                            </p>
-                        </div>
-                    </div>
+                    <DetailMedia
+                        imageUrl={getImageUrl(user.userImage)}
+                        alt={`Fotografía de ${user.userName}`}
+                        title={user.userName}
+                        subtitle={user.userType}
+                    />
                 }
                 side={
-                    <div className="flex min-h-12 items-center justify-between gap-4">
-                        <div>
-                            <p className="text-medium font-semibold text-text-primary">
-                                Estado
-                            </p>
-
-                            <p className="text-small text-text-secondary">
-                                {user.status ? "Cuenta activa" : "Cuenta desactivada"}
-                            </p>
-                        </div>
-
+                    <DetailStatus
+                        active={user.status}
+                        activeText="Cuenta activa"
+                        inactiveText="Cuenta desactivada"
+                    >
                         <StatusSwitch
                             checked={user.status}
                             onChange={handleStatusChange}
                             disabled={!canDisableUser}
                             label="Estado de la cuenta"
                         />
-                    </div>
+                    </DetailStatus>
                 }
             >
-                <section aria-labelledby="user-data-title">
-                    <h2
-                        id="user-data-title"
-                        className="text-small font-semibold uppercase tracking-wide text-text-secondary"
-                    >
-                        Datos de la cuenta
-                    </h2>
-
-                    <div className="mt-2">
-                        <DetailItem label="Tipo de documento" value={user.documentType} />
-                        <DetailItem label="Número de documento" value={user.documentNumber} />
-                        <DetailItem label="Correo electrónico" value={user.userEmail} />
-                        <DetailItem label="Número telefónico" value={user.userPhone} />
-                        <DetailItem label="Dirección" value={user.address} />
-                        <DetailItem label="Fecha de registro" value={user.startDate} />
-                    </div>
-                </section>
+                <DetailSection title="Datos de la cuenta">
+                    <DetailItem label="Tipo de documento" value={user.documentType} />
+                    <DetailItem label="Número de documento" value={user.documentNumber} />
+                    <DetailItem label="Correo electrónico" value={user.userEmail} />
+                    <DetailItem label="Número telefónico" value={user.userPhone} />
+                    <DetailItem label="Dirección" value={user.address} />
+                    <DetailItem label="Fecha de registro" value={user.startDate} />
+                </DetailSection>
             </FormLayout>
         </FormPage>
     );

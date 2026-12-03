@@ -13,15 +13,6 @@
     }
 }
 
-/* Fondos con imagen: en tema oscuro la foto se oscurece para que no deslumbre ni compita con el contenido.
-   Se usa agregando la clase bg-image-themed al elemento que tiene el backgroundImage */
-@layer components {
-    .dark .bg-image-themed {
-        background-color: color-mix(in srgb, var(--semantic-overlay) 60%, transparent);
-        background-blend-mode: multiply;
-    }
-}
-
 @theme {
     /* ========Brand========= */
 

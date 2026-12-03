@@ -57,7 +57,7 @@ export function generateOrderReceipt({
     ]),
     theme: "plain",
     styles: { fontSize: 7, cellPadding: 1 },
-    headStyles: { fontStyle: "bold", textColor: getTokenColor("--color-primary-950") },
+    headStyles: { fontStyle: "bold", textColor: getTokenColor("--color-primary-800") },
     columnStyles: { 1: { halign: "center" }, 2: { halign: "right" } },
     margin: { left: 6, right: 6 },
   });

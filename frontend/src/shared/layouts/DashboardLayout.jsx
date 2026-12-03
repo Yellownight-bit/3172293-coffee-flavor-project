@@ -1,21 +1,13 @@
 // Layout del panel
 // - Enlace "Saltar al contenido" (visible solo al usar Tab).
 // - Navbar fuera de <main> para separar las zonas de la página.
-// - Imagen de fondo que se oscurece en tema oscuro (bg-image-themed).
+// - Fondo sólido del tema: sin fotos, para que nada compita con el contenido.
 import { Outlet } from "react-router-dom";
 import { Navbar } from "@/shared";
-import restaurant from "@/assets/images/restaurant.jpg";
 
 export default function DashboardLayout() {
   return (
-    <div
-      className="min-h-screen w-full bg-image-themed"
-      style={{
-        backgroundImage: `url(${restaurant})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
+    <div className="min-h-screen w-full bg-background">
       <a
         href="#contenido"
         className="

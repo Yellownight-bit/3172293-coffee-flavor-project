@@ -75,11 +75,10 @@ export default function InventoryListPage() {
             <div
                 className="
                     rounded-2xl
-                    bg-panel/80
-                    backdrop-blur-md
+                    bg-panel
                     shadow-lg
                     p-6
-                    border border-panel/40
+                    border border-border-soft
                 "
             >
                 <div className="flex items-center justify-between mb-6">

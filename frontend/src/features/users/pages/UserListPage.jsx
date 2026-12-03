@@ -90,11 +90,10 @@ export default function UserListPage() {
       <div
         className="
           rounded-2xl
-          bg-panel/80
-          backdrop-blur-md
+          bg-panel
           shadow-lg
           p-6
-          border border-panel/40
+          border border-border-soft
         "
       >
         <div className="flex justify-between items-center mb-6">

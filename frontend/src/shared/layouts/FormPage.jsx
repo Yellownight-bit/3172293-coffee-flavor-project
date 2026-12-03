@@ -20,7 +20,7 @@ export default function FormPage({
     <div className="p-4 sm:p-6">
       <section
         aria-labelledby="form-page-title"
-        className="mx-auto w-full max-w-6xl min-w-0 rounded-2xl border border-panel/40 bg-panel/80 p-4 text-text-primary shadow-lg backdrop-blur-md sm:p-6"
+        className="mx-auto w-full max-w-6xl min-w-0 rounded-2xl border border-border-soft bg-panel p-4 text-text-primary shadow-lg sm:p-6"
       >
         {onBack && (
           <Button variant="cancel" size="sm" onClick={onBack}>

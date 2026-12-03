@@ -216,7 +216,7 @@ export default function MyProfile() {
 
   return (
     <div className="p-6">
-      <div className="mx-auto w-full max-w-6xl rounded-2xl border border-panel/40 bg-panel/80 p-6 text-text-primary shadow-lg backdrop-blur-md">
+      <div className="mx-auto w-full max-w-6xl rounded-2xl border border-border-soft bg-panel p-6 text-text-primary shadow-lg">
 
         {/* Encabezado */}
         <header className="mb-6">

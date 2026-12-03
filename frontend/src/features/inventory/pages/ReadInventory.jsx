@@ -125,7 +125,7 @@ export default function ReadInventory() {
     const status = inventory.status ? "Activo" : "Inactivo";
 
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-panel/80 backdrop-blur-md shadow-lg">
+        <div className="min-h-screen flex flex-col font-sans bg-panel shadow-lg">
             <div className="flex-1 p-6 flex justify-center items-center">
                 <div className="w-full max-w-6xl rounded-3xl shadow-lg p-8 relative text-text-primary border-2 border-border">
 

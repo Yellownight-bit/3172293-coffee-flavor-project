@@ -16,6 +16,7 @@ export { default as ImageDropzone } from "./components/ImageDropzone";
 export { default as Card } from "./components/Card";
 export { default as ListReportModal } from "./components/ListReportModal";
 export { default as DetailItem } from "./components/DetailItem";
+export { default as PageMessage } from "./components/PageMessage";
 export { default as CheckboxGroup } from "./components/CheckboxGroup";
 export { default as ProtectedRoute } from "./components/auth/ProtectedRoute";
 

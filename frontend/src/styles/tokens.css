@@ -84,29 +84,6 @@
     --color-blue-900: #0F3771;
     --color-blue-950: #062450;
 
-    /* Cream color (final del degradado de las tarjetas) */
-    --color-cream: #FCDFA6;
-
-    /* Dark color (neutros del tema oscuro) */
-    --color-dark-900: #111827;
-    --color-dark-800: #1F2937;
-    --color-dark-700: #374151;
-    --color-dark-600: #4B5563;
-    --color-dark-500: #6B7280;
-    --color-dark-400: #9CA3AF;
-    --color-dark-200: #E5E7EB;
-    --color-dark-100: #F3F4F6;
-    --color-dark-50:  #F9FAFB;
-
-    /* Brown color (tonos de marca suaves del tema oscuro) */
-    --color-brown-900: #292524;
-    --color-brown-800: #63351F;
-    --color-brown-700: #79452B;
-
-    /* Wine color (tonos de error suaves del tema oscuro) */
-    --color-wine-900: #451A1A;
-    --color-wine-800: #5C2323;
-
     /* Font Family */
     --main-font: helvetica, Arial, sans-serif;
     --secundary-font: Helvetica, Arial;

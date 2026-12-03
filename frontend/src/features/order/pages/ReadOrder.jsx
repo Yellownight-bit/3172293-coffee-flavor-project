@@ -267,7 +267,7 @@ export default function ReadOrder() {
     }
 
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-panel/80 backdrop-blur-md shadow-lg">
+        <div className="min-h-screen flex flex-col font-sans bg-panel shadow-lg">
 
             <div className="flex-1 p-6 flex justify-center items-center">
 

@@ -133,7 +133,7 @@ export default function OrderListPage() {
 
     return (
         <div className="p-6">
-            <div className="rounded-2xl border border-panel/40 bg-panel/80 p-6 text-text-primary shadow-lg backdrop-blur-md">
+            <div className="rounded-2xl border border-border-soft bg-panel p-6 text-text-primary shadow-lg">
                 <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
                     <h1 className="text-title font-heading">
                         Listado de órdenes

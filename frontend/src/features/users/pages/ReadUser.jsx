@@ -1,6 +1,14 @@
 
 import { useEffect, useState } from "react";
-import { Button, DetailItem, StatusSwitch } from "@/shared";
+import { ArrowLeft, Pencil, UserRound, UserX } from "lucide-react";
+import {
+    Button,
+    DetailItem,
+    FormLayout,
+    FormPage,
+    PageMessage,
+    StatusSwitch,
+} from "@/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     getAllUsers,
@@ -18,6 +26,9 @@ export default function ReadUser() {
     const [loading, setLoading] = useState(true);
     const [canDisableUser, setCanDisableUser] = useState(false);
     const [canUpdateUser, setCanUpdateUser] = useState(false);
+    const [imageError, setImageError] = useState(false);
+
+    const goToList = () => navigate("/dashboard/userList");
 
     const getImageUrl = (image) => {
         if (!image) return null;
@@ -88,6 +99,8 @@ export default function ReadUser() {
 
     }, [id]);
 
+    const imageUrl = getImageUrl(user?.userImage);
+
     const handleStatusChange = async (value) => {
         try {
             await updateStatusSwitch(user.id, value);
@@ -103,154 +116,110 @@ export default function ReadUser() {
     };
 
     if (loading) {
-        return (
-            <div className="flex justify-center items-center min-h-screen text-text-primary">
-                Cargando información del usuario...
-            </div>
-        );
+        return <PageMessage loading title="Cargando información del usuario..." />;
     }
 
     if (!user) {
         return (
-            <div className="flex flex-col justify-center items-center min-h-screen gap-4 text-text-primary">
-                <p>No se encontró el usuario con ID {id}.</p>
-
-                <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => navigate("/dashboard/userList")}
-                >
-                    ← Atrás
-                </Button>
-            </div>
+            <PageMessage
+                icon={UserX}
+                title="No encontramos este usuario"
+                description={`No existe un usuario con ID ${id}.`}
+                actionLabel="Volver a usuarios"
+                actionIcon={ArrowLeft}
+                onAction={goToList}
+            />
         );
     }
 
     return (
-        <div className="min-h-screen flex flex-col font-sans bg-panel/80 backdrop-blur-md shadow-lg">
-
-            <div className="flex-1 p-6 flex justify-center items-center">
-
-                <div className="w-full max-w-6xl rounded-3xl shadow-lg p-8 relative text-text-primary border-2 border-border">
-
-                    <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => navigate("/dashboard/userList")}
-                    >
-                        ← Atrás
-                    </Button>
-
-                    <div className="flex items-center gap-3 mb-8 mt-8 border-b border-border-strong pb-3">
-
-                        <div className="text-4xl">
-                            👤
-                        </div>
-
-                        <h2 className="text-2xl font-bold uppercase text-text-primary">
-                            Perfil de Usuario
-                        </h2>
-
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-10">
-
-                        <div className="flex flex-col items-center">
-
-                            <div className="w-64 h-72 rounded-xl overflow-hidden border-4 border-panel shadow-md flex items-center justify-center bg-surface">
-
-                                {user.userImage ? (
-                                    <img
-                                        src={getImageUrl(user.userImage)}
-                                        alt={`Fotografía de ${user.userName}`}
-                                        className="w-full h-full object-cover"
-                                        onError={(e) => {
-                                            e.currentTarget.style.display = "none";
-                                        }}
-                                    />
-                                ) : (
-                                    <span className="text-7xl font-bold text-text-secondary uppercase">
-                                        {user.userName?.trim().slice(0, 2)}
-                                    </span>
-                                )}
-
-                            </div>
-
-                            <h3 className="mt-5 text-xl font-bold text-text-primary">
-                                {user.userName}
-                            </h3>
-
-                            <div className="w-full border-b border-border-strong my-5" />
-
-                            <div className="flex items-center gap-3">
-
-                                <span className="font-semibold text-text-primary">
-                                    Estado
-                                </span>
-
-                                <StatusSwitch
-                                    checked={user.status}
-                                    onChange={handleStatusChange}
-                                    disabled={!canDisableUser}
+        <FormPage
+            title="Perfil de usuario"
+            description="Consulta los datos y el estado de la cuenta."
+            icon={UserRound}
+            onBack={goToList}
+            actions={
+                <Button
+                    variant="primary"
+                    onClick={() => navigate(`/UpdateUser/${id}`)}
+                    disabled={!canUpdateUser}
+                >
+                    <Pencil aria-hidden="true" className="size-4" />
+                    Editar
+                </Button>
+            }
+        >
+            <FormLayout
+                media={
+                    <div className="flex flex-col items-center gap-4 text-center">
+                        <div className="flex aspect-square w-full max-w-60 items-center justify-center overflow-hidden rounded-xl bg-panel-muted">
+                            {imageUrl && !imageError ? (
+                                <img
+                                    src={imageUrl}
+                                    alt={`Fotografía de ${user.userName}`}
+                                    className="h-full w-full object-cover"
+                                    onError={() => setImageError(true)}
                                 />
-
-                            </div>
-
-                            <div className="flex justify-center mt-8">
-
-                                <Button
-                                    size="sm"
-                                    variant="primary"
-                                    onClick={() => navigate(`/UpdateUser/${id}`)}
-                                    disabled={!canUpdateUser}
+                            ) : (
+                                <span
+                                    aria-hidden="true"
+                                    className="text-display font-heading uppercase text-text-secondary"
                                 >
-                                    Editar
-                                </Button>
-
-                            </div>
-
+                                    {user.userName?.trim().slice(0, 2)}
+                                </span>
+                            )}
                         </div>
 
-                        <div className="bg-panel rounded-2xl shadow-md p-8 text-text-primary">
+                        <div>
+                            <h2 className="text-subtitle font-heading text-text-primary">
+                                {user.userName}
+                            </h2>
 
-                            <DetailItem
-                                label="Tipo de documento"
-                                value={user.documentType}
-                            />
-
-                            <DetailItem
-                                label="Número de documento"
-                                value={user.documentNumber}
-                            />
-
-                            <DetailItem
-                                label="Tipo de usuario"
-                                value={user.userType}
-                            />
-
-                            <DetailItem
-                                label="Correo electrónico"
-                                value={user.userEmail}
-                            />
-
-                            <DetailItem
-                                label="Número telefónico"
-                                value={user.userPhone}
-                            />
-
-                            <DetailItem
-                                label="Fecha de registro"
-                                value={user.startDate}
-                            />
-
+                            <p className="mt-1 text-medium capitalize text-text-secondary">
+                                {user.userType}
+                            </p>
                         </div>
-
                     </div>
+                }
+                side={
+                    <div className="flex min-h-12 items-center justify-between gap-4">
+                        <div>
+                            <p className="text-medium font-semibold text-text-primary">
+                                Estado
+                            </p>
 
-                </div>
+                            <p className="text-small text-text-secondary">
+                                {user.status ? "Cuenta activa" : "Cuenta desactivada"}
+                            </p>
+                        </div>
 
-            </div>
+                        <StatusSwitch
+                            checked={user.status}
+                            onChange={handleStatusChange}
+                            disabled={!canDisableUser}
+                            label="Estado de la cuenta"
+                        />
+                    </div>
+                }
+            >
+                <section aria-labelledby="user-data-title">
+                    <h2
+                        id="user-data-title"
+                        className="text-small font-semibold uppercase tracking-wide text-text-secondary"
+                    >
+                        Datos de la cuenta
+                    </h2>
 
-        </div>
+                    <div className="mt-2">
+                        <DetailItem label="Tipo de documento" value={user.documentType} />
+                        <DetailItem label="Número de documento" value={user.documentNumber} />
+                        <DetailItem label="Correo electrónico" value={user.userEmail} />
+                        <DetailItem label="Número telefónico" value={user.userPhone} />
+                        <DetailItem label="Dirección" value={user.address} />
+                        <DetailItem label="Fecha de registro" value={user.startDate} />
+                    </div>
+                </section>
+            </FormLayout>
+        </FormPage>
     );
 }

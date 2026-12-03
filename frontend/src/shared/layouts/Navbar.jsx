@@ -44,19 +44,19 @@ import usePermissions from "@/features/access/hooks/usePermissions";
 // Enlaces principales (barra en escritorio, menú en móvil)
 const NAV_LINKS = [
   { to: "/HomePage", label: "Inicio", icon: House },
-  { to: "/dashboard/access", label: "Permisos", icon: KeyRound },
+  { to: "/dashboard/access", label: "Permisos", icon: KeyRound, adminOnly: true },
   { to: "/dashboard/readMenu", label: "Menú", icon: Utensils },
 ];
 
 // Enlaces del menú desplegable
 const MENU_LINKS = [
-  { to: "/dashboard/userList", label: "Usuarios", icon: Users },
-  { to: "/dashboard/productList", label: "Productos", icon: Package },
-  { to: "/dashboard/inventoryList", label: "Inventario", icon: Boxes },
-  { to: "/dashboard/supplierList", label: "Proveedores", icon: Truck },
-  { to: "/dashboard/orderList", label: "Órdenes", icon: ClipboardList },
+  { to: "/dashboard/userList", label: "Usuarios", icon: Users, permission: "list_user" },
+  { to: "/dashboard/productList", label: "Productos", icon: Package, permission: "list_product" },
+  { to: "/dashboard/inventoryList", label: "Inventario", icon: Boxes, permission: "list_inventory" },
+  { to: "/dashboard/supplierList", label: "Proveedores", icon: Truck, permission: "list_supplier" },
+  { to: "/dashboard/orderList", label: "Órdenes", icon: ClipboardList, permission: "list_order" },
   { to: "/dashboard/kitchen", label: "Cocina", icon: ChefHat, permission: "prepare_order" },
-  { to: "/dashboard/access", label: "Gestión permisos", icon: ShieldCheck },
+  { to: "/dashboard/access", label: "Gestión permisos", icon: ShieldCheck, adminOnly: true },
 ];
 
 const MENU_PERMISSIONS = MENU_LINKS.map((link) => link.permission).filter(Boolean);
@@ -104,9 +104,15 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { permissions } = usePermissions(MENU_PERMISSIONS);
 
-  const menuLinks = MENU_LINKS.filter(
-    (link) => !link.permission || permissions[link.permission]
-  );
+  const isAdmin = sessionStorage.getItem("rol") === "administrador";
+
+  // Solo se muestran los enlaces que el usuario puede abrir
+  const canSee = (link) =>
+    (!link.adminOnly || isAdmin) &&
+    (!link.permission || permissions[link.permission]);
+
+  const navLinks = NAV_LINKS.filter(canSee);
+  const menuLinks = MENU_LINKS.filter(canSee);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -173,7 +179,7 @@ export default function Navbar() {
 
         {/* Enlaces principales (escritorio) */}
         <ul className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+          {navLinks.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink to={to} className={navLinkClass}>
                 <Icon aria-hidden="true" />
@@ -216,7 +222,7 @@ export default function Navbar() {
 
             <DropdownContent>
               {/* En móvil: enlaces principales */}
-              {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+              {navLinks.map(({ to, label, icon: Icon }) => (
                 <DropdownItem key={`m-${to}`} to={to} className="md:hidden">
                   <Icon aria-hidden="true" />
                   {label}

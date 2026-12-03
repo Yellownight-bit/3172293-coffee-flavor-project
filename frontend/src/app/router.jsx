@@ -155,11 +155,46 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      { path: "/dashboard/userRead/:id", element: <ReadUser /> },
-      { path: "/dashboard/supplierRead/:id", element: <ReadSupplier /> },
-      { path: "/dashboard/orderRead/:id", element: <ReadOrder /> },
-      { path: "/dashboard/productRead/:id", element: <ReadProduct /> },
-      { path: "/dashboard/inventoryRead/:id", element: <ReadInventory /> },
+      {
+        path: "/dashboard/userRead/:id",
+        element: (
+          <ProtectedRoute permission="list_user">
+            <ReadUser />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/dashboard/supplierRead/:id",
+        element: (
+          <ProtectedRoute permission="list_supplier">
+            <ReadSupplier />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/dashboard/orderRead/:id",
+        element: (
+          <ProtectedRoute permission="list_order">
+            <ReadOrder />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/dashboard/productRead/:id",
+        element: (
+          <ProtectedRoute permission="list_product">
+            <ReadProduct />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/dashboard/inventoryRead/:id",
+        element: (
+          <ProtectedRoute permission="list_inventory">
+            <ReadInventory />
+          </ProtectedRoute>
+        ),
+      },
       { path: "/dashboard/readMenu", element: <ReadMenu /> },
     ],
   },

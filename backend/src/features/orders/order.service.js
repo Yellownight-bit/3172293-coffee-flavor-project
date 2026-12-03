@@ -1,6 +1,14 @@
 
 import { orderRepository } from "./order.repository.js";
-import { ORDER_STATUS, ORDER_TRANSITIONS, PAYMENT_METHODS } from "./orderStatus.js";
+import {
+  ORDER_STATUS,
+  ORDER_TRANSITIONS,
+  PAYMENT_METHODS,
+  PAYMENT_PROVIDERS,
+} from "./orderStatus.js";
+
+// Número de aprobación del datáfono o referencia del comprobante
+const PAYMENT_REFERENCE_REGEX = /^[A-Za-z0-9-]{4,30}$/;
 import { accessService } from "../access/access.service.js";
 import { AppError } from "../../utils/AppError.js";
 
@@ -96,8 +104,9 @@ export const orderService = {
     });
   },
 
-  // Cobro: solo órdenes entregadas; en efectivo se valida el monto y se calcula el cambio
-  async payOrder(id, { paymentMethod, amountReceived }, user) {
+  // Cobro: solo órdenes entregadas; en efectivo se valida el monto y se calcula el cambio,
+  // con tarjeta o transferencia se exige el proveedor y la referencia
+  async payOrder(id, { paymentMethod, amountReceived, paymentProvider, paymentReference }, user) {
     const order = await orderRepository.findById(id);
 
     if (!order) {
@@ -124,6 +133,8 @@ export const orderService = {
     const total = Number(order.total);
     let received = total;
     let change = 0;
+    let provider = null;
+    let reference = null;
 
     if (paymentMethod === "Efectivo") {
       received = Number(amountReceived);
@@ -133,6 +144,23 @@ export const orderService = {
       }
 
       change = Math.round((received - total) * 100) / 100;
+    } else {
+      provider = String(paymentProvider || "").trim();
+      reference = String(paymentReference || "").trim();
+
+      if (!PAYMENT_PROVIDERS[paymentMethod].includes(provider)) {
+        throw new AppError(
+          paymentMethod === "Tarjeta"
+            ? "Selecciona la franquicia de la tarjeta."
+            : "Selecciona el banco o la app de la transferencia."
+        );
+      }
+
+      if (!PAYMENT_REFERENCE_REGEX.test(reference)) {
+        throw new AppError(
+          "La referencia debe tener entre 4 y 30 letras, números o guiones."
+        );
+      }
     }
 
     return await orderRepository.registerPayment({
@@ -140,6 +168,8 @@ export const orderService = {
       paymentMethod,
       amountReceived: received,
       changeGiven: change,
+      paymentProvider: provider,
+      paymentReference: reference,
       cashierId: user.id,
     });
   },

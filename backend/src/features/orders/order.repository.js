@@ -428,7 +428,15 @@ export const orderRepository = {
   },
 
   // Registra el cobro: solo una orden entregada pasa a pagada
-  async registerPayment({ id, paymentMethod, amountReceived, changeGiven, cashierId }) {
+  async registerPayment({
+    id,
+    paymentMethod,
+    amountReceived,
+    changeGiven,
+    paymentProvider,
+    paymentReference,
+    cashierId,
+  }) {
     const client = await pool.connect();
 
     try {
@@ -443,7 +451,9 @@ export const orderRepository = {
             amount_received = $4,
             change_given = $5,
             paid_at = NOW(),
-            cashier_id = $6
+            cashier_id = $6,
+            payment_provider = $8,
+            payment_reference = $9
           WHERE id = $1
             AND status = $7::text
           RETURNING *;
@@ -456,6 +466,8 @@ export const orderRepository = {
           changeGiven,
           cashierId,
           ORDER_STATUS.DELIVERED,
+          paymentProvider,
+          paymentReference,
         ]
       );
 

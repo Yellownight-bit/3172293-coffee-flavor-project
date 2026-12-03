@@ -100,7 +100,7 @@ export const inventoryColumns = [
                     className="h-10 w-10 rounded object-cover"
                 />
             ) : (
-                <span className="text-sm text-text-muted">
+                <span className="text-small text-text-muted">
                     Sin imagen
                 </span>
             );

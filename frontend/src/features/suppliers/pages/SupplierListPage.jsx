@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
-import { DataTable, Button, ListReportModal } from "@/shared";
+import { Truck } from "lucide-react";
+import { DataTable, Button, FormPage, ListReportModal } from "@/shared";
 import { suppliersColumns } from "../table/SuppliersColumns";
 import { Link } from "react-router-dom";
 import {
@@ -92,22 +93,13 @@ export default function SupplierListPage() {
   );
 
   return (
-    <div className="p-6">
-      <div
-        className="
-          rounded-2xl
-          bg-panel
-          shadow-lg
-          p-6
-          border border-border-soft
-        "
-      >
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-semibold text-text-primary">
-            Listado de proveedores
-          </h1>
-
-          <div className="flex items-center gap-3">
+    <>
+      <FormPage
+        title="Proveedores"
+        description="Consulta y administra los proveedores del restaurante."
+        icon={Truck}
+        actions={
+          <>
             <span
               className={
                 !permissions.report_supplier
@@ -122,11 +114,12 @@ export default function SupplierListPage() {
             >
               <span
                 className={
-                  !permissions.report_supplier ? "pointer-events-none" : ""
+                  `w-full sm:w-auto ${!permissions.report_supplier ? "pointer-events-none" : ""}`
                 }
               >
                 <Button
                   variant="secondary"
+                  className="w-full sm:w-auto"
                   disabled={
                     !permissionsLoaded || !permissions.report_supplier
                   }
@@ -151,10 +144,11 @@ export default function SupplierListPage() {
             >
               <span
                 className={
-                  !permissions.create_supplier ? "pointer-events-none" : ""
+                  `w-full sm:w-auto ${!permissions.create_supplier ? "pointer-events-none" : ""}`
                 }
               >
                 <Link
+                  className="flex w-full sm:w-auto"
                   to={
                     permissions.create_supplier
                       ? "/CreateSupplier"
@@ -168,6 +162,7 @@ export default function SupplierListPage() {
                 >
                   <Button
                     variant="primary"
+                    className="w-full sm:w-auto"
                     disabled={
                       !permissionsLoaded || !permissions.create_supplier
                     }
@@ -177,14 +172,14 @@ export default function SupplierListPage() {
                 </Link>
               </span>
             </span>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         <DataTable
           data={suppliers}
           columns={columns}
         />
-      </div>
+      </FormPage>
 
       <ListReportModal
         isOpen={isReportOpen}
@@ -194,6 +189,6 @@ export default function SupplierListPage() {
         fields={suppliersReportFields}
         filePrefix="suppliers"
       />
-    </div>
+    </>
   );
 }

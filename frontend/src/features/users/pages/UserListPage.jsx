@@ -1,5 +1,6 @@
 
-import { DataTable, Button, ListReportModal } from "@/shared";
+import { Users } from "lucide-react";
+import { DataTable, Button, FormPage, ListReportModal } from "@/shared";
 import { UserColumns } from "../table/UserColumns";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -86,22 +87,13 @@ export default function UserListPage() {
     !permissionsLoaded || !permissions.create_user;
 
   return (
-    <div className="p-6">
-      <div
-        className="
-          rounded-2xl
-          bg-panel
-          shadow-lg
-          p-6
-          border border-border-soft
-        "
-      >
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-xl font-semibold text-text-primary">
-            Listador de Usuarios
-          </h1>
-
-          <div className="flex gap-4">
+    <>
+      <FormPage
+        title="Usuarios"
+        description="Consulta, crea y administra las cuentas del sistema."
+        icon={Users}
+        actions={
+          <>
             <span
               className={`inline-flex ${
                 reportDisabled ? "cursor-not-allowed" : "cursor-pointer"
@@ -112,9 +104,10 @@ export default function UserListPage() {
                   : ""
               }
             >
-              <span className={reportDisabled ? "pointer-events-none" : ""}>
+              <span className={`w-full sm:w-auto ${reportDisabled ? "pointer-events-none" : ""}`}>
+
                 <Button
-                  size="sm"
+                  className="w-full sm:w-auto"
                   variant="secondary"
                   disabled={reportDisabled}
                   onClick={() => {
@@ -138,9 +131,10 @@ export default function UserListPage() {
                   : ""
               }
             >
-              <span className={createDisabled ? "pointer-events-none" : ""}>
+              <span className={`w-full sm:w-auto ${createDisabled ? "pointer-events-none" : ""}`}>
+
                 <Button
-                  size="sm"
+                  className="w-full sm:w-auto"
                   variant="primary"
                   disabled={createDisabled}
                   onClick={() => {
@@ -153,11 +147,11 @@ export default function UserListPage() {
                 </Button>
               </span>
             </span>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         <DataTable data={users} columns={columns} />
-      </div>
+      </FormPage>
 
       <ListReportModal
         isOpen={isReportModalOpen}
@@ -168,6 +162,6 @@ export default function UserListPage() {
         filePrefix="users"
         filter={{ key: "user_document_number", label: "Número de documento" }}
       />
-    </div>
+    </>
   );
 }

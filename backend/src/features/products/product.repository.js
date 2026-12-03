@@ -94,6 +94,27 @@ export const productRepository = {
     return result.rows;
   },
 
+  // Solo los datos que muestra el menú (sin stock, código ni proveedor)
+  async findMenu() {
+    const query = `
+      SELECT
+        id,
+        product_name,
+        product_category,
+        product_price,
+        product_description,
+        product_image,
+        activo
+      FROM products
+      WHERE activo = TRUE
+      ORDER BY id DESC;
+    `;
+
+    const result = await pool.query(query);
+
+    return result.rows;
+  },
+
   async update(id, productData) {
     const {
       productName,

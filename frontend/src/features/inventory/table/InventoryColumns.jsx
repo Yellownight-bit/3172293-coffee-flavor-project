@@ -13,10 +13,6 @@ const getStatus = (item) => {
 
 export const inventoryColumns = [
     {
-        accessorKey: "id",
-        header: "Id",
-    },
-    {
         accessorKey: "product_name",
         header: "Producto",
     },

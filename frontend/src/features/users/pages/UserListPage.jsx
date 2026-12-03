@@ -12,7 +12,7 @@ import { checkUserPermission } from "@/features/access/services/permissionServic
 
 // Campos disponibles en el reporte de usuarios
 const userReportFields = [
-  { key: "id", label: "Id", default: true },
+  { key: "id", label: "Id", default: false },
   { key: "user_name", label: "Nombre", default: true },
   { key: "rol", label: "Rol", default: true },
   { key: "user_email", label: "Email", default: true },

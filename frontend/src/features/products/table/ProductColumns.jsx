@@ -49,6 +49,11 @@ export const productColumns = [
     {
         accessorKey: "product_description",
         header: "Descripción",
+        cell: ({ row }) => (
+            <span title={row.original.product_description} className="line-clamp-2 max-w-xs">
+                {row.original.product_description}
+            </span>
+        ),
     },
     {
         accessorKey: "product_image",

@@ -150,7 +150,7 @@ export default function Navbar() {
       className="w-full border-b border-border-soft bg-surface-alt text-text-primary"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
-        {/* Marca: ícono y nombre en texto (se leen a cualquier tamaño y siguen el tema) */}
+        {/* Marca: ícono y nombre en texto. Entre md y xl solo el ícono, para que quepan los enlaces y el buscador */}
         <Link
           to="/HomePage"
           aria-label="Coffee Flavor - Inicio"
@@ -165,7 +165,7 @@ export default function Navbar() {
 
           <span
             aria-hidden="true"
-            className="whitespace-nowrap text-body leading-none tracking-tight text-text-primary sm:text-subtitle"
+            className="whitespace-nowrap text-body leading-none tracking-tight text-text-primary sm:text-subtitle md:hidden xl:inline"
           >
             <span className="font-heading">Coffee</span> Flavor
           </span>

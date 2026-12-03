@@ -23,7 +23,7 @@ import {
   Headset,
 } from "lucide-react";
 
-import { Button, Input } from "@/shared";
+import { Button, Input, PageMessage } from "@/shared";
 import { getMyProfile } from "../services/userServices.js";
 import { API_URL } from "@/features/config";
 import SupportContact from "@/features/support/components/SupportContact";
@@ -171,46 +171,20 @@ export default function MyProfile() {
 
   // Estado de carga
   if (loading) {
-    return (
-      <div role="status" className="flex min-h-96 flex-col items-center justify-center gap-4 p-6">
-        <div
-          aria-hidden="true"
-          className="size-10 animate-spin rounded-full border-4 border-border border-t-brand"
-        />
-        <p className="text-medium text-text-secondary">Cargando tu perfil...</p>
-      </div>
-    );
+    return <PageMessage loading title="Cargando tu perfil..." />;
   }
 
   // Error al cargar
   if (!user) {
     return (
-      <div className="p-6">
-        <div
-          role="alert"
-          className="mx-auto flex max-w-md flex-col items-center gap-5 rounded-2xl border border-border-soft bg-panel p-8 text-center text-text-primary shadow-lg"
-        >
-          <div
-            aria-hidden="true"
-            className="flex size-16 items-center justify-center rounded-full bg-error-soft text-error"
-          >
-            <UserRound className="size-8" />
-          </div>
-
-          <div>
-            <h1 className="text-subtitle font-heading">
-              No fue posible cargar tu perfil
-            </h1>
-            <p className="mt-2 text-medium text-text-secondary">
-              Ocurrió un problema al consultar tu información.
-            </p>
-          </div>
-
-          <Button variant="primary" onClick={() => navigate("/HomePage")}>
-            Volver al inicio
-          </Button>
-        </div>
-      </div>
+      <PageMessage
+        icon={UserRound}
+        title="No fue posible cargar tu perfil"
+        description="Ocurrió un problema al consultar tu información."
+        actionLabel="Volver al inicio"
+        actionIcon={ArrowLeft}
+        onAction={() => navigate("/HomePage")}
+      />
     );
   }
 
@@ -241,7 +215,7 @@ export default function MyProfile() {
 
           {/* Tarjeta de presentación */}
           <section aria-labelledby="profile-name" className={`${CARD} flex flex-col items-center`}>
-            <div className="flex size-36 items-center justify-center overflow-hidden rounded-full border-4 border-border-soft bg-panel-muted">
+            <div className="flex size-36 items-center justify-center overflow-hidden rounded-full border border-border-soft bg-panel-muted">
               {profileImage && !imageError ? (
                 <img
                   src={profileImage}

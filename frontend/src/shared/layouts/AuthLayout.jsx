@@ -6,7 +6,7 @@
 // La lógica de inicio de sesión (handleSubmit, intentos y roles) no se modifica.
 import { useEffect, useState } from "react";
 import { Outlet, Link, useNavigate } from "react-router-dom";
-import { Users, ShieldCheck, Mail, Lock, ArrowRight } from "lucide-react";
+import { Users, ShieldCheck, Mail, Lock, ArrowRight, Coffee } from "lucide-react";
 
 import { loginSchema } from "@/features/users/schemas/loginSchema";
 import { login } from "@/features/auth/services/authService";
@@ -169,6 +169,19 @@ export default function AuthLayout() {
   return (
     <main className="flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-background p-4 sm:p-6">
       <div className="relative z-10 w-full max-w-[440px]">
+        {/* Marca */}
+        <p className="mb-4 flex items-center justify-center gap-2 text-subtitle leading-none tracking-tight text-text-primary">
+          <span
+            aria-hidden="true"
+            className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand-strong"
+          >
+            <Coffee className="size-6" />
+          </span>
+          <span>
+            <span className="font-heading">Coffee</span> Flavor
+          </span>
+        </p>
+
         {/* Panel */}
         <section className="rounded-2xl border border-border-soft bg-panel p-5 shadow-lg sm:p-7">
           {/* Selector de acceso (botones segmentados) */}
@@ -191,8 +204,8 @@ export default function AuthLayout() {
                     setErrors({});
                   }}
                   className={`
-                    flex min-h-12 items-center justify-center gap-2 rounded-full px-3
-                    text-medium font-medium transition-colors
+                    flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3
+                    text-small font-medium transition-colors sm:text-medium
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring
                     disabled:cursor-not-allowed disabled:opacity-50
                     ${selected
@@ -212,7 +225,7 @@ export default function AuthLayout() {
             <h1 className="font-heading text-title text-text-primary">
               {activeTab === "administracion"
                 ? "Acceso administrativo"
-                : "Iniciar sesión - Coffee Flavor"}
+                : "Iniciar sesión"}
             </h1>
 
             <p className="mt-1 text-medium text-text-secondary">

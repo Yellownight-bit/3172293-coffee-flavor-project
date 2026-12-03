@@ -1,7 +1,7 @@
 
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, Download, Pencil, ReceiptText, SearchX } from "lucide-react";
+import { ArrowLeft, Download, Pencil, Printer, ReceiptText, SearchX } from "lucide-react";
 import {
     Button,
     DetailItem,
@@ -16,7 +16,10 @@ import {
     payOrder,
     updateOrderStatus,
 } from "../services/orderServices.js";
-import { generateOrderReceipt } from "@/shared/services/reports/generateOrderReceipt";
+import {
+    generateOrderReceipt,
+    printOrderReceipt,
+} from "@/shared/services/reports/generateOrderReceipt";
 import PaymentModal from "../components/PaymentModal";
 import { checkUserPermission } from "@/features/access/services/permissionService";
 import {
@@ -28,6 +31,7 @@ import {
 import OrderProgress from "../components/OrderProgress";
 import {
     CASH,
+    PAYMENT_FIELDS,
     ORDER_STATUS,
     ORDER_NEXT_ACTION,
     canCancelOrder,
@@ -101,6 +105,8 @@ export default function ReadOrder() {
                         paymentMethod: orderData.payment_method,
                         amountReceived: orderData.amount_received,
                         changeGiven: orderData.change_given,
+                        paymentProvider: orderData.payment_provider,
+                        paymentReference: orderData.payment_reference,
                         paidAt: orderData.paid_at,
                         createdAt: orderData.created_at
                             ? new Date(orderData.created_at).toLocaleString("es-CO")
@@ -178,6 +184,8 @@ export default function ReadOrder() {
                 paymentMethod: paidOrder.payment_method,
                 amountReceived: paidOrder.amount_received,
                 changeGiven: paidOrder.change_given,
+                paymentProvider: paidOrder.payment_provider,
+                paymentReference: paidOrder.payment_reference,
                 paidAt: paidOrder.paid_at,
             }));
 
@@ -185,7 +193,7 @@ export default function ReadOrder() {
 
             await showSuccessAlert({
                 title: "Pago registrado",
-                text: `La orden #${order.id} quedó pagada. Ya puedes descargar el recibo.`,
+                text: `La orden #${order.id} quedó pagada. Ya puedes imprimir o descargar el recibo.`,
             });
         } catch (error) {
             console.error("Error al registrar el pago:", error);
@@ -199,19 +207,23 @@ export default function ReadOrder() {
         }
     };
 
-    const handleDownloadReceipt = () => {
-        generateOrderReceipt({
-            id: order.id,
-            tableNumber: order.tableNumber,
-            waiter: order.waiter,
-            dishes: order.dishes,
-            total: order.total,
-            paymentMethod: order.paymentMethod,
-            amountReceived: order.amountReceived,
-            changeGiven: order.changeGiven,
-            paidAt: order.paidAt,
-        });
-    };
+    const getReceiptData = () => ({
+        id: order.id,
+        tableNumber: order.tableNumber,
+        waiter: order.waiter,
+        dishes: order.dishes,
+        total: order.total,
+        paymentMethod: order.paymentMethod,
+        amountReceived: order.amountReceived,
+        changeGiven: order.changeGiven,
+        paymentProvider: order.paymentProvider,
+        paymentReference: order.paymentReference,
+        paidAt: order.paidAt,
+    });
+
+    const handlePrintReceipt = () => printOrderReceipt(getReceiptData());
+
+    const handleDownloadReceipt = () => generateOrderReceipt(getReceiptData());
 
     // Acción crítica: se pide confirmación antes de avanzar la orden
     const handleNextStep = async () => {
@@ -297,21 +309,46 @@ export default function ReadOrder() {
                     </>
                 )}
 
+                {PAYMENT_FIELDS[order.paymentMethod] && order.paymentProvider && (
+                    <>
+                        <DetailItem
+                            label={PAYMENT_FIELDS[order.paymentMethod].provider}
+                            value={order.paymentProvider}
+                        />
+                        <DetailItem
+                            label={PAYMENT_FIELDS[order.paymentMethod].reference}
+                            value={order.paymentReference}
+                        />
+                    </>
+                )}
+
                 <DetailItem
                     label="Fecha de pago"
                     value={order.paidAt ? new Date(order.paidAt).toLocaleString("es-CO") : ""}
                 />
 
                 {order.paymentMethod && (
-                    <Button
-                        variant="secondary"
-                        type="button"
-                        onClick={handleDownloadReceipt}
-                        className="mt-4 w-full"
-                    >
-                        <Download aria-hidden="true" className="size-4" />
-                        Descargar recibo
-                    </Button>
+                    <div className="mt-4 flex flex-col gap-3">
+                        <Button
+                            variant="primary"
+                            type="button"
+                            onClick={handlePrintReceipt}
+                            className="w-full"
+                        >
+                            <Printer aria-hidden="true" className="size-4" />
+                            Imprimir recibo
+                        </Button>
+
+                        <Button
+                            variant="secondary"
+                            type="button"
+                            onClick={handleDownloadReceipt}
+                            className="w-full"
+                        >
+                            <Download aria-hidden="true" className="size-4" />
+                            Descargar recibo
+                        </Button>
+                    </div>
                 )}
             </DetailSection>
         );

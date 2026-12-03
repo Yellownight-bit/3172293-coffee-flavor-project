@@ -1,12 +1,11 @@
 // Ventana para crear o editar una mesa
 // - Accesible: role="dialog", aria-modal, título ligado, foco al abrir y Escape para cerrar.
-// - Pide el número de la mesa y cuántos puestos tiene.
+// - Pide el número de la mesa y cuántos puestos tiene (2, 4, 6 u 8).
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, Input } from "@/shared";
+import { TABLE_CAPACITIES } from "@/features/order/constants/tableLayout";
 import { createTable, updateTable } from "../services/tableServices";
-
-const MAX_CAPACITY = 12;
 
 const toForm = (table) => ({
   tableNumber: table ? String(table.table_number) : "",
@@ -64,8 +63,8 @@ export default function TableFormModal({ isOpen, table, onClose, onSaved }) {
       newErrors.tableNumber = "Escribe un número entre 1 y 999.";
     }
 
-    if (!isWholeNumber(form.capacity, 1, MAX_CAPACITY)) {
-      newErrors.capacity = `Escribe entre 1 y ${MAX_CAPACITY} puestos.`;
+    if (!TABLE_CAPACITIES.includes(Number(form.capacity))) {
+      newErrors.capacity = "Elige cuántos puestos tiene la mesa.";
     }
 
     setErrors(newErrors);
@@ -127,19 +126,42 @@ export default function TableFormModal({ isOpen, table, onClose, onSaved }) {
             error={errors.tableNumber}
           />
 
-          <Input
-            label="Capacidad (puestos)"
-            name="capacity"
-            type="number"
-            min={1}
-            max={MAX_CAPACITY}
-            step={1}
-            inputMode="numeric"
-            htmlFor="table-capacity"
-            value={form.capacity}
-            onChange={handleChange}
-            error={errors.capacity}
-          />
+          <fieldset>
+            <legend className="mb-2 text-medium text-text-primary">Puestos</legend>
+
+            <div className="grid grid-cols-4 gap-2">
+              {TABLE_CAPACITIES.map((seats) => {
+                const checked = form.capacity === String(seats);
+
+                return (
+                  <label
+                    key={seats}
+                    className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border-2 text-medium font-heading transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring ${
+                      checked
+                        ? "border-brand-strong bg-brand-subtle text-brand-strong"
+                        : "border-border text-text-secondary hover:bg-panel-muted"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="capacity"
+                      value={String(seats)}
+                      checked={checked}
+                      onChange={handleChange}
+                      className="sr-only"
+                    />
+                    {seats}
+                  </label>
+                );
+              })}
+            </div>
+
+            {errors.capacity && (
+              <p role="alert" className="mt-2 text-small text-error">
+                {errors.capacity}
+              </p>
+            )}
+          </fieldset>
         </div>
 
         {errors.form && (

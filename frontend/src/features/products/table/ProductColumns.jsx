@@ -84,7 +84,6 @@ export const productColumns = [
                 viewTo={`/dashboard/productRead/${row.original.id}`}
                 editTo={`/UpdateProduct/${row.original.id}`}
                 editPermission="update_product"
-                deletePermission="delete_product"
                 entity="producto"
                 itemName={row.original.product_name}
             />

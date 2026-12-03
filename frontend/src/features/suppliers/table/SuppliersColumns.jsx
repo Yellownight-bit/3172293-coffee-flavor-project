@@ -48,7 +48,6 @@ export const suppliersColumns = (
         viewTo={`/dashboard/supplierRead/${row.original.id}`}
         editTo={`/UpdateSupplier/${row.original.id}`}
         editPermission="update_supplier"
-        deletePermission="delete_supplier"
         entity="proveedor"
         itemName={row.original.supplier_name}
       />

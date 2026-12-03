@@ -110,7 +110,6 @@ export const inventoryColumns = [
                 viewTo={`/dashboard/inventoryRead/${row.original.id}`}
                 editTo={`/UpdateInventory/${row.original.id}`}
                 editPermission="update_inventory"
-                deletePermission="delete_inventory"
                 entity="registro de inventario"
                 itemName={row.original.product_name}
             />

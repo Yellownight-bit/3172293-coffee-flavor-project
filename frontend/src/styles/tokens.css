@@ -4,18 +4,18 @@
     /* Escalas tonales de 50 (más claro) a 950 (más oscuro), con pasos parejos de luminosidad.
        El 500 es el color puro; los tonos 700 en adelante sirven para texto y botones con contraste AA. */
 
-    /* Primary color (Naranja de marca) */
-    --color-primary-50: #FFF4F0;
-    --color-primary-100: #FFE7DE;
-    --color-primary-200: #FED1BE;
-    --color-primary-300: #FEB393;
-    --color-primary-400: #FF8954;
-    --color-primary-500: #FF6600;
-    --color-primary-600: #C9510A;
-    --color-primary-700: #A1410C;
-    --color-primary-800: #7E330C;
-    --color-primary-900: #5E260B;
-    --color-primary-950: #401A08;
+    /* Primary color (Azulado) */
+    --color-primary-50: #F3F7FC;
+    --color-primary-100: #E6EEF8;
+    --color-primary-200: #CFDEF1;
+    --color-primary-300: #B0CAEB;
+    --color-primary-400: #89B1E5;
+    --color-primary-500: #6CA0E2;
+    --color-primary-600: #557EB2;
+    --color-primary-700: #44658E;
+    --color-primary-800: #354F6F;
+    --color-primary-900: #273A53;
+    --color-primary-950: #1A2738;
 
     /* Secondary color (Rojo, estados de error) */
     --color-secondary-50: #FEF4F3;

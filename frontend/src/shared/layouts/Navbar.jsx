@@ -13,6 +13,7 @@ import {
   Boxes,
   Truck,
   ClipboardList,
+  Armchair,
   ChefHat,
   ShieldCheck,
   LogOut,
@@ -55,6 +56,7 @@ const MENU_LINKS = [
   { to: "/dashboard/inventoryList", label: "Inventario", icon: Boxes },
   { to: "/dashboard/supplierList", label: "Proveedores", icon: Truck },
   { to: "/dashboard/orderList", label: "Órdenes", icon: ClipboardList },
+  { to: "/dashboard/tableList", label: "Mesas", icon: Armchair, permission: "list_table" },
   { to: "/dashboard/kitchen", label: "Cocina", icon: ChefHat, permission: "prepare_order" },
   { to: "/dashboard/access", label: "Gestión permisos", icon: ShieldCheck },
 ];

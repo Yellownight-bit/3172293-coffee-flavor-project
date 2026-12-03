@@ -168,6 +168,7 @@ export default function TableManagerModal({ onClose }) {
           table={form.table}
           onClose={() => setForm({ open: false, table: null })}
           onSaved={handleSaved}
+          stacked
         />
       )}
     </div>,

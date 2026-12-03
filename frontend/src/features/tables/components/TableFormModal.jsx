@@ -17,7 +17,7 @@ const isWholeNumber = (value, min, max) => {
   return value !== "" && Number.isInteger(number) && number >= min && number <= max;
 };
 
-export default function TableFormModal({ isOpen, table, onClose, onSaved }) {
+export default function TableFormModal({ isOpen, table, onClose, onSaved, stacked = false }) {
   const titleId = useId();
   const dialogRef = useRef(null);
 
@@ -93,7 +93,9 @@ export default function TableFormModal({ isOpen, table, onClose, onSaved }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-overlay/60 p-4 backdrop-blur-sm"
+      className={`fixed inset-0 z-[120] flex items-center justify-center p-4 ${
+        stacked ? "bg-overlay/20" : "bg-overlay/60 backdrop-blur-sm"
+      }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
@@ -138,7 +140,7 @@ export default function TableFormModal({ isOpen, table, onClose, onSaved }) {
                     key={seats}
                     className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border-2 text-medium font-heading transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring ${
                       checked
-                        ? "border-brand-strong bg-brand-subtle text-brand-strong"
+                        ? "border-brand-strong bg-brand-strong text-on-brand"
                         : "border-border text-text-secondary hover:bg-panel-muted"
                     }`}
                   >

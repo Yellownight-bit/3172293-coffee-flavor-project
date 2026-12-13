@@ -1,2 +1,5 @@
 #Variables de entrono
 .env
+
+# Dependencias
+node_modules/

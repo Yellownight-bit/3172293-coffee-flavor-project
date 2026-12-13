@@ -1,6 +1,6 @@
 
 import { z } from "zod";
-import { fileSchema } from "@/shared/schemas/fileSchema";
+import { optionalFilesSchema } from "@/shared/schemas/fileSchema";
 
 const supplierFields = {
   supplierName: z
@@ -47,7 +47,7 @@ const supplierFields = {
 
   isActive: z.boolean(),
 
-  supplierImage: fileSchema.shape.files.optional(),
+  supplierImage: optionalFilesSchema,
 };
 
 export const supplierSchema = z

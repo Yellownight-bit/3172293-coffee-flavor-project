@@ -1,6 +1,6 @@
 
 import { z } from "zod";
-import { fileSchema } from "@/shared/schemas/fileSchema";
+import { optionalFilesSchema } from "@/shared/schemas/fileSchema";
 
 const passwordSchema = z
   .string()
@@ -57,7 +57,7 @@ const userFields = {
     }
   ),
 
-  userImage: fileSchema.shape.files.optional(),
+  userImage: optionalFilesSchema,
 };
 
 export const userSchema = z

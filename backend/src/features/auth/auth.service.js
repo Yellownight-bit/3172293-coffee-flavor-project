@@ -7,8 +7,15 @@ import { authRepository } from "./auth.repository.js";
 import { AppError } from "../../utils/AppError.js";
 import { transporter } from "../../config/mailer.js";
 
-const MAX_LOGIN_ATTEMPTS = 3;
+// Intentos fallidos desde un mismo origen (IP y correo)
+const MAX_ORIGIN_ATTEMPTS = 3;
+// Intentos fallidos sumando todos los orígenes
+const MAX_ACCOUNT_ATTEMPTS = 10;
 const LOCK_MINUTES = 15;
+const MAX_TRACKED_ORIGINS = 10000;
+
+// Intentos por origen: { attempts, lockedUntil }
+const originAttempts = new Map();
 
 const lockedAccountError = (minutes) =>
     new AppError(
@@ -16,13 +23,66 @@ const lockedAccountError = (minutes) =>
         429
     );
 
+const originKey = (ip, email) =>
+    `${ip}|${String(email || "").trim().toLowerCase()}`;
+
+const originLockMinutes = (key) => {
+    const entry = originAttempts.get(key);
+
+    if (!entry?.lockedUntil) return 0;
+
+    const remaining = entry.lockedUntil - Date.now();
+
+    if (remaining <= 0) {
+        originAttempts.delete(key);
+        return 0;
+    }
+
+    return Math.ceil(remaining / 60000);
+};
+
+// Registra un intento fallido del origen; devuelve true si quedó bloqueado
+const registerOriginFailure = (key) => {
+    if (originAttempts.size >= MAX_TRACKED_ORIGINS) {
+        const now = Date.now();
+
+        for (const [storedKey, entry] of originAttempts) {
+            if (!entry.lockedUntil || entry.lockedUntil <= now) {
+                originAttempts.delete(storedKey);
+            }
+        }
+    }
+
+    const entry = originAttempts.get(key) || { attempts: 0, lockedUntil: null };
+
+    entry.attempts += 1;
+
+    if (entry.attempts >= MAX_ORIGIN_ATTEMPTS) {
+        entry.attempts = 0;
+        entry.lockedUntil = Date.now() + LOCK_MINUTES * 60 * 1000;
+    }
+
+    originAttempts.set(key, entry);
+
+    return Boolean(entry.lockedUntil);
+};
+
 export const authService = {
 
     // Iniciar sesión
-    async login({ email, password, acceptedDataPolicy }) {
+    async login({ email, password, acceptedDataPolicy }, ip) {
+        const key = originKey(ip, email);
+
+        const originMinutes = originLockMinutes(key);
+
+        if (originMinutes > 0) {
+            throw lockedAccountError(originMinutes);
+        }
+
         const user = await authRepository.findByEmail(email);
 
         if (!user) {
+            registerOriginFailure(key);
             throw new AppError("Credenciales inválidas", 401);
         }
 
@@ -35,18 +95,22 @@ export const authService = {
         const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {
+            const originLocked = registerOriginFailure(key);
+
             const { locked } = await authRepository.registerFailedLogin(
                 user.id,
-                MAX_LOGIN_ATTEMPTS,
+                MAX_ACCOUNT_ATTEMPTS,
                 LOCK_MINUTES
             );
 
-            if (locked) {
+            if (originLocked || locked) {
                 throw lockedAccountError(LOCK_MINUTES);
             }
 
             throw new AppError("Credenciales inválidas", 401);
         }
+
+        originAttempts.delete(key);
 
         if (user.failed_login_attempts > 0) {
             await authRepository.resetFailedLogins(user.id);

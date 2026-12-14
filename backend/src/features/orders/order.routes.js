@@ -35,6 +35,13 @@ router.get(
 );
 
 router.get(
+    "/options/tables",
+    authenticateToken,
+    requirePermission("create_order"),
+    orderController.getTableOptions
+);
+
+router.get(
     "/kitchen",
     authenticateToken,
     requirePermission("prepare_order"),

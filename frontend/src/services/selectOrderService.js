@@ -1,14 +1,25 @@
+import { API_URL } from "@/features/config";
+
+// Mesas habilitadas del restaurante (las configura el administrador en "Mesas")
 export const getOrderTables = async () => {
-  return [
-    { value: 1, label: "Mesa 1" },
-    { value: 2, label: "Mesa 2" },
-    { value: 3, label: "Mesa 3" },
-    { value: 4, label: "Mesa 4" },
-    { value: 5, label: "Mesa 5" },
-    { value: 6, label: "Mesa 6" },
-    { value: 7, label: "Mesa 7" },
-    { value: 8, label: "Mesa 8" },
-    { value: 9, label: "Mesa 9" },
-    { value: 10, label: "Mesa 10" },
-  ];
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${API_URL}/orders/options/tables`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al obtener las mesas");
+  }
+
+  return data.map((table) => ({
+    value: table.table_number,
+    label: `Mesa ${table.table_number}`,
+    capacity: table.capacity,
+  }));
 };

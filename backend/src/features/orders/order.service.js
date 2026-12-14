@@ -10,10 +10,13 @@ import {
 // Número de aprobación del datáfono o referencia del comprobante
 const PAYMENT_REFERENCE_REGEX = /^[A-Za-z0-9-]{4,30}$/;
 import { accessService } from "../access/access.service.js";
+import { tableService } from "../tables/table.service.js";
 import { AppError } from "../../utils/AppError.js";
 
 export const orderService = {
   async createOrder(data, user) {
+    await tableService.ensureTableAvailable(data.tableNumber);
+
     const orderData = { ...data, createdBy: user.id };
 
     if (user.rol?.toLowerCase().trim() === "mesero") {
@@ -41,6 +44,10 @@ export const orderService = {
     return await orderRepository.findWaiters();
   },
 
+  async getTables() {
+    return await tableService.getActiveTables();
+  },
+
   // El mesero responsable se asigna al crear y no cambia al editar
   async updateOrder(id, data) {
     const order = await orderRepository.findById(id);
@@ -55,6 +62,8 @@ export const orderService = {
         409
       );
     }
+
+    await tableService.ensureTableAvailable(data.tableNumber);
 
     return await orderRepository.update(id, data);
   },

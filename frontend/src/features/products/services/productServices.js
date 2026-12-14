@@ -66,6 +66,26 @@ export async function getAllProducts() {
   return data;
 }
 
+// Productos activos del menú: los puede ver cualquier usuario con sesión
+export async function getMenuProducts() {
+  const token = sessionStorage.getItem("token");
+
+  const response = await fetch(`${PRODUCTS_URL}/menu`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Error al obtener el menú");
+  }
+
+  return data;
+}
+
 export async function updateProduct(id, productData) {
   const token = sessionStorage.getItem("token");
   const formData = new FormData();

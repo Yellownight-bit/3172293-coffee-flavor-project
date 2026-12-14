@@ -71,7 +71,6 @@ export const orderColumns = [
             : undefined
         }
         editPermission="update_order"
-        deletePermission="delete_order"
         entity="orden"
         itemName={`#${row.original.id}`}
       />

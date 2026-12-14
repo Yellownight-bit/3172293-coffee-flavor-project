@@ -80,6 +80,16 @@ export const orderController = {
     }
   },
 
+  async getTableOptions(req, res) {
+    try {
+      const tables = await orderService.getTables();
+
+      return res.status(200).json(tables);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar las mesas.");
+    }
+  },
+
   async update(req, res) {
     try {
       const { id } = req.params;

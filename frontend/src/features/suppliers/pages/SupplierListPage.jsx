@@ -11,7 +11,7 @@ import {
 import { checkUserPermission } from "@/features/access/services/permissionService";
 
 const suppliersReportFields = [
-  { key: "id", label: "ID", default: true },
+  { key: "id", label: "ID", default: false },
   { key: "supplier_name", label: "Compañía", default: true },
   { key: "supplier_document_number", label: "NIT", default: true },
   { key: "supplier_email", label: "Email", default: true },

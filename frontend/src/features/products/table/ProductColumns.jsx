@@ -7,10 +7,6 @@ const LOW_STOCK_LIMIT = 5;
 
 export const productColumns = [
     {
-        accessorKey: "id",
-        header: "Id",
-    },
-    {
         accessorKey: "product_name",
         header: "Producto",
     },
@@ -88,7 +84,6 @@ export const productColumns = [
                 viewTo={`/dashboard/productRead/${row.original.id}`}
                 editTo={`/UpdateProduct/${row.original.id}`}
                 editPermission="update_product"
-                deletePermission="delete_product"
                 entity="producto"
                 itemName={row.original.product_name}
             />

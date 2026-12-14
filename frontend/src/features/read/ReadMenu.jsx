@@ -17,7 +17,7 @@ import {
 
 import { PageMessage, SearchField, ViewModeToggle } from "@/shared";
 import { API_URL } from "@/features/config";
-import { getAllProducts } from "@/features/products/services/productServices";
+import { getMenuProducts } from "@/features/products/services/productServices";
 
 const imageBaseUrl = API_URL.replace(/\/api\/?$/, "");
 
@@ -188,7 +188,7 @@ export default function ReadMenu() {
 
   // Pide los productos; solo cambia el estado cuando llega la respuesta
   const fetchProducts = () =>
-    getAllProducts()
+    getMenuProducts()
       .then((data) => setProducts(toActiveProducts(data)))
       .catch((error) =>
         setError(error.message || "No fue posible cargar el menú.")

@@ -97,7 +97,23 @@ export const userRepository = {
     async findAll() {
 
         const query = `
-            SELECT *
+            SELECT
+                id,
+                user_name,
+                user_email,
+                confirm_email,
+                user_phone,
+                user_address,
+                user_document_types,
+                user_document_number,
+                user_image,
+                is_staff,
+                is_active,
+                is_superuser,
+                rol,
+                accepted_data_policy,
+                data_policy_accepted_at,
+                created_at
             FROM users
             ORDER BY id ASC;
         `;

@@ -7,7 +7,7 @@ export const authController = {
     // Iniciar sesión
     async login(req, res) {
         try {
-            const result = await authService.login(req.body);
+            const result = await authService.login(req.body, req.ip);
 
             res.status(200).json({
                 message: "Login exitoso",

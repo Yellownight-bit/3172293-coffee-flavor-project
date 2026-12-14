@@ -33,6 +33,16 @@ export const productController = {
     }
   },
 
+  async getMenu(req, res) {
+    try {
+      const products = await productService.getMenuProducts();
+
+      return res.status(200).json(products);
+    } catch (err) {
+      return sendError(res, err, "No fue posible cargar el menú.");
+    }
+  },
+
   async update(req, res) {
     try {
       const { id } = req.params;

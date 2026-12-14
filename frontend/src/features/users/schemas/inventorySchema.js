@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fileSchema } from "@/shared/schemas/fileSchema";
+import { optionalFilesSchema } from "@/shared/schemas/fileSchema";
 
 const inventoryFields = {
   productName: z
@@ -42,7 +42,7 @@ const inventoryFields = {
     .string()
     .min(1, "Debe ingresar la fecha de entrada"),
 
-  productImage: fileSchema.shape.files.optional(),
+  productImage: optionalFilesSchema,
 
   isStaff: z.boolean(),
 

@@ -18,6 +18,7 @@ import {
 } from "@/features/order/services/orderServices";
 import OrderProductSelector from "@/features/order/components/OrderProductSelector";
 import TableSelector from "@/features/order/components/TableSelector";
+import TableManagerModal from "@/features/tables/components/TableManagerModal";
 import { useNavigate } from "react-router-dom";
 import {
   showSuccessAlert,
@@ -64,6 +65,7 @@ export default function CreateOrder() {
   const [currentUser] = useState(getAuthenticatedUser);
 
   const isWaiter = currentUser?.rol === "mesero";
+  const isAdmin = currentUser?.rol === "administrador";
 
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -72,6 +74,7 @@ export default function CreateOrder() {
   const [users, setUsers] = useState([]);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [managingTables, setManagingTables] = useState(false);
 
   const [formData, setFormData] = useState({
     tableNumber: "",
@@ -116,6 +119,24 @@ export default function CreateOrder() {
       ...prev,
       [name]: "",
     }));
+  };
+
+  // Al cerrar la administración de mesas se recarga el plano
+  const handleCloseTableManager = async () => {
+    setManagingTables(false);
+
+    try {
+      const tableOptions = await getOrderTables();
+
+      setTables(tableOptions);
+      setFormData((prev) =>
+        tableOptions.some((table) => String(table.value) === prev.tableNumber)
+          ? prev
+          : { ...prev, tableNumber: "" }
+      );
+    } catch (error) {
+      console.error("Error al cargar las mesas:", error);
+    }
   };
 
   const handleTableChange = (value) => {
@@ -343,6 +364,7 @@ export default function CreateOrder() {
             value={formData.tableNumber}
             onChange={handleTableChange}
             error={errors.tableNumber}
+            onManage={isAdmin ? () => setManagingTables(true) : undefined}
           />
 
           {/* Responsable y notas en una sola fila */}
@@ -389,6 +411,10 @@ export default function CreateOrder() {
           </div>
         </FormLayout>
       </form>
+
+      {managingTables && (
+        <TableManagerModal onClose={handleCloseTableManager} />
+      )}
     </FormPage>
   );
 }

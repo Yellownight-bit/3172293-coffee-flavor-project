@@ -9,6 +9,10 @@ export const productService = {
     return await productRepository.findAll();
   },
 
+  async getMenuProducts() {
+    return await productRepository.findMenu();
+  },
+
   async updateProduct(id, data) {
     return await productRepository.update(id, data);
   },
